@@ -118,8 +118,12 @@ class JournalEntryDetail extends StatelessWidget {
   }
 
   Widget _headline(ThemeData theme, ColorScheme scheme) {
-    if (!entry.private) {
-      return Text(entry.subject, style: theme.textTheme.headlineSmall);
+    if (!entry.private || contentRevealed) {
+      return Text(
+        entry.subject,
+        key: const Key('journal-detail-subject'),
+        style: theme.textTheme.headlineSmall,
+      );
     }
     final color = scheme.onSurfaceVariant;
     return Row(

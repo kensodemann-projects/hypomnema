@@ -46,6 +46,20 @@ const _desktopCoverBody =
     "The subject and text are hidden. Showing them is for this viewing only and won't change the private setting.";
 const _revealSentence = ' · Showing private content for this viewing';
 
+void _expectDetailSubject(WidgetTester tester, Finder scope, String subject) {
+  final headline = find.descendant(
+    of: scope,
+    matching: find.byKey(const Key('journal-detail-subject')),
+  );
+  expect(headline, findsOneWidget);
+  expect(tester.widget<Text>(headline).data, subject);
+  _expectTextRole(
+    tester,
+    headline,
+    Theme.of(tester.element(headline)).textTheme.headlineSmall,
+  );
+}
+
 void _expectPrivateHeadline(WidgetTester tester, Finder scope, Color color) {
   final headline = find.descendant(
     of: scope,
@@ -616,6 +630,11 @@ void main() {
         subject: 'Quiet thought',
         scheme: scheme,
       );
+      _expectDetailSubject(tester, screen, 'Quiet thought');
+      expect(
+        find.descendant(of: screen, matching: find.text('Private entry')),
+        findsNothing,
+      );
       expect(find.text('Line one\nstill one.'), findsOneWidget);
       expect(find.text('Line two.'), findsOneWidget);
       expect(repository.updates, isEmpty);
@@ -933,6 +952,11 @@ void main() {
         subject: 'Quiet thought',
         scheme: scheme,
       );
+      _expectDetailSubject(tester, detailPane, 'Quiet thought');
+      expect(
+        inPane(const Key('journal-detail-pane'), 'Private entry'),
+        findsNothing,
+      );
       expect(find.text('Line one\nstill one.'), findsOneWidget);
       expect(find.text('Line two.'), findsOneWidget);
       expect(find.byKey(const Key('journal-edit')), findsNothing);
@@ -1192,9 +1216,14 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('journal-edit')), findsNothing);
+      _expectDetailSubject(
+        tester,
+        find.byKey(const Key('journal-entry-screen')),
+        'Quiet thought',
+      );
       expect(
         find.descendant(
-          of: find.byKey(const Key('journal-entry-screen')),
+          of: find.byKey(const Key('journal-private-banner')),
           matching: find.text('Quiet thought'),
         ),
         findsOneWidget,
@@ -1349,9 +1378,14 @@ void main() {
         (subject: 'Revised', mood: 5, text: 'Updated line.', private: true),
       ]);
       expect(find.byKey(const Key('journal-entry-screen')), findsOneWidget);
+      _expectDetailSubject(
+        tester,
+        find.byKey(const Key('journal-entry-screen')),
+        'Revised',
+      );
       expect(
         inScreen(const Key('journal-entry-screen'), find.text('Private entry')),
-        findsOneWidget,
+        findsNothing,
       );
       expect(
         inScreen(const Key('journal-private-banner'), find.text('Revised')),
@@ -1534,9 +1568,14 @@ void main() {
         (subject: 'Revised', mood: 5, text: 'Updated line.', private: true),
       ]);
       expect(find.byKey(_editorKey), findsNothing);
+      _expectDetailSubject(
+        tester,
+        find.byKey(const Key('journal-detail-pane')),
+        'Revised',
+      );
       expect(
         inPane(const Key('journal-detail-pane'), 'Private entry'),
-        findsOneWidget,
+        findsNothing,
       );
       expect(
         inPane(const Key('journal-private-banner'), 'Revised'),
