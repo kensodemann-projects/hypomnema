@@ -16,6 +16,7 @@ const _emptyMessage =
     "Write about anything: how today went, something on your mind, or one good thing. If you're not sure where to start, I'm Stuck gives you a prompt.";
 const _emptyAction = 'Write your first entry';
 const _loadFailed = 'The entries could not be loaded.';
+const _privacyFailed = 'The entry could not be updated.';
 
 class JournalScreen extends StatefulWidget {
   const JournalScreen({
@@ -39,6 +40,10 @@ class _JournalScreenState extends State<JournalScreen> {
   var _watchFailed = false;
   var _reportedWatchError = false;
   String? _selectedId;
+  var _contentRevealed = false;
+  String? _revealEntryId;
+  var _revealEntryPrivate = false;
+  var _privacyUpdating = false;
 
   @override
   void initState() {
@@ -54,6 +59,9 @@ class _JournalScreenState extends State<JournalScreen> {
       _cachedEntries = null;
       _watchFailed = false;
       _reportedWatchError = false;
+      _contentRevealed = false;
+      _revealEntryId = null;
+      _revealEntryPrivate = false;
       _listenEntries();
     }
   }
@@ -76,10 +84,20 @@ class _JournalScreenState extends State<JournalScreen> {
       return;
     }
     final nextId = _reconcileJournalSelection(entries, _selectedId);
+    JournalEntry? selected;
+    if (nextId != null) {
+      for (final entry in entries) {
+        if (entry.id == nextId) {
+          selected = entry;
+          break;
+        }
+      }
+    }
     setState(() {
       _cachedEntries = entries;
       _watchFailed = false;
       _selectedId = nextId;
+      _rememberViewedEntry(selected);
     });
   }
 
@@ -98,12 +116,13 @@ class _JournalScreenState extends State<JournalScreen> {
     required String subject,
     required int mood,
     required String text,
+    required bool private,
   }) async {
     await widget.repository.save(
       subject: subject,
       mood: mood,
       text: text,
-      private: false,
+      private: private,
     );
   }
 
@@ -113,10 +132,16 @@ class _JournalScreenState extends State<JournalScreen> {
       required String subject,
       required int mood,
       required String text,
+      required bool private,
     }) async {
       final editing = entry;
       if (editing == null) {
-        await _submit(subject: subject, mood: mood, text: text);
+        await _submit(
+          subject: subject,
+          mood: mood,
+          text: text,
+          private: private,
+        );
         return;
       }
       await widget.repository.update(
@@ -124,7 +149,7 @@ class _JournalScreenState extends State<JournalScreen> {
         subject: subject,
         mood: mood,
         text: text,
-        private: editing.private,
+        private: private,
       );
     }
 
@@ -134,6 +159,7 @@ class _JournalScreenState extends State<JournalScreen> {
       subject: entry?.subject ?? '',
       mood: entry?.mood,
       text: entry?.text ?? '',
+      private: entry?.private ?? false,
     );
     if (desktop) {
       showDialog<void>(
@@ -366,7 +392,10 @@ class _JournalScreenState extends State<JournalScreen> {
                   selectedId: _selectedId,
                   headingPadding: const EdgeInsets.fromLTRB(4, 8, 4, 2),
                   padding: EdgeInsets.zero,
-                  onOpen: (entry) => setState(() => _selectedId = entry.id),
+                  onOpen: (entry) => setState(() {
+                    _selectedId = entry.id;
+                    _rememberViewedEntry(entry);
+                  }),
                 ),
         ),
       ),
@@ -379,6 +408,11 @@ class _JournalScreenState extends State<JournalScreen> {
       createdAt: entry.createdAt,
       now: widget.clock(),
     );
+    final showEdit = _showJournalEdit(
+      inWindow: note != null,
+      private: entry.private,
+      contentRevealed: _contentRevealed,
+    );
     return SingleChildScrollView(
       child: JournalEntryDetail(
         entry: entry,
@@ -386,9 +420,37 @@ class _JournalScreenState extends State<JournalScreen> {
         card: true,
         padding: EdgeInsets.zero,
         note: note,
-        onEdit: note == null ? null : () => _openEditor(context, entry: entry),
+        contentRevealed: _contentRevealed,
+        onShowContent: () => setState(() => _contentRevealed = true),
+        onHide: () => setState(() => _contentRevealed = false),
+        onTogglePrivacy: _privacyUpdating ? null : () => _togglePrivacy(entry),
+        onEdit: showEdit ? () => _openEditor(context, entry: entry) : null,
       ),
     );
+  }
+
+  Future<void> _togglePrivacy(JournalEntry entry) {
+    return _togglePrivacyWhileIdle(
+      updating: _privacyUpdating,
+      begin: () => setState(() => _privacyUpdating = true),
+      end: () => setState(() => _privacyUpdating = false),
+      isMounted: () => mounted,
+      context: context,
+      repository: widget.repository,
+      entry: entry,
+    );
+  }
+
+  void _rememberViewedEntry(JournalEntry? entry) {
+    _contentRevealed = _nextContentRevealed(
+      revealed: _contentRevealed,
+      previousId: _revealEntryId,
+      id: entry?.id,
+      previousPrivate: _revealEntryPrivate,
+      private: entry?.private ?? false,
+    );
+    _revealEntryId = entry?.id;
+    _revealEntryPrivate = entry?.private ?? false;
   }
 
   Widget _desktopDetailPane(BuildContext context, List<JournalEntry> entries) {
@@ -454,11 +516,17 @@ class _PhoneEntryScreenState extends State<_PhoneEntryScreen> {
   StreamSubscription<List<JournalEntry>>? _subscription;
   late JournalEntry _entry;
   var _closed = false;
+  var _contentRevealed = false;
+  late String _revealEntryId;
+  late bool _revealEntryPrivate;
+  var _privacyUpdating = false;
 
   @override
   void initState() {
     super.initState();
     _entry = widget.entry;
+    _revealEntryId = _entry.id;
+    _revealEntryPrivate = _entry.private;
     _subscription = widget.repository.watch().listen(
       _onEntries,
       onError: _onWatchError,
@@ -477,7 +545,18 @@ class _PhoneEntryScreenState extends State<_PhoneEntryScreen> {
     }
     for (final candidate in entries) {
       if (candidate.id == widget.entry.id) {
-        setState(() => _entry = candidate);
+        setState(() {
+          _contentRevealed = _nextContentRevealed(
+            revealed: _contentRevealed,
+            previousId: _revealEntryId,
+            id: candidate.id,
+            previousPrivate: _revealEntryPrivate,
+            private: candidate.private,
+          );
+          _revealEntryId = candidate.id;
+          _revealEntryPrivate = candidate.private;
+          _entry = candidate;
+        });
         return;
       }
     }
@@ -496,6 +575,18 @@ class _PhoneEntryScreenState extends State<_PhoneEntryScreen> {
     // Keep _entry on screen. The list listener already reports the failure.
   }
 
+  Future<void> _togglePrivacy(JournalEntry entry) {
+    return _togglePrivacyWhileIdle(
+      updating: _privacyUpdating,
+      begin: () => setState(() => _privacyUpdating = true),
+      end: () => setState(() => _privacyUpdating = false),
+      isMounted: () => mounted,
+      context: context,
+      repository: widget.repository,
+      entry: entry,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -505,6 +596,11 @@ class _PhoneEntryScreenState extends State<_PhoneEntryScreen> {
     final note = journalEditableUntilNote(
       createdAt: entry.createdAt,
       now: widget.clock(),
+    );
+    final showEdit = _showJournalEdit(
+      inWindow: note != null,
+      private: entry.private,
+      contentRevealed: _contentRevealed,
     );
     return Scaffold(
       key: const Key('journal-entry-screen'),
@@ -533,7 +629,7 @@ class _PhoneEntryScreenState extends State<_PhoneEntryScreen> {
                         style: theme.textTheme.titleLarge,
                       ),
                     ),
-                    if (note != null)
+                    if (showEdit)
                       _BarIconButton(
                         buttonKey: const Key('journal-edit'),
                         tooltip: 'Edit',
@@ -551,6 +647,12 @@ class _PhoneEntryScreenState extends State<_PhoneEntryScreen> {
                   entry: entry,
                   when: journalDetailWhen(entry, includeYear: false),
                   note: note,
+                  contentRevealed: _contentRevealed,
+                  onShowContent: () => setState(() => _contentRevealed = true),
+                  onHide: () => setState(() => _contentRevealed = false),
+                  onTogglePrivacy: _privacyUpdating
+                      ? null
+                      : () => _togglePrivacy(entry),
                 ),
               ),
             ),
@@ -598,6 +700,84 @@ class _BarIconButton extends StatelessWidget {
       ),
     );
   }
+}
+
+Future<void> _togglePrivacyWhileIdle({
+  required bool updating,
+  required VoidCallback begin,
+  required VoidCallback end,
+  required bool Function() isMounted,
+  required BuildContext context,
+  required JournalEntryRepository repository,
+  required JournalEntry entry,
+}) async {
+  if (updating) {
+    return;
+  }
+  begin();
+  try {
+    await _toggleEntryPrivacy(context, repository, entry);
+  } finally {
+    if (isMounted()) {
+      end();
+    }
+  }
+}
+
+Future<void> _toggleEntryPrivacy(
+  BuildContext context,
+  JournalEntryRepository repository,
+  JournalEntry entry,
+) async {
+  try {
+    await repository.update(
+      entry: entry,
+      subject: entry.subject,
+      mood: entry.mood,
+      text: entry.text,
+      private: !entry.private,
+    );
+  } catch (_) {
+    if (!context.mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        behavior: SnackBarBehavior.floating,
+        content: Text(_privacyFailed),
+      ),
+    );
+  }
+}
+
+bool _nextContentRevealed({
+  required bool revealed,
+  required String? previousId,
+  required String? id,
+  required bool previousPrivate,
+  required bool private,
+}) {
+  if (previousId != id) {
+    return false;
+  }
+  if (!previousPrivate && private) {
+    return false;
+  }
+  return revealed;
+}
+
+bool _showJournalEdit({
+  required bool inWindow,
+  required bool private,
+  required bool contentRevealed,
+}) {
+  if (!inWindow) {
+    return false;
+  }
+  if (private && !contentRevealed) {
+    return false;
+  }
+  return true;
 }
 
 String? _reconcileJournalSelection(

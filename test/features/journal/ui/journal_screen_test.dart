@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hypomnema/core/constants/layout.dart';
 import 'package:hypomnema/core/theme/app_theme.dart';
 import 'package:hypomnema/features/journal/domain/journal_entry.dart';
+import 'package:hypomnema/features/journal/domain/journal_list.dart';
 import 'package:hypomnema/features/journal/ui/journal_entry_detail.dart';
 import 'package:hypomnema/features/journal/ui/journal_screen.dart';
 import 'package:hypomnema/features/journal/ui/mood_swatch.dart';
@@ -37,6 +38,196 @@ void _expectRole(TextStyle? style, TextStyle? role) {
 
 void _expectTextRole(WidgetTester tester, Finder finder, TextStyle? role) {
   _expectRole(tester.widget<Text>(finder).style, role);
+}
+
+const _phoneCoverBody =
+    "Showing it is for this viewing only and won't change the private setting.";
+const _desktopCoverBody =
+    "The subject and text are hidden. Showing them is for this viewing only and won't change the private setting.";
+const _revealSentence = 'Showing private content for this viewing';
+
+void _expectDetailSubject(WidgetTester tester, Finder scope, String subject) {
+  final headline = find.descendant(
+    of: scope,
+    matching: find.byKey(const Key('journal-detail-subject')),
+  );
+  expect(headline, findsOneWidget);
+  expect(tester.widget<Text>(headline).data, subject);
+  _expectTextRole(
+    tester,
+    headline,
+    Theme.of(tester.element(headline)).textTheme.headlineSmall,
+  );
+}
+
+void _expectPrivateHeadline(WidgetTester tester, Finder scope, Color color) {
+  final headline = find.descendant(
+    of: scope,
+    matching: find.text('Private entry'),
+  );
+  expect(headline, findsOneWidget);
+  _expectTextRole(
+    tester,
+    headline,
+    Theme.of(tester.element(headline)).textTheme.headlineSmall,
+  );
+  expect(tester.widget<Text>(headline).style?.color, color);
+  final lock = tester.widget<Icon>(
+    find.descendant(of: scope, matching: find.byIcon(Icons.lock)),
+  );
+  expect(lock.size, 24);
+  expect(lock.color, color);
+}
+
+void _expectPrivateCover(
+  WidgetTester tester, {
+  required Finder scope,
+  required bool desktop,
+  required ColorScheme scheme,
+}) {
+  final cover = find.descendant(
+    of: scope,
+    matching: find.byKey(const Key('journal-private-cover')),
+  );
+  expect(cover, findsOneWidget);
+  final decoration =
+      tester.widget<DecoratedBox>(cover).decoration as BoxDecoration;
+  expect(decoration.color, scheme.surface);
+  final metrics = Theme.of(tester.element(cover)).extension<AppMetrics>()!;
+  expect(decoration.borderRadius, BorderRadius.circular(metrics.cardRadius));
+  expect(
+    find.descendant(
+      of: cover,
+      matching: find.byKey(const Key('journal-private-cover-border')),
+    ),
+    findsOneWidget,
+  );
+  final title = find.descendant(
+    of: cover,
+    matching: find.text('This entry is private'),
+  );
+  final body = find.descendant(
+    of: cover,
+    matching: find.text(desktop ? _desktopCoverBody : _phoneCoverBody),
+  );
+  final textTheme = Theme.of(tester.element(title)).textTheme;
+  _expectTextRole(tester, title, textTheme.titleMedium);
+  expect(tester.widget<Text>(title).style?.color, scheme.onSurface);
+  _expectTextRole(tester, body, textTheme.bodyMedium);
+  expect(tester.widget<Text>(body).style?.color, scheme.onSurfaceVariant);
+  final icon = tester.widget<Icon>(
+    find.descendant(of: cover, matching: find.byIcon(Icons.visibility_off)),
+  );
+  expect(icon.size, 44);
+  expect(icon.color, scheme.onSurfaceVariant.withValues(alpha: 0.6));
+  expect(
+    find.descendant(
+      of: cover,
+      matching: find.byWidgetPredicate(
+        (widget) =>
+            widget is Padding &&
+            widget.padding ==
+                (desktop
+                    ? const EdgeInsets.symmetric(horizontal: 32, vertical: 48)
+                    : const EdgeInsets.symmetric(horizontal: 20, vertical: 36)),
+      ),
+    ),
+    findsOneWidget,
+  );
+  expect(
+    find.descendant(
+      of: cover,
+      matching: find.byKey(const Key('journal-show-content')),
+    ),
+    findsOneWidget,
+  );
+  expect(find.byKey(const Key('journal-detail-card')), findsNothing);
+}
+
+void _expectPrivateBanner(
+  WidgetTester tester, {
+  required Finder scope,
+  required bool desktop,
+  required String subject,
+  required ColorScheme scheme,
+}) {
+  final banner = find.descendant(
+    of: scope,
+    matching: find.byKey(const Key('journal-private-banner')),
+  );
+  expect(banner, findsOneWidget);
+  final decoration =
+      tester.widget<DecoratedBox>(banner).decoration as BoxDecoration;
+  expect(decoration.color, scheme.surfaceContainerHigh);
+  expect(
+    decoration.borderRadius,
+    BorderRadius.circular(
+      Theme.of(tester.element(banner)).extension<AppMetrics>()!.rowRadius,
+    ),
+  );
+  final subjectText = find.descendant(of: banner, matching: find.text(subject));
+  final textTheme = Theme.of(tester.element(subjectText)).textTheme;
+  _expectTextRole(tester, subjectText, textTheme.titleSmall);
+  expect(
+    tester.widget<Text>(subjectText).style?.color,
+    scheme.onSurfaceVariant,
+  );
+  final sentence = find.descendant(
+    of: banner,
+    matching: find.text(_revealSentence),
+  );
+  if (desktop) {
+    _expectTextRole(tester, sentence, textTheme.bodyMedium);
+    expect(tester.widget<Text>(sentence).style?.color, scheme.onSurfaceVariant);
+  } else {
+    expect(sentence, findsNothing);
+  }
+  final icon = tester.widget<Icon>(
+    find.descendant(of: banner, matching: find.byIcon(Icons.visibility)),
+  );
+  expect(icon.size, 20);
+  expect(icon.color, scheme.onSurfaceVariant);
+  expect(
+    find.descendant(
+      of: banner,
+      matching: find.byKey(const Key('journal-hide')),
+    ),
+    findsOneWidget,
+  );
+  expect(find.byKey(const Key('journal-private-cover')), findsNothing);
+}
+
+void _expectPrivateListRow(
+  WidgetTester tester, {
+  required Key rowKey,
+  required Color labelColor,
+}) {
+  final row = find.byKey(rowKey);
+  expect(
+    find.descendant(of: row, matching: find.text('Quiet thought')),
+    findsNothing,
+  );
+  final label = find.descendant(of: row, matching: find.text('Private entry'));
+  expect(label, findsOneWidget);
+  final textTheme = Theme.of(tester.element(label)).textTheme;
+  _expectTextRole(tester, label, textTheme.titleMedium);
+  final title = tester.widget<Text>(label);
+  expect(title.maxLines, 1);
+  expect(title.overflow, TextOverflow.ellipsis);
+  expect(title.style?.color, labelColor);
+  final lock = tester.widget<Icon>(
+    find.descendant(of: row, matching: find.byIcon(Icons.lock)),
+  );
+  expect(lock.size, 16);
+  expect(lock.color, labelColor);
+  expect(
+    tester
+        .widget<MoodSwatch>(
+          find.descendant(of: row, matching: find.byType(MoodSwatch)),
+        )
+        .mood,
+    2,
+  );
 }
 
 Future<FakeJournalEntryRepository> _pumpJournalScreen(
@@ -278,16 +469,17 @@ void main() {
       );
       expect(
         tester.getTopLeft(find.text('Early run')).dy,
-        lessThan(tester.getTopLeft(find.text('Quiet thought')).dy),
+        lessThan(tester.getTopLeft(find.text('Private entry')).dy),
       );
       expect(
-        tester.getTopLeft(find.text('Quiet thought')).dy,
+        tester.getTopLeft(find.text('Private entry')).dy,
         lessThan(tester.getTopLeft(find.text('LAST WEEK')).dy),
       );
       expect(find.text('Today · 8:02 AM'), findsOneWidget);
       expect(find.text('Thu, Nov 12 · 10:15 PM'), findsOneWidget);
       expect(find.text('Fri, Nov 6 · 9:50 PM'), findsOneWidget);
-      expect(find.text('Quiet thought'), findsOneWidget);
+      expect(find.text('Quiet thought'), findsNothing);
+      expect(find.text('Private entry'), findsOneWidget);
       expect(find.byKey(_writeKey), findsOneWidget);
 
       final heading = find.text('THIS WEEK');
@@ -300,6 +492,11 @@ void main() {
       final subject = tester.widget<Text>(subjectFinder);
       expect(subject.maxLines, 1);
       expect(subject.overflow, TextOverflow.ellipsis);
+      _expectPrivateListRow(
+        tester,
+        rowKey: const Key('journal-entry-private'),
+        labelColor: AppTheme.light.colorScheme.onSurfaceVariant,
+      );
     },
   );
 
@@ -332,9 +529,9 @@ void main() {
   );
 
   testWidgets(
-    'Given a private entry, when its row is tapped, then the phone entry shows its subject and text and Back returns to the list',
+    'Given a private entry, when its row is tapped, then Show Content reveals it for that viewing and Back returns to the list',
     (tester) async {
-      await _pumpJournalScreen(
+      final repository = await _pumpJournalScreen(
         tester,
         size: _phone,
         repository: _seededJournal(),
@@ -386,10 +583,24 @@ void main() {
       await tester.tap(find.byKey(const Key('journal-entry-private')));
       await tester.pumpAndSettle();
 
-      expect(find.text('Quiet thought'), findsOneWidget);
-      expect(find.text('Line one\nstill one.'), findsOneWidget);
-      expect(find.text('Line two.'), findsOneWidget);
+      final screen = find.byKey(const Key('journal-entry-screen'));
+      final scheme = AppTheme.light.colorScheme;
+      _expectPrivateCover(
+        tester,
+        scope: screen,
+        desktop: false,
+        scheme: scheme,
+      );
+      _expectPrivateHeadline(tester, screen, scheme.onSurfaceVariant);
+      expect(find.text('Quiet thought'), findsNothing);
+      expect(find.text('Line one\nstill one.'), findsNothing);
+      expect(find.text('Line two.'), findsNothing);
       expect(find.text('Thursday, November 12 · 10:15 PM'), findsOneWidget);
+      final swatch = tester.widget<MoodSwatch>(
+        find.descendant(of: screen, matching: find.byType(MoodSwatch)),
+      );
+      expect(swatch.mood, 2);
+      expect(swatch.size, MoodSwatchSize.large);
       final detail = tester.widget<Column>(
         find
             .descendant(
@@ -399,6 +610,53 @@ void main() {
             .first,
       );
       expect(detail.spacing, 14);
+
+      await tester.tap(find.byKey(const Key('journal-show-content')));
+      await tester.pumpAndSettle();
+
+      _expectPrivateBanner(
+        tester,
+        scope: screen,
+        desktop: false,
+        subject: 'Quiet thought',
+        scheme: scheme,
+      );
+      _expectDetailSubject(tester, screen, 'Quiet thought');
+      expect(
+        find.descendant(of: screen, matching: find.text('Private entry')),
+        findsNothing,
+      );
+      expect(find.text('Line one\nstill one.'), findsOneWidget);
+      expect(find.text('Line two.'), findsOneWidget);
+      expect(repository.updates, isEmpty);
+      expect(repository.saves, isEmpty);
+
+      await tester.tap(find.byKey(const Key('journal-hide')));
+      await tester.pumpAndSettle();
+
+      _expectPrivateCover(
+        tester,
+        scope: screen,
+        desktop: false,
+        scheme: scheme,
+      );
+      expect(find.text('Quiet thought'), findsNothing);
+      expect(find.text('Line one\nstill one.'), findsNothing);
+      expect(repository.updates, isEmpty);
+
+      await tester.tap(find.byKey(const Key('journal-back')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('journal-entry-private')));
+      await tester.pumpAndSettle();
+
+      _expectPrivateCover(
+        tester,
+        scope: find.byKey(const Key('journal-entry-screen')),
+        desktop: false,
+        scheme: scheme,
+      );
+      expect(find.text('Quiet thought'), findsNothing);
+      expect(repository.updates, isEmpty);
     },
   );
 
@@ -469,6 +727,14 @@ void main() {
                 text: 'Moved early.',
                 localDateTime: '2026-11-14T08:02:00',
               ),
+              _entry(
+                id: 'private',
+                subject: 'Quiet thought',
+                mood: 2,
+                text: 'Hidden line.',
+                localDateTime: '2026-11-12T22:15:00',
+                private: true,
+              ),
             ],
           ),
           clock: () => DateTime(2026, 11, 14, 12),
@@ -483,6 +749,11 @@ void main() {
                     .decoration
                 as BoxDecoration;
         expect(decoration.border, Border.all(color: scheme.outlineVariant));
+        _expectPrivateListRow(
+          tester,
+          rowKey: const Key('journal-entry-private'),
+          labelColor: scheme.onSurfaceVariant,
+        );
         expect(
           tester.widget<Text>(find.text('THIS WEEK')).style?.color,
           scheme.onSurfaceVariant,
@@ -604,20 +875,101 @@ void main() {
         tester.getSize(find.byKey(const Key('journal-detail-card'))).width,
         tester.getSize(find.byKey(const Key('journal-detail-pane'))).width - 64,
       );
+      expect(
+        inPane(const Key('journal-list-pane'), 'Quiet thought'),
+        findsNothing,
+      );
+      _expectPrivateListRow(
+        tester,
+        rowKey: const Key('journal-entry-private'),
+        labelColor: AppTheme.light.colorScheme.onSurfaceVariant,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('journal-entry-private')),
+          matching: find.text('Thu, Nov 12 · 10:15 PM'),
+        ),
+        findsOneWidget,
+      );
 
       await tester.tap(find.byKey(const Key('journal-entry-private')));
       await tester.pumpAndSettle();
 
+      final detailPane = find.byKey(const Key('journal-detail-pane'));
+      final scheme = AppTheme.light.colorScheme;
+      _expectPrivateCover(
+        tester,
+        scope: detailPane,
+        desktop: true,
+        scheme: scheme,
+      );
+      _expectPrivateHeadline(tester, detailPane, scheme.onSurfaceVariant);
       expect(
         inPane(const Key('journal-detail-pane'), 'Quiet thought'),
+        findsNothing,
+      );
+      expect(find.text('Line one\nstill one.'), findsNothing);
+      expect(find.text('Line two.'), findsNothing);
+      expect(
+        inPane(
+          const Key('journal-detail-pane'),
+          'Thursday, November 12, 2026 · 10:15 PM',
+        ),
         findsOneWidget,
       );
-      expect(find.text('Line one\nstill one.'), findsOneWidget);
-      expect(find.text('Line two.'), findsOneWidget);
+      expect(
+        tester
+            .widget<MoodSwatch>(
+              find.descendant(
+                of: detailPane,
+                matching: find.byType(MoodSwatch),
+              ),
+            )
+            .mood,
+        2,
+      );
       expect(
         inPane(const Key('journal-detail-pane'), 'Early run'),
         findsNothing,
       );
+
+      await tester.tap(find.byKey(const Key('journal-show-content')));
+      await tester.pumpAndSettle();
+
+      _expectPrivateBanner(
+        tester,
+        scope: detailPane,
+        desktop: true,
+        subject: 'Quiet thought',
+        scheme: scheme,
+      );
+      _expectDetailSubject(tester, detailPane, 'Quiet thought');
+      expect(
+        inPane(const Key('journal-detail-pane'), 'Private entry'),
+        findsNothing,
+      );
+      expect(find.text('Line one\nstill one.'), findsOneWidget);
+      expect(find.text('Line two.'), findsOneWidget);
+      expect(find.byKey(const Key('journal-edit')), findsNothing);
+      expect(repository.updates, isEmpty);
+      expect(repository.saves, isEmpty);
+
+      await tester.tap(find.byKey(const Key('journal-entry-last-week')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('journal-entry-private')));
+      await tester.pumpAndSettle();
+
+      _expectPrivateCover(
+        tester,
+        scope: detailPane,
+        desktop: true,
+        scheme: scheme,
+      );
+      expect(
+        inPane(const Key('journal-detail-pane'), 'Quiet thought'),
+        findsNothing,
+      );
+      expect(repository.updates, isEmpty);
 
       await tester.tap(find.byKey(const Key('journal-entry-last-week')));
       await tester.pumpAndSettle();
@@ -662,6 +1014,14 @@ void main() {
           repository: FakeJournalEntryRepository(
             entries: [
               _entry(
+                id: 'private',
+                subject: 'Quiet thought',
+                mood: 2,
+                text: 'Hidden line.',
+                localDateTime: '2026-11-14T10:15:00',
+                private: true,
+              ),
+              _entry(
                 id: 'today',
                 subject: 'Early run',
                 mood: 4,
@@ -677,27 +1037,67 @@ void main() {
         final decoration =
             tester
                     .widget<DecoratedBox>(
-                      find.byKey(const Key('journal-entry-decoration-today')),
+                      find.byKey(const Key('journal-entry-decoration-private')),
                     )
                     .decoration
                 as BoxDecoration;
         expect(decoration.color, scheme.primaryContainer);
         expect(decoration.border, Border.all(color: scheme.primary, width: 2));
+        _expectPrivateListRow(
+          tester,
+          rowKey: const Key('journal-entry-private'),
+          labelColor: scheme.onSurfaceVariant,
+        );
         expect(
           tester
               .widget<Text>(
                 find.descendant(
-                  of: find.byKey(const Key('journal-entry-today')),
-                  matching: find.text('Early run'),
+                  of: find.byKey(const Key('journal-entry-private')),
+                  matching: find.text('Today · 10:15 AM'),
                 ),
               )
               .style
               ?.color,
           scheme.onPrimaryContainer,
         );
+        final publicSubject = find.descendant(
+          of: find.byKey(const Key('journal-entry-today')),
+          matching: find.text('Early run'),
+        );
         expect(
-          tester.widget<Text>(find.text('Today · 8:02 AM')).style?.color,
-          scheme.onPrimaryContainer,
+          tester.widget<Text>(publicSubject).style?.color,
+          Theme.of(tester.element(publicSubject)).textTheme.titleMedium?.color,
+        );
+        expect(
+          tester
+              .widget<Text>(
+                find.descendant(
+                  of: find.byKey(const Key('journal-entry-today')),
+                  matching: find.text('Today · 8:02 AM'),
+                ),
+              )
+              .style
+              ?.color,
+          scheme.onSurfaceVariant,
+        );
+        final detailPane = find.byKey(const Key('journal-detail-pane'));
+        _expectPrivateCover(
+          tester,
+          scope: detailPane,
+          desktop: true,
+          scheme: scheme,
+        );
+        _expectPrivateHeadline(tester, detailPane, scheme.onSurfaceVariant);
+
+        await tester.tap(find.byKey(const Key('journal-show-content')));
+        await tester.pumpAndSettle();
+
+        _expectPrivateBanner(
+          tester,
+          scope: detailPane,
+          desktop: true,
+          subject: 'Quiet thought',
+          scheme: scheme,
         );
         final card =
             tester
@@ -708,6 +1108,58 @@ void main() {
                 as BoxDecoration;
         expect(card.color, scheme.surface);
         expect(card.border, Border.all(color: scheme.outlineVariant));
+      },
+    );
+  }
+
+  for (final theme in [AppTheme.light, AppTheme.dark]) {
+    testWidgets(
+      'Given a ${theme.brightness.name} private phone entry, when it opens and Show Content is tapped, then the cover and banner use the scheme colors',
+      (tester) async {
+        await _pumpJournalScreen(
+          tester,
+          size: _phone,
+          theme: theme,
+          repository: FakeJournalEntryRepository(
+            entries: [
+              _entry(
+                id: 'private',
+                subject: 'Quiet thought',
+                mood: 2,
+                text: 'Hidden line.',
+                localDateTime: '2026-11-12T22:15:00',
+                private: true,
+              ),
+            ],
+          ),
+          clock: () => DateTime(2026, 11, 14, 12),
+        );
+        await tester.tap(find.byKey(const Key('journal-entry-private')));
+        await tester.pumpAndSettle();
+
+        final screen = find.byKey(const Key('journal-entry-screen'));
+        _expectPrivateCover(
+          tester,
+          scope: screen,
+          desktop: false,
+          scheme: theme.colorScheme,
+        );
+        _expectPrivateHeadline(
+          tester,
+          screen,
+          theme.colorScheme.onSurfaceVariant,
+        );
+
+        await tester.tap(find.byKey(const Key('journal-show-content')));
+        await tester.pumpAndSettle();
+
+        _expectPrivateBanner(
+          tester,
+          scope: screen,
+          desktop: false,
+          subject: 'Quiet thought',
+          scheme: theme.colorScheme,
+        );
       },
     );
   }
@@ -750,6 +1202,23 @@ void main() {
       expect(find.byKey(const Key('journal-edit')), findsNothing);
       expect(find.byIcon(Icons.schedule), findsNothing);
       expectNoDelete();
+
+      await tester.tap(find.byKey(const Key('journal-show-content')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('journal-edit')), findsNothing);
+      _expectDetailSubject(
+        tester,
+        find.byKey(const Key('journal-entry-screen')),
+        'Quiet thought',
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('journal-private-banner')),
+          matching: find.text('Quiet thought'),
+        ),
+        findsOneWidget,
+      );
     },
   );
 
@@ -864,6 +1333,14 @@ void main() {
       );
       await tester.tap(find.byKey(const Key('journal-entry-private-open')));
       await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('journal-edit')), findsNothing);
+      expect(find.text(openNote), findsOneWidget);
+      expect(find.text('Hidden line.'), findsNothing);
+
+      await tester.tap(find.byKey(const Key('journal-show-content')));
+      await tester.pumpAndSettle();
+      expect(repository.updates, isEmpty);
       await tester.tap(find.byKey(const Key('journal-edit')));
       await tester.pumpAndSettle();
 
@@ -892,8 +1369,17 @@ void main() {
         (subject: 'Revised', mood: 5, text: 'Updated line.', private: true),
       ]);
       expect(find.byKey(const Key('journal-entry-screen')), findsOneWidget);
+      _expectDetailSubject(
+        tester,
+        find.byKey(const Key('journal-entry-screen')),
+        'Revised',
+      );
       expect(
-        inScreen(const Key('journal-entry-screen'), find.text('Revised')),
+        inScreen(const Key('journal-entry-screen'), find.text('Private entry')),
+        findsNothing,
+      );
+      expect(
+        inScreen(const Key('journal-private-banner'), find.text('Revised')),
         findsOneWidget,
       );
       expect(find.text(when), findsOneWidget);
@@ -1034,6 +1520,17 @@ void main() {
         repository: repository,
         clock: () => noon,
       );
+
+      expect(find.byKey(const Key('journal-edit')), findsNothing);
+      expect(
+        inPane(const Key('journal-detail-pane'), openNote),
+        findsOneWidget,
+      );
+      expect(find.text('Hidden line.'), findsNothing);
+
+      await tester.tap(find.byKey(const Key('journal-show-content')));
+      await tester.pumpAndSettle();
+      expect(repository.updates, isEmpty);
       await tester.tap(find.byKey(const Key('journal-edit')));
       await tester.pumpAndSettle();
 
@@ -1062,8 +1559,17 @@ void main() {
         (subject: 'Revised', mood: 5, text: 'Updated line.', private: true),
       ]);
       expect(find.byKey(_editorKey), findsNothing);
+      _expectDetailSubject(
+        tester,
+        find.byKey(const Key('journal-detail-pane')),
+        'Revised',
+      );
       expect(
-        inPane(const Key('journal-detail-pane'), 'Revised'),
+        inPane(const Key('journal-detail-pane'), 'Private entry'),
+        findsNothing,
+      );
+      expect(
+        inPane(const Key('journal-private-banner'), 'Revised'),
         findsOneWidget,
       );
       expect(inPane(const Key('journal-detail-pane'), when), findsOneWidget);
@@ -1072,6 +1578,435 @@ void main() {
         inScreen(const Key('journal-detail-pane'), find.byType(MoodSwatch)),
       );
       expect(swatch.mood, 5);
+    },
+  );
+
+  const phoneToday = 'Saturday, November 14 · 8:02 AM';
+  const desktopToday = 'Saturday, November 14, 2026 · 8:02 AM';
+  const phonePrivateWhen = 'Thursday, November 12 · 10:15 PM';
+  const desktopPrivateWhen = 'Thursday, November 12, 2026 · 10:15 PM';
+  const phonePastWhen = 'Friday, November 6 · 9:50 PM';
+  const desktopPastWhen = 'Friday, November 6, 2026 · 9:50 PM';
+
+  testWidgets(
+    'Given a phone entry inside or past the window, when privacy is toggled, then the flag flips and the writing hides or shows',
+    (tester) async {
+      final repository = await _pumpJournalScreen(
+        tester,
+        size: _phone,
+        repository: _seededJournal(),
+        clock: () => noon,
+      );
+
+      await tester.tap(find.byKey(const Key('journal-entry-today')));
+      await tester.pumpAndSettle();
+      expect(find.text('Make Private'), findsOneWidget);
+      expect(find.byIcon(Icons.lock), findsWidgets);
+      await tester.tap(find.byKey(const Key('journal-privacy')));
+      await tester.pumpAndSettle();
+
+      expect(repository.updates, [
+        (subject: 'Early run', mood: 4, text: 'Moved early.', private: true),
+      ]);
+      expect(find.text(phoneToday), findsOneWidget);
+      _expectPrivateCover(
+        tester,
+        scope: find.byKey(const Key('journal-entry-screen')),
+        desktop: false,
+        scheme: AppTheme.light.colorScheme,
+      );
+      expect(find.text('Early run'), findsNothing);
+      expect(find.text('Moved early.'), findsNothing);
+
+      expect(find.text('Make Public'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('journal-show-content')));
+      await tester.pumpAndSettle();
+      expect(find.text('Make Public'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('journal-hide')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('journal-privacy')));
+      await tester.pumpAndSettle();
+
+      expect(repository.updates, [
+        (subject: 'Early run', mood: 4, text: 'Moved early.', private: true),
+        (subject: 'Early run', mood: 4, text: 'Moved early.', private: false),
+      ]);
+      expect(find.text('Early run'), findsOneWidget);
+      expect(find.text('Moved early.'), findsOneWidget);
+      expect(find.text(phoneToday), findsOneWidget);
+      expect(find.byKey(const Key('journal-private-cover')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('journal-back')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('journal-entry-private')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Make Public'), findsOneWidget);
+      expect(find.byIcon(Icons.lock_open), findsOneWidget);
+      expect(find.text('Quiet thought'), findsNothing);
+      await tester.tap(find.byKey(const Key('journal-privacy')));
+      await tester.pumpAndSettle();
+
+      expect(repository.updates.last.private, isFalse);
+      expect(repository.updates.last.subject, 'Quiet thought');
+      expect(repository.updates.last.text, 'Line one\nstill one.\n\nLine two.');
+      expect(repository.updates.last.mood, 2);
+      expect(find.text('Quiet thought'), findsOneWidget);
+      expect(find.text('Line one\nstill one.'), findsOneWidget);
+      expect(find.text('Line two.'), findsOneWidget);
+      expect(find.text(phonePrivateWhen), findsOneWidget);
+      expect(find.byKey(const Key('journal-private-cover')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('journal-back')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('journal-entry-last-week')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('journal-edit')), findsNothing);
+      expect(find.text('Make Private'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('journal-privacy')));
+      await tester.pumpAndSettle();
+
+      expect(repository.updates.last.private, isTrue);
+      expect(repository.updates.last.subject, 'Long call');
+      expect(find.text(phonePastWhen), findsOneWidget);
+      expect(find.text('Long call'), findsNothing);
+      expect(find.byKey(const Key('journal-private-cover')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Given a desktop entry inside or past the window, when privacy is toggled, then the flag flips and the writing hides or shows',
+    (tester) async {
+      final repository = await _pumpJournalScreen(
+        tester,
+        size: _desktop,
+        repository: _seededJournal(),
+        clock: () => noon,
+      );
+      final detail = find.byKey(const Key('journal-detail-pane'));
+
+      expect(find.text('Make Private'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('journal-privacy')));
+      await tester.pumpAndSettle();
+
+      expect(repository.updates, [
+        (subject: 'Early run', mood: 4, text: 'Moved early.', private: true),
+      ]);
+      expect(
+        inPane(const Key('journal-detail-pane'), desktopToday),
+        findsOneWidget,
+      );
+      _expectPrivateCover(
+        tester,
+        scope: detail,
+        desktop: true,
+        scheme: AppTheme.light.colorScheme,
+      );
+      expect(
+        inPane(const Key('journal-detail-pane'), 'Early run'),
+        findsNothing,
+      );
+
+      expect(find.text('Make Public'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('journal-privacy')));
+      await tester.pumpAndSettle();
+
+      expect(repository.updates.last.private, isFalse);
+      expect(
+        inPane(const Key('journal-detail-pane'), 'Early run'),
+        findsOneWidget,
+      );
+      expect(find.text('Moved early.'), findsOneWidget);
+      expect(
+        inPane(const Key('journal-detail-pane'), desktopToday),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('journal-private-cover')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('journal-entry-private')));
+      await tester.pumpAndSettle();
+      expect(find.text('Make Public'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('journal-show-content')));
+      await tester.pumpAndSettle();
+      expect(find.text('Make Public'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('journal-entry-last-week')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('journal-entry-private')));
+      await tester.pumpAndSettle();
+      expect(find.text('Quiet thought'), findsNothing);
+      await tester.tap(find.byKey(const Key('journal-privacy')));
+      await tester.pumpAndSettle();
+
+      expect(repository.updates.last.private, isFalse);
+      expect(repository.updates.last.subject, 'Quiet thought');
+      expect(
+        inPane(const Key('journal-detail-pane'), 'Quiet thought'),
+        findsOneWidget,
+      );
+      expect(find.text('Line one\nstill one.'), findsOneWidget);
+      expect(find.text('Line two.'), findsOneWidget);
+      expect(
+        inPane(const Key('journal-detail-pane'), desktopPrivateWhen),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const Key('journal-entry-last-week')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('journal-edit')), findsNothing);
+      expect(find.text('Make Private'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('journal-privacy')));
+      await tester.pumpAndSettle();
+
+      expect(repository.updates.last.private, isTrue);
+      expect(repository.updates.last.subject, 'Long call');
+      expect(
+        inPane(const Key('journal-detail-pane'), desktopPastWhen),
+        findsOneWidget,
+      );
+      expect(
+        inPane(const Key('journal-detail-pane'), 'Long call'),
+        findsNothing,
+      );
+      expect(find.byKey(const Key('journal-private-cover')), findsOneWidget);
+    },
+  );
+
+  for (final desktop in [false, true]) {
+    testWidgets(
+      'Given a ${desktop ? 'desktop' : 'phone'} entry, when the privacy update fails, then the snackbar shows and the writing stays',
+      (tester) async {
+        final repository = FakeJournalEntryRepository(
+          entries: [
+            _entry(
+              id: 'today',
+              subject: 'Early run',
+              mood: 4,
+              text: 'Moved early.',
+              localDateTime: '2026-11-14T08:02:00',
+            ),
+          ],
+        )..updateError = Exception('offline');
+        await _pumpJournalScreen(
+          tester,
+          size: desktop ? _desktop : _phone,
+          repository: repository,
+          clock: () => noon,
+        );
+        if (!desktop) {
+          await tester.tap(find.byKey(const Key('journal-entry-today')));
+          await tester.pumpAndSettle();
+        }
+
+        await tester.tap(find.byKey(const Key('journal-privacy')));
+        await tester.pumpAndSettle();
+
+        expect(repository.updates, [
+          (subject: 'Early run', mood: 4, text: 'Moved early.', private: true),
+        ]);
+        expect(find.text('The entry could not be updated.'), findsOneWidget);
+        expect(
+          tester.widget<SnackBar>(find.byType(SnackBar)).behavior,
+          SnackBarBehavior.floating,
+        );
+        final writing = desktop
+            ? find.byKey(const Key('journal-detail-pane'))
+            : find.byKey(const Key('journal-entry-screen'));
+        expect(
+          find.descendant(of: writing, matching: find.text('Early run')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: writing, matching: find.text('Moved early.')),
+          findsOneWidget,
+        );
+        expect(find.byKey(const Key('journal-private-cover')), findsNothing);
+        expect(find.text('Make Private'), findsOneWidget);
+      },
+    );
+  }
+
+  for (final desktop in [false, true]) {
+    testWidgets(
+      'Given a ${desktop ? 'desktop' : 'phone'} privacy update in flight, when the button is tapped again, then update runs once',
+      (tester) async {
+        final gate = Completer<void>();
+        final repository = FakeJournalEntryRepository(
+          entries: [
+            _entry(
+              id: 'today',
+              subject: 'Early run',
+              mood: 4,
+              text: 'Moved early.',
+              localDateTime: '2026-11-14T08:02:00',
+            ),
+          ],
+        )..holdUpdate = gate;
+        await _pumpJournalScreen(
+          tester,
+          size: desktop ? _desktop : _phone,
+          repository: repository,
+          clock: () => noon,
+        );
+        if (!desktop) {
+          await tester.tap(find.byKey(const Key('journal-entry-today')));
+          await tester.pumpAndSettle();
+        }
+        final privacy = find.byKey(const Key('journal-privacy'));
+
+        await tester.tap(privacy);
+        await tester.pump();
+        expect(repository.updates, hasLength(1));
+        expect(tester.widget<ButtonStyleButton>(privacy).onPressed, isNull);
+
+        await tester.tap(privacy);
+        await tester.pump();
+        expect(repository.updates, hasLength(1));
+
+        gate.complete();
+        await tester.pumpAndSettle();
+
+        expect(repository.updates, [
+          (subject: 'Early run', mood: 4, text: 'Moved early.', private: true),
+        ]);
+        expect(tester.widget<ButtonStyleButton>(privacy).onPressed, isNotNull);
+        expect(find.text('Make Public'), findsOneWidget);
+      },
+    );
+  }
+
+  for (final theme in [AppTheme.light, AppTheme.dark]) {
+    testWidgets(
+      'Given a ${theme.brightness.name} journal, when an entry is open, then the privacy button uses primary',
+      (tester) async {
+        final repository = FakeJournalEntryRepository(
+          entries: [
+            _entry(
+              id: 'today',
+              subject: 'Early run',
+              mood: 4,
+              text: 'Moved early.',
+              localDateTime: '2026-11-14T08:02:00',
+            ),
+          ],
+        );
+        final scheme = theme.colorScheme;
+        await _pumpJournalScreen(
+          tester,
+          size: _phone,
+          theme: theme,
+          repository: repository,
+          clock: () => noon,
+        );
+        await tester.tap(find.byKey(const Key('journal-entry-today')));
+        await tester.pumpAndSettle();
+
+        final outlined = tester.widget<OutlinedButton>(
+          find.byKey(const Key('journal-privacy')),
+        );
+        expect(outlined.style?.foregroundColor?.resolve({}), scheme.primary);
+        expect(outlined.style?.side?.resolve({})?.color, scheme.outline);
+      },
+    );
+
+    testWidgets(
+      'Given a ${theme.brightness.name} desktop entry, when it is shown, then Make Private uses primary',
+      (tester) async {
+        await _pumpJournalScreen(
+          tester,
+          size: _desktop,
+          theme: theme,
+          repository: FakeJournalEntryRepository(
+            entries: [
+              _entry(
+                id: 'today',
+                subject: 'Early run',
+                mood: 4,
+                text: 'Moved early.',
+                localDateTime: '2026-11-14T08:02:00',
+              ),
+            ],
+          ),
+          clock: () => noon,
+        );
+        final textButton = tester.widget<TextButton>(
+          find.byKey(const Key('journal-privacy')),
+        );
+        expect(
+          textButton.style?.foregroundColor?.resolve({}),
+          theme.colorScheme.primary,
+        );
+      },
+    );
+  }
+
+  testWidgets(
+    'Given a new phone entry, when Private is saved on and later turned off, then the row starts covered and the edit shows the subject',
+    (tester) async {
+      const subject = 'Morning note';
+      const text = 'Kept it.';
+      final saved = JournalEntry.create(
+        id: 'entry-1',
+        subject: subject,
+        mood: 4,
+        text: text,
+        private: true,
+        now: DateTime.utc(2026, 11, 24, 18),
+      );
+      final when = journalDetailWhen(saved, includeYear: false);
+      final repository = await _pumpJournalScreen(
+        tester,
+        size: _phone,
+        clock: () => DateTime.utc(2026, 11, 24, 20),
+      );
+      await tester.tap(find.text(_emptyAction));
+      await tester.pumpAndSettle();
+      await _enterEntry(tester, subject: subject, text: text, mood: 4);
+      await tester.tap(find.byType(Switch));
+      await tester.pump();
+
+      await tester.tap(find.byKey(_saveKey));
+      await tester.pumpAndSettle();
+
+      expect(repository.saves, [
+        (subject: subject, mood: 4, text: text, private: true),
+      ]);
+      expect(find.text(_emptyTitle), findsNothing);
+      expect(find.text(subject), findsNothing);
+      expect(find.text('Private entry'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('journal-entry-entry-1')));
+      await tester.pumpAndSettle();
+
+      _expectPrivateCover(
+        tester,
+        scope: find.byKey(const Key('journal-entry-screen')),
+        desktop: false,
+        scheme: AppTheme.light.colorScheme,
+      );
+      expect(find.text(when), findsOneWidget);
+      expect(find.text(subject), findsNothing);
+      expect(find.text(text), findsNothing);
+
+      await tester.tap(find.byKey(const Key('journal-show-content')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('journal-edit')));
+      await tester.pumpAndSettle();
+
+      expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+      await tester.tap(find.byType(Switch));
+      await tester.pump();
+      await tester.tap(find.byKey(_saveKey));
+      await tester.pumpAndSettle();
+
+      expect(repository.updates, [
+        (subject: subject, mood: 4, text: text, private: false),
+      ]);
+      expect(find.text(subject), findsOneWidget);
+      expect(find.text(text), findsOneWidget);
+      expect(find.text(when), findsOneWidget);
+      expect(find.byKey(const Key('journal-private-cover')), findsNothing);
     },
   );
 }
