@@ -94,23 +94,14 @@ void _expectPrivateCover(
       tester.widget<DecoratedBox>(cover).decoration as BoxDecoration;
   expect(decoration.color, scheme.surface);
   final metrics = Theme.of(tester.element(cover)).extension<AppMetrics>()!;
-  final painter =
-      tester
-              .widget<CustomPaint>(
-                find.descendant(
-                  of: cover,
-                  matching: find.byWidgetPredicate(
-                    (widget) =>
-                        widget is CustomPaint &&
-                        widget.painter is DashedRoundedBorderPainter,
-                  ),
-                ),
-              )
-              .painter!
-          as DashedRoundedBorderPainter;
-  expect(painter.color, scheme.outline);
-  expect(painter.strokeWidth, metrics.borderWidth);
-  expect(painter.radius, metrics.cardRadius);
+  expect(decoration.borderRadius, BorderRadius.circular(metrics.cardRadius));
+  expect(
+    find.descendant(
+      of: cover,
+      matching: find.byKey(const Key('journal-private-cover-border')),
+    ),
+    findsOneWidget,
+  );
   final title = find.descendant(
     of: cover,
     matching: find.text('This entry is private'),

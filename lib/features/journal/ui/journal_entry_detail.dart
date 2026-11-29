@@ -207,7 +207,8 @@ class _PrivateCover extends StatelessWidget {
         borderRadius: BorderRadius.circular(metrics.cardRadius),
       ),
       child: CustomPaint(
-        painter: DashedRoundedBorderPainter(
+        key: const Key('journal-private-cover-border'),
+        painter: _DashedRoundedBorderPainter(
           color: scheme.outline,
           strokeWidth: metrics.borderWidth,
           radius: metrics.cardRadius,
@@ -375,8 +376,8 @@ class _EditableUntilNote extends StatelessWidget {
   }
 }
 
-class DashedRoundedBorderPainter extends CustomPainter {
-  const DashedRoundedBorderPainter({
+class _DashedRoundedBorderPainter extends CustomPainter {
+  const _DashedRoundedBorderPainter({
     required this.color,
     required this.strokeWidth,
     required this.radius,
@@ -419,7 +420,7 @@ class DashedRoundedBorderPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(DashedRoundedBorderPainter oldDelegate) {
+  bool shouldRepaint(_DashedRoundedBorderPainter oldDelegate) {
     return oldDelegate.color != color ||
         oldDelegate.strokeWidth != strokeWidth ||
         oldDelegate.radius != radius;
