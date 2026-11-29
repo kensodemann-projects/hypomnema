@@ -20,6 +20,7 @@ class FakeJournalEntryRepository implements JournalEntryRepository {
   Object? updateError;
   Object? watchError;
   Completer<void>? holdWatch;
+  Completer<void>? holdUpdate;
 
   @override
   Future<JournalEntry> save({
@@ -57,6 +58,10 @@ class FakeJournalEntryRepository implements JournalEntryRepository {
   }) async {
     updateCalls += 1;
     updates.add((subject: subject, mood: mood, text: text, private: private));
+    final hold = holdUpdate;
+    if (hold != null) {
+      await hold.future;
+    }
     final error = updateError;
     if (error != null) {
       throw error;

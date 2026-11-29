@@ -1827,6 +1827,55 @@ void main() {
     );
   }
 
+  for (final desktop in [false, true]) {
+    testWidgets(
+      'Given a ${desktop ? 'desktop' : 'phone'} privacy update in flight, when the button is tapped again, then update runs once',
+      (tester) async {
+        final gate = Completer<void>();
+        final repository = FakeJournalEntryRepository(
+          entries: [
+            _entry(
+              id: 'today',
+              subject: 'Early run',
+              mood: 4,
+              text: 'Moved early.',
+              localDateTime: '2026-11-14T08:02:00',
+            ),
+          ],
+        )..holdUpdate = gate;
+        await _pumpJournalScreen(
+          tester,
+          size: desktop ? _desktop : _phone,
+          repository: repository,
+          clock: () => noon,
+        );
+        if (!desktop) {
+          await tester.tap(find.byKey(const Key('journal-entry-today')));
+          await tester.pumpAndSettle();
+        }
+        final privacy = find.byKey(const Key('journal-privacy'));
+
+        await tester.tap(privacy);
+        await tester.pump();
+        expect(repository.updates, hasLength(1));
+        expect(tester.widget<ButtonStyleButton>(privacy).onPressed, isNull);
+
+        await tester.tap(privacy);
+        await tester.pump();
+        expect(repository.updates, hasLength(1));
+
+        gate.complete();
+        await tester.pumpAndSettle();
+
+        expect(repository.updates, [
+          (subject: 'Early run', mood: 4, text: 'Moved early.', private: true),
+        ]);
+        expect(tester.widget<ButtonStyleButton>(privacy).onPressed, isNotNull);
+        expect(find.text('Make Public'), findsOneWidget);
+      },
+    );
+  }
+
   for (final theme in [AppTheme.light, AppTheme.dark]) {
     testWidgets(
       'Given a ${theme.brightness.name} journal, when an entry is open, then the privacy button uses primary',

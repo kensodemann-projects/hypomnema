@@ -43,6 +43,7 @@ class _JournalScreenState extends State<JournalScreen> {
   var _contentRevealed = false;
   String? _revealEntryId;
   var _revealEntryPrivate = false;
+  var _privacyUpdating = false;
 
   @override
   void initState() {
@@ -422,10 +423,21 @@ class _JournalScreenState extends State<JournalScreen> {
         contentRevealed: _contentRevealed,
         onShowContent: () => setState(() => _contentRevealed = true),
         onHide: () => setState(() => _contentRevealed = false),
-        onTogglePrivacy: () =>
-            _toggleEntryPrivacy(context, widget.repository, entry),
+        onTogglePrivacy: _privacyUpdating ? null : () => _togglePrivacy(entry),
         onEdit: showEdit ? () => _openEditor(context, entry: entry) : null,
       ),
+    );
+  }
+
+  Future<void> _togglePrivacy(JournalEntry entry) {
+    return _togglePrivacyWhileIdle(
+      updating: _privacyUpdating,
+      begin: () => setState(() => _privacyUpdating = true),
+      end: () => setState(() => _privacyUpdating = false),
+      isMounted: () => mounted,
+      context: context,
+      repository: widget.repository,
+      entry: entry,
     );
   }
 
@@ -507,6 +519,7 @@ class _PhoneEntryScreenState extends State<_PhoneEntryScreen> {
   var _contentRevealed = false;
   late String _revealEntryId;
   late bool _revealEntryPrivate;
+  var _privacyUpdating = false;
 
   @override
   void initState() {
@@ -560,6 +573,18 @@ class _PhoneEntryScreenState extends State<_PhoneEntryScreen> {
 
   void _onWatchError(Object error, StackTrace stackTrace) {
     // Keep _entry on screen. The list listener already reports the failure.
+  }
+
+  Future<void> _togglePrivacy(JournalEntry entry) {
+    return _togglePrivacyWhileIdle(
+      updating: _privacyUpdating,
+      begin: () => setState(() => _privacyUpdating = true),
+      end: () => setState(() => _privacyUpdating = false),
+      isMounted: () => mounted,
+      context: context,
+      repository: widget.repository,
+      entry: entry,
+    );
   }
 
   @override
@@ -625,8 +650,9 @@ class _PhoneEntryScreenState extends State<_PhoneEntryScreen> {
                   contentRevealed: _contentRevealed,
                   onShowContent: () => setState(() => _contentRevealed = true),
                   onHide: () => setState(() => _contentRevealed = false),
-                  onTogglePrivacy: () =>
-                      _toggleEntryPrivacy(context, widget.repository, entry),
+                  onTogglePrivacy: _privacyUpdating
+                      ? null
+                      : () => _togglePrivacy(entry),
                 ),
               ),
             ),
@@ -673,6 +699,28 @@ class _BarIconButton extends StatelessWidget {
         icon: Icon(icon, color: color),
       ),
     );
+  }
+}
+
+Future<void> _togglePrivacyWhileIdle({
+  required bool updating,
+  required VoidCallback begin,
+  required VoidCallback end,
+  required bool Function() isMounted,
+  required BuildContext context,
+  required JournalEntryRepository repository,
+  required JournalEntry entry,
+}) async {
+  if (updating) {
+    return;
+  }
+  begin();
+  try {
+    await _toggleEntryPrivacy(context, repository, entry);
+  } finally {
+    if (isMounted()) {
+      end();
+    }
   }
 }
 
