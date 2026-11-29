@@ -14,12 +14,12 @@ This change wires the existing `private` field through list rows, detail cover/r
 | ------------------------------------------ | ----: |
 | 🔒 Security concerns (immediate attention) |     0 |
 | ⚡ Performance issues/optimizations        |     0 |
-| 🧹 Code cleanup and maintainability        |     2 |
+| 🧹 Code cleanup and maintainability        |     1 |
 | 📚 Documentation gaps                      |     0 |
 | ✅ Positive feedback                       |     3 |
 | 🚨 Critical blockers                       |     0 |
 | 💭 Questions for discussion                |     0 |
-| **Total**                                  |     5 |
+| **Total**                                  |     4 |
 
 ## Findings
 
@@ -37,13 +37,7 @@ This change wires the existing `private` field through list rows, detail cover/r
 
 [CLN-001] **Won't do** — Cover/reveal and editor support strings stay duplicated in tests on purpose so a production copy change fails the test instead of tracking a shared import.
 
-[CLN-002]
-
-**Issue:** `DashedRoundedBorderPainter` is a public top-level class in `journal_entry_detail.dart` primarily to support widget tests that introspect `CustomPaint`.
-
-**Suggestion:** Keep the painter private and assert cover styling through keys, colors, and descendant finders (as most other UI tests do), or move the painter to `lib/shared/ui/` if it is intentionally reusable.
-
-**Why:** Limits the public surface of the detail module and avoids coupling tests to painting internals.
+[CLN-002] **Resolved** — `_DashedRoundedBorderPainter` is library-private; cover tests use `journal-private-cover-border`, surface color, and radius instead of painter introspection.
 
 [CLN-003]
 
