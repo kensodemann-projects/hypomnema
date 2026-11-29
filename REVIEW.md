@@ -13,13 +13,13 @@ This change wires the existing `private` field through list rows, detail cover/r
 | Category                                   | Count |
 | ------------------------------------------ | ----: |
 | 🔒 Security concerns (immediate attention) |     0 |
-| ⚡ Performance issues/optimizations        |     1 |
-| 🧹 Code cleanup and maintainability        |     3 |
+| ⚡ Performance issues/optimizations        |     0 |
+| 🧹 Code cleanup and maintainability        |     2 |
 | 📚 Documentation gaps                      |     0 |
 | ✅ Positive feedback                       |     3 |
 | 🚨 Critical blockers                       |     0 |
 | 💭 Questions for discussion                |     0 |
-| **Total**                                  |     7 |
+| **Total**                                  |     5 |
 
 ## Findings
 
@@ -29,23 +29,13 @@ This change wires the existing `private` field through list rows, detail cover/r
 
 ### ⚡ Performance issues/optimizations
 
-[PERF-001]
+*(none)*
 
-**Issue:** In `JournalEntryDetail.build`, paragraph `Text` widgets are built into a list whenever detail renders, including when a private entry is covered and those widgets are not placed in the tree.
-
-**Suggestion:** Build `paragraphs` only in branches that use them (after `covered` is known), or use a small local function `List<Widget> paragraphs()` called from the revealed/public branches.
-
-**Why:** Avoids allocating paragraph widgets on every frame while the cover is shown. Impact is small for typical entry length but keeps build work proportional to what is actually displayed.
+[PERF-001] **Resolved** — `JournalEntryDetail` builds body paragraphs only via `_paragraphColumn` on revealed or public paths; the covered branch does not allocate paragraph widgets.
 
 ### 🧹 Code cleanup and maintainability
 
-[CLN-001]
-
-**Issue:** Cover/reveal copy (`_phoneCoverBody`, `_desktopCoverBody`, `_revealSentence`) is duplicated in `test/features/journal/ui/journal_screen_test.dart` (and editor support strings are duplicated in `journal_editor_test.dart`).
-
-**Suggestion:** Export the production `const` strings from the UI libraries (or a single `journal_copy.dart` in the feature) and import them in tests so copy changes stay in one place.
-
-**Why:** Reduces drift between product UI and test expectations when copy is tuned.
+[CLN-001] **Won't do** — Cover/reveal and editor support strings stay duplicated in tests on purpose so a production copy change fails the test instead of tracking a shared import.
 
 [CLN-002]
 
