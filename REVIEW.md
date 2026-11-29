@@ -18,8 +18,8 @@ This change wires the existing `private` field through list rows, detail cover/r
 | 📚 Documentation gaps                      |     0 |
 | ✅ Positive feedback                       |     3 |
 | 🚨 Critical blockers                       |     0 |
-| 💭 Questions for discussion                |     1 |
-| **Total**                                  |     8 |
+| 💭 Questions for discussion                |     0 |
+| **Total**                                  |     7 |
 
 ## Findings
 
@@ -99,10 +99,6 @@ This change wires the existing `private` field through list rows, detail cover/r
 
 ### 💭 Questions for discussion
 
-[QST-001]
+*(none)*
 
-**Issue:** On desktop, `_RevealBanner` renders `_revealSentence` (`' · Showing private content for this viewing'`) as its own `bodyMedium` line under the subject, so the leading ` · ` appears at the start of the second line rather than as inline punctuation after the subject.
-
-**Suggestion:** Confirm with design whether the second line should be `Showing private content for this viewing` (no leading separator) when stacked, or whether subject and sentence should share one `Text`/`RichText` line on desktop.
-
-**Why:** Avoids awkward typography without changing behavior if the mock-up intended the dot only for inline layout.
+[QST-001] **Resolved** — Desktop `_revealSentence` no longer leads with ` · `; the banner second line reads `Showing private content for this viewing`, matching the stacked layout.

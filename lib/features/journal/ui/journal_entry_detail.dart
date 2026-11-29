@@ -11,7 +11,7 @@ const _phoneCoverBody =
     "Showing it is for this viewing only and won't change the private setting.";
 const _desktopCoverBody =
     "The subject and text are hidden. Showing them is for this viewing only and won't change the private setting.";
-const _revealSentence = ' · Showing private content for this viewing';
+const _revealSentence = 'Showing private content for this viewing';
 
 class JournalEntryDetail extends StatelessWidget {
   const JournalEntryDetail({
