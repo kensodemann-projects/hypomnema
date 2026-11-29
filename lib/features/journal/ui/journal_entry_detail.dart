@@ -44,10 +44,6 @@ class JournalEntryDetail extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final metrics = theme.extension<AppMetrics>()!;
-    final paragraphs = [
-      for (final paragraph in _paragraphs(entry.text))
-        Text(paragraph, style: theme.textTheme.bodyLarge),
-    ];
     final covered = entry.private && !contentRevealed;
     return Padding(
       padding: padding,
@@ -105,13 +101,13 @@ class JournalEntryDetail extends StatelessWidget {
               child: _RevealBanner(entry: entry, desktop: card, onHide: onHide),
             ),
             if (card)
-              _widthBox(child: _detailCard(scheme, metrics, paragraphs))
+              _widthBox(child: _detailCard(scheme, metrics, entry, theme))
             else
-              ...paragraphs,
+              _paragraphColumn(entry, theme),
           ] else if (card)
-            _widthBox(child: _detailCard(scheme, metrics, paragraphs))
+            _widthBox(child: _detailCard(scheme, metrics, entry, theme))
           else
-            ...paragraphs,
+            _paragraphColumn(entry, theme),
         ],
       ),
     );
@@ -321,7 +317,8 @@ class _RevealBanner extends StatelessWidget {
 Widget _detailCard(
   ColorScheme scheme,
   AppMetrics metrics,
-  List<Widget> paragraphs,
+  JournalEntry entry,
+  ThemeData theme,
 ) {
   return DecoratedBox(
     key: const Key('journal-detail-card'),
@@ -335,12 +332,21 @@ Widget _detailCard(
     ),
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 28),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 14,
-        children: paragraphs,
-      ),
+      child: _paragraphColumn(entry, theme),
     ),
+  );
+}
+
+Widget _paragraphColumn(JournalEntry entry, ThemeData theme) {
+  final paragraphs = [
+    for (final paragraph in _paragraphs(entry.text))
+      Text(paragraph, style: theme.textTheme.bodyLarge),
+  ];
+
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: 14,
+    children: paragraphs,
   );
 }
 
