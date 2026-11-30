@@ -39,7 +39,7 @@ Related: [#32](https://github.com/kensodemann-projects/hypomnema/issues/32) (ope
 | ----- | ---------- | ------ | ----- |
 | 1     | [STEP-001] | complete | `lib/features/journal/domain/prompt_picker.dart`, then `test/features/journal/domain/prompt_picker_test.dart` |
 | 2     | [STEP-002] | complete | `lib/features/journal/data/prompt_repository.dart`, then `test/features/journal/data/prompt_repository_test.dart` |
-| 3     | [STEP-003] |        | `test/rules/journal_entries.test.js` |
+| 3     | [STEP-003] | complete | `test/rules/journal_entries.test.js` |
 | 4     | [STEP-004] |        | `prompts/starting-prompts.json`, then `scripts/package.json`, `scripts/package-lock.json`, `scripts/load-prompts.mjs`, then `Makefile`, `.gitignore`, `test/prompts/starting_prompts_test.dart`, then the `seed-data/` export |
 | 5     | [STEP-005] |        | `lib/shared/ui/form_fields.dart`, then `test/shared/ui/form_fields_test.dart`, then `lib/features/journal/ui/journal_editor.dart`, `test/features/journal/ui/journal_editor_test.dart`, then `test/helpers/fake_prompt_repository.dart`, `lib/features/journal/ui/journal_screen.dart`, `test/features/journal/ui/journal_screen_test.dart`, then `lib/app/shell.dart`, `lib/app/app.dart`, `lib/main.dart`, `test/app/shell_test.dart`, `test/app/app_test.dart` |
 
@@ -114,7 +114,7 @@ flutter test test/features/journal/data/prompt_repository_test.dart
 
 ## [STEP-003] Cover the prompt rules in the emulator tests
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** The existing rules test file shows that a signed-in person can read a prompt and cannot write one, and that a signed-out person cannot read or write one. The journal entry cases still pass.
 

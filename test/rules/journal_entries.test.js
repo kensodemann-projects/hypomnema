@@ -8,6 +8,7 @@ import {
   initializeTestEnvironment,
 } from "@firebase/rules-unit-testing";
 import {
+  deleteDoc,
   doc,
   getDoc,
   setDoc,
@@ -29,6 +30,16 @@ const entry = {
   private: false,
   localDateTime: "2026-11-23T16:35:04",
 };
+
+const prompt = {
+  text: "What's something you're looking forward to?",
+};
+
+async function seedPrompt() {
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "prompts/prompt-001"), prompt);
+  });
+}
 
 let testEnv;
 
@@ -85,5 +96,27 @@ describe("journal entry rules", { concurrency: 1 }, () => {
 
     await assertFails(getDoc(reference));
     await assertFails(setDoc(reference, entry));
+  });
+
+  test("a signed-in person can read a prompt and cannot write one", async () => {
+    await seedPrompt();
+    const alice = testEnv.authenticatedContext("alice").firestore();
+    const reference = doc(alice, "prompts/prompt-001");
+
+    await assertSucceeds(getDoc(reference));
+    await assertFails(setDoc(reference, prompt));
+    await assertFails(updateDoc(reference, { text: "changed" }));
+    await assertFails(deleteDoc(reference));
+  });
+
+  test("a signed-out person cannot read or write a prompt", async () => {
+    await seedPrompt();
+    const signedOut = testEnv.unauthenticatedContext().firestore();
+    const reference = doc(signedOut, "prompts/prompt-001");
+
+    await assertFails(getDoc(reference));
+    await assertFails(setDoc(reference, prompt));
+    await assertFails(updateDoc(reference, { text: "changed" }));
+    await assertFails(deleteDoc(reference));
   });
 });
