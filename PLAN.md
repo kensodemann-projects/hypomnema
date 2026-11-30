@@ -40,7 +40,7 @@ Related: [#32](https://github.com/kensodemann-projects/hypomnema/issues/32) (ope
 | 1     | [STEP-001] | complete | `lib/features/journal/domain/prompt_picker.dart`, then `test/features/journal/domain/prompt_picker_test.dart` |
 | 2     | [STEP-002] | complete | `lib/features/journal/data/prompt_repository.dart`, then `test/features/journal/data/prompt_repository_test.dart` |
 | 3     | [STEP-003] | complete | `test/rules/journal_entries.test.js` |
-| 4     | [STEP-004] |        | `prompts/starting-prompts.json`, then `scripts/package.json`, `scripts/package-lock.json`, `scripts/load-prompts.mjs`, then `Makefile`, `.gitignore`, `test/prompts/starting_prompts_test.dart`, then the `seed-data/` export |
+| 4     | [STEP-004] | complete | `prompts/starting-prompts.json`, then `scripts/package.json`, `scripts/package-lock.json`, `scripts/load-prompts.mjs`, then `Makefile`, `.gitignore`, `test/prompts/starting_prompts_test.dart`, then the `seed-data/` export |
 | 5     | [STEP-005] |        | `lib/shared/ui/form_fields.dart`, then `test/shared/ui/form_fields_test.dart`, then `lib/features/journal/ui/journal_editor.dart`, `test/features/journal/ui/journal_editor_test.dart`, then `test/helpers/fake_prompt_repository.dart`, `lib/features/journal/ui/journal_screen.dart`, `test/features/journal/ui/journal_screen_test.dart`, then `lib/app/shell.dart`, `lib/app/app.dart`, `lib/main.dart`, `test/app/shell_test.dart`, `test/app/app_test.dart` |
 
 **Commit gate**
@@ -141,7 +141,7 @@ npm --prefix test/rules exec -- firebase --config firebase.rules-test.json emula
 
 ## [STEP-004] Load the starting prompts into the emulator and production
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** The repo holds at least 100 distinct prompts. A fresh `make emulators` imports those documents. Production `prompts` in project `kws-hypomnema` contains the same documents. Running the load again does not delete prompt documents that are absent from the file.
 
