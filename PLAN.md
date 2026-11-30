@@ -38,7 +38,7 @@ Related: [#32](https://github.com/kensodemann-projects/hypomnema/issues/32) (ope
 | Order | Step       | Status | Files |
 | ----- | ---------- | ------ | ----- |
 | 1     | [STEP-001] | complete | `lib/features/journal/domain/prompt_picker.dart`, then `test/features/journal/domain/prompt_picker_test.dart` |
-| 2     | [STEP-002] |        | `lib/features/journal/data/prompt_repository.dart`, then `test/features/journal/data/prompt_repository_test.dart` |
+| 2     | [STEP-002] | complete | `lib/features/journal/data/prompt_repository.dart`, then `test/features/journal/data/prompt_repository_test.dart` |
 | 3     | [STEP-003] |        | `test/rules/journal_entries.test.js` |
 | 4     | [STEP-004] |        | `prompts/starting-prompts.json`, then `scripts/package.json`, `scripts/package-lock.json`, `scripts/load-prompts.mjs`, then `Makefile`, `.gitignore`, `test/prompts/starting_prompts_test.dart`, then the `seed-data/` export |
 | 5     | [STEP-005] |        | `lib/shared/ui/form_fields.dart`, then `test/shared/ui/form_fields_test.dart`, then `lib/features/journal/ui/journal_editor.dart`, `test/features/journal/ui/journal_editor_test.dart`, then `test/helpers/fake_prompt_repository.dart`, `lib/features/journal/ui/journal_screen.dart`, `test/features/journal/ui/journal_screen_test.dart`, then `lib/app/shell.dart`, `lib/app/app.dart`, `lib/main.dart`, `test/app/shell_test.dart`, `test/app/app_test.dart` |
@@ -85,7 +85,7 @@ flutter test test/features/journal/domain/prompt_picker_test.dart
 
 ## [STEP-002] Read the shared prompt list
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** A repository read returns the trimmed `text` of every usable `prompts` document and has no write method.
 
@@ -206,7 +206,7 @@ flutter test test/prompts/starting_prompts_test.dart
 
 **Status:**
 
-**Acceptance criteria:** On phone and desktop, in light and dark, I'm Stuck shows one loaded prompt, a later selection shows a different one, and that prompt stays visible until the editor is closed. The saved entry does not include it. A selection with no prompt to show leaves the editor otherwise unchanged and shows the contract snackbar.
+**Acceptance criteria:** On phone and desktop, in light and dark, I'm Stuck shows one loaded prompt, a later selection shows a different one from the list kept for that editor visit, and that prompt stays visible until the editor is closed. The saved entry does not include it. A selection with no prompt to show leaves the editor otherwise unchanged and shows the contract snackbar. A load that throws keeps no list, and the next tap loads again.
 
 **Files**
 
@@ -227,7 +227,7 @@ flutter test test/prompts/starting_prompts_test.dart
 
 Add an optional trailing widget to `LabeledField` and thread it through `OutlineTextField`. When it is null, the label row stays as it is. When it is set, the label and the trailing widget sit on one row, with the trailing widget after the label.
 
-`JournalEditor` takes `Future<List<String>> Function() loadPrompts` and an optional `Random` that defaults to `Random()`. The prompt is held in `_JournalEditorState` and is not an argument to `onSubmit`. The card is hidden until a prompt is showing. I'm Stuck is a `TextButton` with `Icons.lightbulb` at size 16, the label `I'm Stuck`, and foreground `colorScheme.primary`. It keeps the button label's Material size, weight, height, and letter spacing. Its key is `journal-stuck`. It is the trailing widget of the Journal field, in `_EditorFields`, so the phone page and the desktop dialog use the same control. A tap loads the prompts, then uses the step 001 function with `random.nextInt`. A second tap does not start while a load is in progress. A thrown load, an empty eligible set, or a null choice shows the contract snackbar with `SnackBarBehavior.floating` and leaves the current card in place. A shown choice replaces the card text and that text stays until the route is popped.
+`JournalEditor` takes `Future<List<String>> Function() loadPrompts` and an optional `Random` that defaults to `Random()`. The shown prompt and the loaded list are held in `_JournalEditorState`. The prompt is not an argument to `onSubmit`. The card is hidden until a prompt is showing. I'm Stuck is a `TextButton` with `Icons.lightbulb` at size 16, the label `I'm Stuck`, and foreground `colorScheme.primary`. It keeps the button label's Material size, weight, height, and letter spacing. Its key is `journal-stuck`. It is the trailing widget of the Journal field, in `_EditorFields`, so the phone page and the desktop dialog use the same control. The first tap loads the prompts and keeps that list for the rest of the editor visit. Later taps pick from the kept list with the step 001 function and `random.nextInt`, and they do not call `loadPrompts` again. A second tap does not start while a load is in progress. A thrown load shows the contract snackbar with `SnackBarBehavior.floating`, keeps no list, and the next tap loads again. An empty eligible set or a null choice shows the same snackbar and leaves the current card in place. A shown choice replaces the card text, and that text stays until the route is popped. Closing the editor drops the kept list.
 
 The card is one widget used by both form factors. Its key is `journal-prompt`. It uses `colorScheme.primaryContainer` and `colorScheme.onPrimaryContainer`, padding `EdgeInsets.symmetric(horizontal: 16, vertical: 14)`, radius 14, and a gap of 12 before a size-24 lightbulb icon. The label `PROMPT` uses `textTheme.labelSmall` with the role's size, weight, height, and letter spacing, colored `onPrimaryContainer` at alpha 0.8. The prompt text uses `textTheme.bodyLarge` with that role's size, weight, height, and letter spacing, italic, colored `onPrimaryContainer`. Its key is `journal-prompt-text`. The card sits below the mood picker and above the journal field.
 
@@ -241,10 +241,10 @@ flutter test test/shared/ui/form_fields_test.dart test/features/journal/ui/journ
 
 - A trailing widget sits on the label row after the label. A field without one keeps today's label.
 - On phone and desktop, in light and dark, the editor opens with I'm Stuck and without the card. The button is on the Journal label row.
-- The first selection shows one loaded prompt in the card, with the contract colors, padding, radius, icon, `PROMPT` label, and italic body. A later selection shows a different prompt, and the card remains.
-- Closing the editor and opening it again hides the card until I'm Stuck is selected.
+- The first selection loads once and shows one prompt in the card, with the contract colors, padding, radius, icon, `PROMPT` label, and italic body. A later selection shows a different prompt from that same list, does not load again, and the card remains.
+- Closing the editor and opening it again hides the card until I'm Stuck is selected, and that next selection loads again.
 - After a prompt is showing, save still submits only subject, mood, text, and private.
-- A failing load, an empty list, and a list with no prompt different from the one showing each show the contract snackbar and leave the card as it was.
+- A failing load shows the contract snackbar, leaves the card as it was, and the next tap loads again. An empty list, and a list with no prompt different from the one showing, each show the snackbar, leave the card as it was, and do not load again on the next tap.
 - From the journal screen, I'm Stuck in a new entry and in an edit shows a prompt supplied by the fake repository.
 
 **Done when:** The acceptance criteria hold, and the commit-gate commands succeed with no warning or error except the emulator-suite notice recorded above.
