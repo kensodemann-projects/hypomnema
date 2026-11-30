@@ -37,7 +37,7 @@ Related: [#32](https://github.com/kensodemann-projects/hypomnema/issues/32) (ope
 
 | Order | Step       | Status | Files |
 | ----- | ---------- | ------ | ----- |
-| 1     | [STEP-001] |        | `lib/features/journal/domain/prompt_picker.dart`, then `test/features/journal/domain/prompt_picker_test.dart` |
+| 1     | [STEP-001] | complete | `lib/features/journal/domain/prompt_picker.dart`, then `test/features/journal/domain/prompt_picker_test.dart` |
 | 2     | [STEP-002] |        | `lib/features/journal/data/prompt_repository.dart`, then `test/features/journal/data/prompt_repository_test.dart` |
 | 3     | [STEP-003] |        | `test/rules/journal_entries.test.js` |
 | 4     | [STEP-004] |        | `prompts/starting-prompts.json`, then `scripts/package.json`, `scripts/package-lock.json`, `scripts/load-prompts.mjs`, then `Makefile`, `.gitignore`, `test/prompts/starting_prompts_test.dart`, then the `seed-data/` export |
@@ -56,7 +56,7 @@ Every commit-gate command must succeed with no warning or error before that comm
 
 ## [STEP-001] Choose a different prompt uniformly
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** A choice is uniform among the prompts whose text differs from the one showing. When no such prompt exists, the choice is empty.
 
