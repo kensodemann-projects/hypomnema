@@ -59,6 +59,42 @@ The rules allow this and nothing else:
 - Any signed-in person can read `prompts/{promptId}`. Clients cannot write prompts.
 - A signed-out person cannot read or write. Any other path is denied.
 
+## Prompts
+
+`prompts/starting-prompts.json` is the source list. Each object has an `id` such as `prompt-001` and a `text` field. The loader writes that object to `prompts/{id}` as a document whose only field is `text`, replacing that document. Prompt documents whose ids are absent from the file stay in place. Remove one by deleting `prompts/{id}` in the emulator and in production, then exporting the emulator as below.
+
+Clients cannot write prompts. To rebuild the list, or to add or change a prompt, edit the JSON file and load it with the Admin SDK.
+
+`scripts/node_modules` is not committed. Install the loader once from the repository root before the first load or verify:
+
+```sh
+npm --prefix scripts ci
+```
+
+A local load talks to the Firestore emulator. Start the suite with `make emulators`, which imports `seed-data`, and set `FIRESTORE_EMULATOR_HOST` to its Firestore port (`127.0.0.1:8080`). The loader exits when that variable is unset.
+
+```sh
+FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 make load-prompts
+FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 make load-prompts-verify
+```
+
+Verify reads each id and exits non-zero unless `text` matches the file.
+
+Leave that same suite running and export it so the next `make emulators` imports the updated list. Starting from the current seed keeps the Auth accounts that were imported with it.
+
+```sh
+make seed-data
+```
+
+If the export reports that it found no running emulators, stop the suite, start it again with `make emulators`, load the prompts, and export again.
+
+Production uses Application Default Credentials for project `kws-hypomnema`. `gcloud auth application-default login` creates those credentials. Unset `FIRESTORE_EMULATOR_HOST` first. The loader exits a production load or verify while that variable is set.
+
+```sh
+env -u FIRESTORE_EMULATOR_HOST make load-prompts-production
+env -u FIRESTORE_EMULATOR_HOST make load-prompts-verify-production
+```
+
 ## Firebase on other platforms
 
 Firebase Auth and Firestore are connected for Android, macOS, and web. A Windows, Linux, or iOS build starts without calling Firebase. Adding Firebase on one of those targets takes the registration and app changes below.
