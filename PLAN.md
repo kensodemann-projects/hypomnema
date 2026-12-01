@@ -41,7 +41,7 @@ Related: [#32](https://github.com/kensodemann-projects/hypomnema/issues/32) (ope
 | 2     | [STEP-002] | complete | `lib/features/journal/data/prompt_repository.dart`, then `test/features/journal/data/prompt_repository_test.dart` |
 | 3     | [STEP-003] | complete | `test/rules/journal_entries.test.js` |
 | 4     | [STEP-004] | complete | `prompts/starting-prompts.json`, then `scripts/package.json`, `scripts/package-lock.json`, `scripts/load-prompts.mjs`, then `Makefile`, `.gitignore`, `test/prompts/starting_prompts_test.dart`, then the `seed-data/` export |
-| 5     | [STEP-005] |        | `lib/shared/ui/form_fields.dart`, then `test/shared/ui/form_fields_test.dart`, then `lib/features/journal/ui/journal_editor.dart`, `test/features/journal/ui/journal_editor_test.dart`, then `test/helpers/fake_prompt_repository.dart`, `lib/features/journal/ui/journal_screen.dart`, `test/features/journal/ui/journal_screen_test.dart`, then `lib/app/shell.dart`, `lib/app/app.dart`, `lib/main.dart`, `test/app/shell_test.dart`, `test/app/app_test.dart` |
+| 5     | [STEP-005] | complete | `lib/shared/ui/form_fields.dart`, then `test/shared/ui/form_fields_test.dart`, then `lib/features/journal/ui/journal_editor.dart`, `test/features/journal/ui/journal_editor_test.dart`, then `test/helpers/fake_prompt_repository.dart`, `lib/features/journal/ui/journal_screen.dart`, `test/features/journal/ui/journal_screen_test.dart`, then `lib/app/shell.dart`, `lib/app/app.dart`, `lib/main.dart`, `test/app/shell_test.dart`, `test/app/app_test.dart` |
 
 **Commit gate**
 
@@ -204,7 +204,7 @@ flutter test test/prompts/starting_prompts_test.dart
 
 ## [STEP-005] Show I'm Stuck in the journal editor
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** On phone and desktop, in light and dark, I'm Stuck shows one loaded prompt, a later selection shows a different one from the list kept for that editor visit, and that prompt stays visible until the editor is closed. The saved entry does not include it. A selection with no prompt to show leaves the editor otherwise unchanged and shows the contract snackbar. A load that throws keeps no list, and the next tap loads again.
 
