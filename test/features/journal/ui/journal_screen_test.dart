@@ -11,6 +11,7 @@ import 'package:hypomnema/features/journal/ui/mood_swatch.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/fake_journal_entry_repository.dart';
+import '../../../helpers/fake_prompt_repository.dart';
 import '../../../helpers/viewport.dart';
 
 const _saveFailed = 'The entry could not be saved.';
@@ -234,18 +235,24 @@ Future<FakeJournalEntryRepository> _pumpJournalScreen(
   WidgetTester tester, {
   required Size size,
   FakeJournalEntryRepository? repository,
+  FakePromptRepository? prompts,
   ThemeData? theme,
   DateTime Function()? clock,
   bool settle = true,
 }) async {
   final entries = repository ?? FakeJournalEntryRepository();
+  final promptRepository = prompts ?? FakePromptRepository();
   setLogicalViewportSize(tester, size);
   await tester.pumpWidget(
     MaterialApp(
       theme: theme ?? AppTheme.light,
       home: clock == null
-          ? JournalScreen(repository: entries)
-          : JournalScreen(repository: entries, clock: clock),
+          ? JournalScreen(repository: entries, prompts: promptRepository)
+          : JournalScreen(
+              repository: entries,
+              prompts: promptRepository,
+              clock: clock,
+            ),
     ),
   );
   if (settle) {
@@ -2007,6 +2014,61 @@ void main() {
       expect(find.text(text), findsOneWidget);
       expect(find.text(when), findsOneWidget);
       expect(find.byKey(const Key('journal-private-cover')), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'Given prompts from the journal screen, when I\'m Stuck is tapped in a new entry and in an edit, then each editor shows one of those prompts',
+    (tester) async {
+      const prompts = ['Alpha prompt', 'Beta prompt'];
+      final repository = FakeJournalEntryRepository(
+        entries: [
+          _entry(
+            id: 'today',
+            subject: 'Early run',
+            mood: 4,
+            text: 'Moved early.',
+            localDateTime: '2026-11-14T08:02:00',
+          ),
+        ],
+      );
+      await _pumpJournalScreen(
+        tester,
+        size: _phone,
+        repository: repository,
+        prompts: FakePromptRepository(prompts: prompts),
+        clock: () => noon,
+      );
+
+      await tester.tap(find.byKey(const Key('journal-write')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('journal-stuck')));
+      await tester.pumpAndSettle();
+      expect(
+        prompts,
+        contains(
+          tester
+              .widget<Text>(find.byKey(const Key('journal-prompt-text')))
+              .data,
+        ),
+      );
+
+      await tester.tap(find.byKey(const Key('journal-close')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('journal-entry-today')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('journal-edit')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('journal-stuck')));
+      await tester.pumpAndSettle();
+      expect(
+        prompts,
+        contains(
+          tester
+              .widget<Text>(find.byKey(const Key('journal-prompt-text')))
+              .data,
+        ),
+      );
     },
   );
 }

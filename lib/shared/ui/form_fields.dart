@@ -13,6 +13,7 @@ class LabeledField extends StatelessWidget {
     required this.child,
     this.isRequired = false,
     this.excludeLabel = false,
+    this.trailing,
     super.key,
   });
 
@@ -20,15 +21,27 @@ class LabeledField extends StatelessWidget {
   final Widget child;
   final bool isRequired;
   final bool excludeLabel;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
     final labelWidget = _FieldLabel(label: label, isRequired: isRequired);
+    final shownLabel = excludeLabel
+        ? ExcludeSemantics(child: labelWidget)
+        : labelWidget;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 4,
       children: [
-        if (excludeLabel) ExcludeSemantics(child: labelWidget) else labelWidget,
+        if (trailing == null)
+          shownLabel
+        else
+          Row(
+            children: [
+              Expanded(child: shownLabel),
+              trailing!,
+            ],
+          ),
         child,
       ],
     );
@@ -96,6 +109,7 @@ class OutlineTextField extends StatefulWidget {
     this.obscureText = false,
     this.onChanged,
     this.onSubmitted,
+    this.labelTrailing,
     super.key,
   });
 
@@ -115,6 +129,7 @@ class OutlineTextField extends StatefulWidget {
   final bool obscureText;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
+  final Widget? labelTrailing;
 
   @override
   State<OutlineTextField> createState() => OutlineTextFieldState();
@@ -283,6 +298,7 @@ class OutlineTextFieldState extends State<OutlineTextField> {
       label: widget.label,
       isRequired: widget.isRequired,
       excludeLabel: true,
+      trailing: widget.labelTrailing,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 4,

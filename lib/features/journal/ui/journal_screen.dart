@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:hypomnema/core/constants/layout.dart';
 import 'package:hypomnema/core/theme/app_theme.dart';
 import 'package:hypomnema/features/journal/data/journal_entry_repository.dart';
+import 'package:hypomnema/features/journal/data/prompt_repository.dart';
 import 'package:hypomnema/features/journal/domain/journal_entry.dart';
 import 'package:hypomnema/features/journal/domain/journal_list.dart';
 import 'package:hypomnema/features/journal/ui/journal_editor.dart';
@@ -21,11 +22,13 @@ const _privacyFailed = 'The entry could not be updated.';
 class JournalScreen extends StatefulWidget {
   const JournalScreen({
     required this.repository,
+    required this.prompts,
     this.clock = _currentTime,
     super.key,
   });
 
   final JournalEntryRepository repository;
+  final PromptRepository prompts;
   final DateTime Function() clock;
 
   static DateTime _currentTime() => DateTime.now();
@@ -156,6 +159,7 @@ class _JournalScreenState extends State<JournalScreen> {
     final editor = JournalEditor(
       desktop: desktop,
       onSubmit: submit,
+      loadPrompts: widget.prompts.load,
       subject: entry?.subject ?? '',
       mood: entry?.mood,
       text: entry?.text ?? '',

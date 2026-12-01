@@ -9,6 +9,7 @@ import 'package:hypomnema/features/auth/data/auth_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers/fake_journal_entry_repository.dart';
+import '../helpers/fake_prompt_repository.dart';
 import '../helpers/viewport.dart';
 
 void expectPhoneShellExists() {
@@ -88,7 +89,11 @@ Future<_FakeAuthService> _openSignOutDialog(
   final auth = _authEmitting(true);
   setLogicalViewportSize(tester, size);
   await tester.pumpWidget(
-    MainApp(authService: auth, journalEntries: FakeJournalEntryRepository()),
+    MainApp(
+      authService: auth,
+      journalEntries: FakeJournalEntryRepository(),
+      prompts: FakePromptRepository(),
+    ),
   );
   await tester.pumpAndSettle();
   await tester.tap(_chromeLabel(chromeKey, 'Journal'));
@@ -145,6 +150,7 @@ void main() {
         MainApp(
           authService: _authEmitting(true),
           journalEntries: FakeJournalEntryRepository(),
+          prompts: FakePromptRepository(),
         ),
       );
       await tester.pumpAndSettle();
@@ -171,6 +177,7 @@ void main() {
         MainApp(
           authService: _authEmitting(true),
           journalEntries: FakeJournalEntryRepository(),
+          prompts: FakePromptRepository(),
         ),
       );
       await tester.pumpAndSettle();
@@ -194,6 +201,7 @@ void main() {
         MainApp(
           authService: auth,
           journalEntries: FakeJournalEntryRepository(),
+          prompts: FakePromptRepository(),
         ),
       );
       await tester.pumpAndSettle();
@@ -204,6 +212,7 @@ void main() {
         MainApp(
           authService: auth,
           journalEntries: FakeJournalEntryRepository(),
+          prompts: FakePromptRepository(),
         ),
       );
       await tester.pump();
@@ -230,6 +239,7 @@ void main() {
         MainApp(
           authService: auth,
           journalEntries: FakeJournalEntryRepository(),
+          prompts: FakePromptRepository(),
         ),
       );
 
@@ -260,6 +270,7 @@ void main() {
         MainApp(
           authService: auth,
           journalEntries: FakeJournalEntryRepository(),
+          prompts: FakePromptRepository(),
         ),
       );
       await tester.pumpAndSettle();
@@ -284,6 +295,7 @@ void main() {
         MainApp(
           authService: auth,
           journalEntries: FakeJournalEntryRepository(),
+          prompts: FakePromptRepository(),
         ),
       );
       await tester.pumpAndSettle();

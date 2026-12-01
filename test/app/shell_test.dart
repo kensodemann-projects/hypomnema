@@ -10,6 +10,7 @@ import 'package:hypomnema/features/auth/data/auth_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers/fake_journal_entry_repository.dart';
+import '../helpers/fake_prompt_repository.dart';
 import '../helpers/viewport.dart';
 
 void expectPhoneShellExists() {
@@ -117,6 +118,7 @@ Future<void> pumpShell(
       home: Shell(
         authService: authService ?? _FakeAuthService(),
         journalEntries: FakeJournalEntryRepository(),
+        prompts: FakePromptRepository(),
       ),
     ),
   );

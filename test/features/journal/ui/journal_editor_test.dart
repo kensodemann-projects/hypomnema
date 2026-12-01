@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 import 'dart:ui' show SemanticsValidationResult, Tristate;
 
 import 'package:flutter/rendering.dart';
@@ -14,11 +15,57 @@ import '../../../helpers/viewport.dart';
 const _dateNote = 'Date and time are set when you save';
 const _journalHint = 'Write whatever is on your mind…';
 const _saveFailed = 'The entry could not be saved.';
+const _promptsFailed = 'The prompts could not be loaded.';
+const _stuckKey = Key('journal-stuck');
+const _promptKey = Key('journal-prompt');
+const _promptTextKey = Key('journal-prompt-text');
 const _editorKey = Key('journal-editor');
 const _saveKey = Key('journal-save');
 const _closeKey = Key('journal-close');
 const _subjectKey = Key('journal-subject');
 const _textKey = Key('journal-text');
+
+class _PromptSource {
+  _PromptSource(this.prompts, {this.error});
+
+  final List<String> prompts;
+  Object? error;
+  var calls = 0;
+  Completer<void>? hold;
+
+  Future<List<String>> load() async {
+    calls += 1;
+    final hold = this.hold;
+    if (hold != null) {
+      await hold.future;
+    }
+    final error = this.error;
+    if (error != null) {
+      throw error;
+    }
+    return prompts;
+  }
+}
+
+class _FixedRandom implements Random {
+  _FixedRandom(this.values);
+
+  final List<int> values;
+  var index = 0;
+
+  @override
+  int nextInt(int max) {
+    final value = values[index];
+    index += 1;
+    return value;
+  }
+
+  @override
+  bool nextBool() => false;
+
+  @override
+  double nextDouble() => 0;
+}
 
 class _Submissions {
   final calls = <({String subject, int mood, String text, bool private})>[];
@@ -53,8 +100,11 @@ Future<_Submissions> _openEditor(
   int? mood,
   String text = '',
   bool private = false,
+  _PromptSource? prompts,
+  Random? random,
 }) async {
   final recorder = submissions ?? _Submissions();
+  final source = prompts ?? _PromptSource(const ['one', 'two']);
   setLogicalViewportSize(tester, size);
   await tester.pumpWidget(
     MaterialApp(
@@ -67,6 +117,8 @@ Future<_Submissions> _openEditor(
                 final editor = JournalEditor(
                   desktop: desktop,
                   onSubmit: recorder.submit,
+                  loadPrompts: source.load,
+                  random: random,
                   subject: subject,
                   mood: mood,
                   text: text,
@@ -157,9 +209,32 @@ void expectDateNote(WidgetTester tester, ColorScheme scheme) {
   );
 }
 
-void expectAbsentLaterTasks() {
-  expect(find.textContaining("I'm Stuck"), findsNothing);
-  expect(find.textContaining('Prompt'), findsNothing);
+void expectStuckWithoutPrompt(WidgetTester tester, ColorScheme scheme) {
+  final button = find.byKey(_stuckKey);
+  expect(button, findsOneWidget);
+  expect(find.byKey(_promptKey), findsNothing);
+  final label = find.text('Journal *');
+  final buttonRect = tester.getRect(button);
+  final labelRect = tester.getRect(label);
+  expect(buttonRect.left, greaterThan(labelRect.left));
+  expect(buttonRect.top, lessThan(labelRect.bottom));
+  expect(buttonRect.bottom, greaterThan(labelRect.top));
+  final icon = tester.widget<Icon>(
+    find.descendant(of: button, matching: find.byIcon(Icons.lightbulb)),
+  );
+  expect(icon.size, 16);
+  expect(
+    tester
+        .widget<TextButton>(button)
+        .style
+        ?.foregroundColor
+        ?.resolve(<WidgetState>{}),
+    scheme.primary,
+  );
+  expect(
+    find.descendant(of: button, matching: find.text("I'm Stuck")),
+    findsOneWidget,
+  );
 }
 
 const _phonePrivateSupport = 'Hide subject and text until Show Content';
@@ -313,7 +388,7 @@ void main() {
           tester.widget<MoodPicker>(find.byType(MoodPicker)).value,
           isNull,
         );
-        expectAbsentLaterTasks();
+        expectStuckWithoutPrompt(tester, scheme);
         expectSaveDisabled(tester);
       },
     );
@@ -383,7 +458,7 @@ void main() {
           tester.widget<MoodPicker>(find.byType(MoodPicker)).value,
           isNull,
         );
-        expectAbsentLaterTasks();
+        expectStuckWithoutPrompt(tester, scheme);
         expectSaveDisabled(tester);
       },
     );
@@ -1037,6 +1112,277 @@ void main() {
       expect(submissions.calls, [
         (subject: 'Note', mood: 3, text: 'hello', private: false),
       ]);
+    },
+  );
+
+  for (final theme in [AppTheme.light, AppTheme.dark]) {
+    for (final desktop in [false, true]) {
+      final themeName = theme.brightness.name;
+      final form = desktop ? 'desktop' : 'phone';
+      testWidgets(
+        'Given the $themeName $form editor, when I\'m Stuck is tapped, then one prompt is shown in the card',
+        (tester) async {
+          const shown = 'Alpha';
+          final prompts = _PromptSource(const [shown, 'Beta', 'Gamma']);
+          await _openEditor(
+            tester,
+            desktop: desktop,
+            theme: theme,
+            size: Size(
+              desktop
+                  ? kDesktopLayoutMinWidth + 125
+                  : kDesktopLayoutMinWidth - 200,
+              1400,
+            ),
+            prompts: prompts,
+            random: _FixedRandom(const [0]),
+          );
+
+          await tester.tap(find.byKey(_stuckKey));
+          await tester.pumpAndSettle();
+
+          expect(prompts.calls, 1);
+          final scheme = theme.colorScheme;
+          final card = find.byKey(_promptKey);
+          final decoration =
+              tester.widget<DecoratedBox>(card).decoration as BoxDecoration;
+          expect(decoration.color, scheme.primaryContainer);
+          expect(
+            decoration.borderRadius,
+            const BorderRadius.all(Radius.circular(14)),
+          );
+          expect(
+            tester
+                .widget<Padding>(
+                  find
+                      .descendant(of: card, matching: find.byType(Padding))
+                      .first,
+                )
+                .padding,
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          );
+          expect(
+            tester
+                .widget<Row>(
+                  find.descendant(of: card, matching: find.byType(Row)),
+                )
+                .spacing,
+            12,
+          );
+          final icon = tester.widget<Icon>(
+            find.descendant(of: card, matching: find.byIcon(Icons.lightbulb)),
+          );
+          expect(icon.size, 24);
+          expect(icon.color, scheme.onPrimaryContainer);
+          final label = find.descendant(
+            of: card,
+            matching: find.text('PROMPT'),
+          );
+          final textTheme = Theme.of(tester.element(label)).textTheme;
+          final labelText = tester.widget<Text>(label);
+          _expectRole(labelText.style, textTheme.labelSmall);
+          expect(
+            labelText.style?.color,
+            scheme.onPrimaryContainer.withValues(alpha: 0.8),
+          );
+          final body = tester.widget<Text>(find.byKey(_promptTextKey));
+          expect(body.data, shown);
+          _expectRole(body.style, textTheme.bodyLarge);
+          expect(body.style?.fontStyle, FontStyle.italic);
+          expect(body.style?.color, scheme.onPrimaryContainer);
+          await tester.ensureVisible(card);
+          expect(
+            tester.getTopLeft(card).dy,
+            greaterThan(tester.getBottomLeft(find.byType(MoodPicker)).dy),
+          );
+          expect(
+            tester.getTopLeft(find.byKey(_textKey)).dy,
+            greaterThan(tester.getBottomLeft(card).dy),
+          );
+        },
+      );
+    }
+  }
+
+  testWidgets(
+    'Given a shown prompt, when I\'m Stuck is tapped again, then a different prompt from the same load stays visible',
+    (tester) async {
+      final prompts = _PromptSource(const ['Alpha', 'Beta', 'Gamma']);
+      await _openEditor(
+        tester,
+        desktop: false,
+        theme: AppTheme.light,
+        size: const Size(kDesktopLayoutMinWidth - 200, 1400),
+        prompts: prompts,
+        random: _FixedRandom(const [0, 0]),
+      );
+
+      await tester.tap(find.byKey(_stuckKey));
+      await tester.pumpAndSettle();
+      expect(tester.widget<Text>(find.byKey(_promptTextKey)).data, 'Alpha');
+
+      await tester.tap(find.byKey(_stuckKey));
+      await tester.pumpAndSettle();
+
+      expect(prompts.calls, 1);
+      expect(tester.widget<Text>(find.byKey(_promptTextKey)).data, 'Beta');
+      expect(find.byKey(_promptKey), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Given a shown prompt, when the editor is closed and opened again, then the next selection loads again',
+    (tester) async {
+      final prompts = _PromptSource(const ['Alpha', 'Beta']);
+      await _openEditor(
+        tester,
+        desktop: false,
+        theme: AppTheme.light,
+        size: const Size(kDesktopLayoutMinWidth - 200, 1400),
+        prompts: prompts,
+        random: _FixedRandom(const [0, 0]),
+      );
+      await tester.tap(find.byKey(_stuckKey));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(_closeKey));
+      await tester.pumpAndSettle();
+      expect(find.byKey(_promptKey), findsNothing);
+
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(_promptKey), findsNothing);
+
+      await tester.tap(find.byKey(_stuckKey));
+      await tester.pumpAndSettle();
+      expect(prompts.calls, 2);
+      expect(find.byKey(_promptKey), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Given a shown prompt, when Save is tapped, then the submission is subject, mood, text, and private',
+    (tester) async {
+      final prompts = _PromptSource(const ['Alpha', 'Beta']);
+      final submissions = await _openEditor(
+        tester,
+        desktop: false,
+        theme: AppTheme.light,
+        size: const Size(kDesktopLayoutMinWidth - 200, 1400),
+        prompts: prompts,
+        random: _FixedRandom(const [0]),
+      );
+      await enterEntry(tester, subject: 'Note', text: 'hello', mood: 3);
+      await tester.tap(find.byKey(_stuckKey));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(_saveKey));
+      await tester.pumpAndSettle();
+
+      expect(submissions.calls, [
+        (subject: 'Note', mood: 3, text: 'hello', private: false),
+      ]);
+      expect(find.text('Alpha'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'Given a load that throws, when I\'m Stuck is tapped, then the snackbar is shown and the next tap loads again',
+    (tester) async {
+      final prompts = _PromptSource(const ['Alpha'], error: Exception('nope'));
+      await _openEditor(
+        tester,
+        desktop: false,
+        theme: AppTheme.light,
+        size: const Size(kDesktopLayoutMinWidth - 200, 800),
+        prompts: prompts,
+      );
+
+      await tester.tap(find.byKey(_stuckKey));
+      await tester.pump();
+      expect(find.text(_promptsFailed), findsOneWidget);
+      expect(find.byKey(_promptKey), findsNothing);
+      expect(prompts.calls, 1);
+
+      await tester.tap(find.byKey(_stuckKey));
+      await tester.pump();
+      expect(prompts.calls, 2);
+      expect(find.byKey(_promptKey), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'Given an empty prompt list, when I\'m Stuck is tapped twice, then the snackbar is shown and the list is not loaded again',
+    (tester) async {
+      final prompts = _PromptSource(const []);
+      await _openEditor(
+        tester,
+        desktop: false,
+        theme: AppTheme.light,
+        size: const Size(kDesktopLayoutMinWidth - 200, 800),
+        prompts: prompts,
+      );
+
+      await tester.tap(find.byKey(_stuckKey));
+      await tester.pump();
+      expect(find.text(_promptsFailed), findsOneWidget);
+      expect(find.byKey(_promptKey), findsNothing);
+
+      await tester.tap(find.byKey(_stuckKey));
+      await tester.pump();
+      expect(prompts.calls, 1);
+      expect(find.byKey(_promptKey), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'Given only the prompt that is showing, when I\'m Stuck is tapped again, then the snackbar is shown and the card stays',
+    (tester) async {
+      final prompts = _PromptSource(const ['Alpha']);
+      await _openEditor(
+        tester,
+        desktop: false,
+        theme: AppTheme.light,
+        size: const Size(kDesktopLayoutMinWidth - 200, 1400),
+        prompts: prompts,
+        random: _FixedRandom(const [0]),
+      );
+      await tester.tap(find.byKey(_stuckKey));
+      await tester.pumpAndSettle();
+      expect(tester.widget<Text>(find.byKey(_promptTextKey)).data, 'Alpha');
+
+      await tester.tap(find.byKey(_stuckKey));
+      await tester.pump();
+
+      expect(prompts.calls, 1);
+      expect(find.text(_promptsFailed), findsOneWidget);
+      expect(tester.widget<Text>(find.byKey(_promptTextKey)).data, 'Alpha');
+    },
+  );
+
+  testWidgets(
+    'Given a prompt load in progress, when I\'m Stuck is tapped again, then the second tap does not load',
+    (tester) async {
+      final prompts = _PromptSource(const ['Alpha', 'Beta'])
+        ..hold = Completer<void>();
+      await _openEditor(
+        tester,
+        desktop: false,
+        theme: AppTheme.light,
+        size: const Size(kDesktopLayoutMinWidth - 200, 800),
+        prompts: prompts,
+        random: _FixedRandom(const [0]),
+      );
+
+      await tester.tap(find.byKey(_stuckKey));
+      await tester.pump();
+      await tester.tap(find.byKey(_stuckKey));
+      await tester.pump();
+      prompts.hold!.complete();
+      await tester.pumpAndSettle();
+
+      expect(prompts.calls, 1);
+      expect(tester.widget<Text>(find.byKey(_promptTextKey)).data, 'Alpha');
     },
   );
 }
