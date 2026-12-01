@@ -1,4 +1,4 @@
-.PHONY: get format format-check analyze test check devices dev emulators preview seed-data web publish-rules
+.PHONY: get format format-check analyze test check devices dev emulators preview seed-data web publish-rules load-prompts load-prompts-production load-prompts-verify load-prompts-verify-production
 
 get:
 	flutter pub get
@@ -38,3 +38,15 @@ seed-data:
 
 web:
 	flutter build web
+
+load-prompts:
+	node scripts/load-prompts.mjs
+
+load-prompts-production:
+	node scripts/load-prompts.mjs --production
+
+load-prompts-verify:
+	node scripts/load-prompts.mjs --verify
+
+load-prompts-verify-production:
+	node scripts/load-prompts.mjs --verify --production

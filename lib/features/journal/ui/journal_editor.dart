@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:hypomnema/core/theme/app_theme.dart';
+import 'package:hypomnema/features/journal/domain/prompt_picker.dart';
 import 'package:hypomnema/features/journal/ui/mood_picker.dart';
 import 'package:hypomnema/shared/ui/form_fields.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 const _dateNote = 'Date and time are set when you save';
 const _journalHint = 'Write whatever is on your mind…';
 const _saveFailed = 'The entry could not be saved.';
+const _promptsFailed = 'The prompts could not be loaded.';
 const _phonePrivateSupport = 'Hide subject and text until Show Content';
 const _desktopPrivateSupport =
     'Hide the subject and text until you choose Show Content';
@@ -16,6 +18,8 @@ class JournalEditor extends StatefulWidget {
   const JournalEditor({
     required this.desktop,
     required this.onSubmit,
+    required this.loadPrompts,
+    this.random,
     this.subject = '',
     this.mood,
     this.text = '',
@@ -28,6 +32,8 @@ class JournalEditor extends StatefulWidget {
   final int? mood;
   final String text;
   final bool private;
+  final Future<List<String>> Function() loadPrompts;
+  final math.Random? random;
   final Future<void> Function({
     required String subject,
     required int mood,
@@ -45,6 +51,10 @@ class _JournalEditorState extends State<JournalEditor> {
   late final TextEditingController _textController;
   int? _mood;
   late bool _private;
+  late final math.Random _random;
+  String? _prompt;
+  List<String>? _prompts;
+  var _loadingPrompt = false;
   var _saving = false;
 
   @override
@@ -54,6 +64,7 @@ class _JournalEditorState extends State<JournalEditor> {
     _textController = TextEditingController(text: widget.text);
     _mood = widget.mood;
     _private = widget.private;
+    _random = widget.random ?? math.Random();
     _subjectController.addListener(_onEdited);
     _textController.addListener(_onEdited);
   }
@@ -84,6 +95,53 @@ class _JournalEditorState extends State<JournalEditor> {
 
   void _setPrivate(bool value) {
     setState(() => _private = value);
+  }
+
+  Future<void> _showPrompt() async {
+    if (_loadingPrompt) {
+      return;
+    }
+    var prompts = _prompts;
+    if (prompts == null) {
+      _loadingPrompt = true;
+      try {
+        prompts = await widget.loadPrompts();
+      } catch (_) {
+        _loadingPrompt = false;
+        if (!mounted) {
+          return;
+        }
+        _showPromptsFailed();
+        return;
+      }
+      _loadingPrompt = false;
+      if (!mounted) {
+        return;
+      }
+      _prompts = prompts;
+    }
+    final choice = choosePrompt(
+      prompts: prompts,
+      current: _prompt,
+      nextIndex: _random.nextInt,
+    );
+    if (!mounted) {
+      return;
+    }
+    if (choice == null) {
+      _showPromptsFailed();
+      return;
+    }
+    setState(() => _prompt = choice);
+  }
+
+  void _showPromptsFailed() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        behavior: SnackBarBehavior.floating,
+        content: Text(_promptsFailed),
+      ),
+    );
   }
 
   void _dismiss() {
@@ -135,8 +193,10 @@ class _JournalEditorState extends State<JournalEditor> {
       mood: _mood,
       desktop: widget.desktop,
       private: _private,
+      prompt: _prompt,
       onMoodChanged: _selectMood,
       onPrivateChanged: _setPrivate,
+      onStuck: _showPrompt,
     );
     if (widget.desktop) {
       return _DesktopEditor(
@@ -163,8 +223,10 @@ class _EditorFields extends StatelessWidget {
     required this.mood,
     required this.desktop,
     required this.private,
+    required this.prompt,
     required this.onMoodChanged,
     required this.onPrivateChanged,
+    required this.onStuck,
   });
 
   final TextEditingController subjectController;
@@ -172,12 +234,16 @@ class _EditorFields extends StatelessWidget {
   final int? mood;
   final bool desktop;
   final bool private;
+  final String? prompt;
   final ValueChanged<int> onMoodChanged;
   final ValueChanged<bool> onPrivateChanged;
+  final VoidCallback onStuck;
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
+    final promptText = prompt;
     return Column(
       key: const Key('journal-fields'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -195,6 +261,7 @@ class _EditorFields extends StatelessWidget {
           isRequired: true,
           child: MoodPicker(value: mood, onChanged: onMoodChanged),
         ),
+        if (promptText != null) _PromptCard(text: promptText),
         OutlineTextField(
           label: 'Journal',
           isRequired: true,
@@ -204,6 +271,15 @@ class _EditorFields extends StatelessWidget {
           hintText: _journalHint,
           minHeight: desktop ? 260 : 220,
           minLines: desktop ? 9 : 8,
+          labelTrailing: TextButton.icon(
+            key: const Key('journal-stuck'),
+            onPressed: onStuck,
+            style: TextButton.styleFrom(
+              foregroundColor: theme.colorScheme.primary,
+            ),
+            icon: const Icon(Icons.lightbulb, size: 16),
+            label: const Text("I'm Stuck"),
+          ),
         ),
         _PrivateSwitch(
           value: private,
@@ -211,6 +287,57 @@ class _EditorFields extends StatelessWidget {
           onChanged: onPrivateChanged,
         ),
       ],
+    );
+  }
+}
+
+class _PromptCard extends StatelessWidget {
+  const _PromptCard({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final labelColor = scheme.onPrimaryContainer.withValues(alpha: 0.8);
+    return DecoratedBox(
+      key: const Key('journal-prompt'),
+      decoration: BoxDecoration(
+        color: scheme.primaryContainer,
+        borderRadius: const BorderRadius.all(Radius.circular(14)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 12,
+          children: [
+            Icon(Icons.lightbulb, size: 24, color: scheme.onPrimaryContainer),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'PROMPT',
+                    style: theme.textTheme.labelSmall!.copyWith(
+                      color: labelColor,
+                    ),
+                  ),
+                  Text(
+                    text,
+                    key: const Key('journal-prompt-text'),
+                    style: theme.textTheme.bodyLarge!.copyWith(
+                      fontStyle: FontStyle.italic,
+                      color: scheme.onPrimaryContainer,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'package:hypomnema/core/constants/layout.dart';
 import 'package:hypomnema/features/auth/data/auth_service.dart';
 import 'package:hypomnema/features/journal/data/journal_entry_repository.dart';
+import 'package:hypomnema/features/journal/data/prompt_repository.dart';
 import 'package:hypomnema/features/journal/ui/journal_screen.dart';
 import 'package:hypomnema/shared/ui/confirmation_dialog.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,11 +22,13 @@ class Shell extends StatefulWidget {
   const Shell({
     required this.authService,
     required this.journalEntries,
+    required this.prompts,
     super.key,
   });
 
   final AuthService authService;
   final JournalEntryRepository journalEntries;
+  final PromptRepository prompts;
 
   @override
   State<Shell> createState() => _ShellState();
@@ -74,7 +77,10 @@ class _ShellState extends State<Shell> {
       _NavDestination(
         label: 'Journal',
         icon: Icons.menu_book,
-        build: (context) => JournalScreen(repository: widget.journalEntries),
+        build: (context) => JournalScreen(
+          repository: widget.journalEntries,
+          prompts: widget.prompts,
+        ),
       ),
       _NavDestination(
         label: 'Archive',

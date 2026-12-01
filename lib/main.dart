@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart'
 import 'package:hypomnema/app/app.dart';
 import 'package:hypomnema/features/auth/data/auth_service.dart';
 import 'package:hypomnema/features/journal/data/journal_entry_repository.dart';
+import 'package:hypomnema/features/journal/data/prompt_repository.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'firebase_options.dart';
@@ -35,6 +36,7 @@ Future<void> main() async {
         firestore: FirebaseFirestore.instance,
         firebaseAuth: FirebaseAuth.instance,
       ),
+      prompts: FirestorePromptRepository(firestore: FirebaseFirestore.instance),
     ),
   );
 }

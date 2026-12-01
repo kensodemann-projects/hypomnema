@@ -49,3 +49,6 @@ app.*.map.json
 
 # Rules tests
 test/rules/node_modules/
+
+# Prompt loader
+scripts/node_modules/

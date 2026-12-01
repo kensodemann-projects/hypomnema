@@ -1,0 +1,402 @@
+[
+  {
+    "id": "prompt-001",
+    "text": "What's something you're looking forward to this week, and why does it matter to you?"
+  },
+  {
+    "id": "prompt-002",
+    "text": "Describe a small moment from today that you want to remember."
+  },
+  {
+    "id": "prompt-003",
+    "text": "What is taking up the most space in your head right now?"
+  },
+  {
+    "id": "prompt-004",
+    "text": "Who made your day better recently? What did they do?"
+  },
+  {
+    "id": "prompt-005",
+    "text": "What would you tell yourself from one year ago?"
+  },
+  {
+    "id": "prompt-006",
+    "text": "What's one thing you've been avoiding, and what's the smallest step toward it?"
+  },
+  {
+    "id": "prompt-007",
+    "text": "What felt harder than you expected today?"
+  },
+  {
+    "id": "prompt-008",
+    "text": "Where did you feel most like yourself recently?"
+  },
+  {
+    "id": "prompt-009",
+    "text": "What are you grateful for that you almost overlooked?"
+  },
+  {
+    "id": "prompt-010",
+    "text": "What conversation is still unfinished in your mind?"
+  },
+  {
+    "id": "prompt-011",
+    "text": "What do you need less of this week?"
+  },
+  {
+    "id": "prompt-012",
+    "text": "What do you need more of this week?"
+  },
+  {
+    "id": "prompt-013",
+    "text": "Describe a place that helps you feel calm."
+  },
+  {
+    "id": "prompt-014",
+    "text": "What are you proud of that you haven't said out loud?"
+  },
+  {
+    "id": "prompt-015",
+    "text": "What worry keeps returning, and what do you know for sure about it?"
+  },
+  {
+    "id": "prompt-016",
+    "text": "Who do you want to thank, and for what?"
+  },
+  {
+    "id": "prompt-017",
+    "text": "What did you do today that your future self might thank you for?"
+  },
+  {
+    "id": "prompt-018",
+    "text": "What boundary do you wish you had held?"
+  },
+  {
+    "id": "prompt-019",
+    "text": "What made you laugh recently?"
+  },
+  {
+    "id": "prompt-020",
+    "text": "What are you learning about yourself right now?"
+  },
+  {
+    "id": "prompt-021",
+    "text": "Describe the last time you felt truly at ease."
+  },
+  {
+    "id": "prompt-022",
+    "text": "What would a kinder day look like tomorrow?"
+  },
+  {
+    "id": "prompt-023",
+    "text": "What are you carrying that isn't yours to carry?"
+  },
+  {
+    "id": "prompt-024",
+    "text": "What small comfort helped you today?"
+  },
+  {
+    "id": "prompt-025",
+    "text": "What question do you wish someone would ask you?"
+  },
+  {
+    "id": "prompt-026",
+    "text": "What part of today would you like to do differently?"
+  },
+  {
+    "id": "prompt-027",
+    "text": "Who have you been thinking about, and why?"
+  },
+  {
+    "id": "prompt-028",
+    "text": "What hope are you quiet about?"
+  },
+  {
+    "id": "prompt-029",
+    "text": "What did your body need today that you noticed?"
+  },
+  {
+    "id": "prompt-030",
+    "text": "What story are you telling yourself that you could loosen?"
+  },
+  {
+    "id": "prompt-031",
+    "text": "Describe a recent kindness you gave or received."
+  },
+  {
+    "id": "prompt-032",
+    "text": "What are you looking forward to that has nothing to do with being productive?"
+  },
+  {
+    "id": "prompt-033",
+    "text": "What feels unfinished, and what would enough look like?"
+  },
+  {
+    "id": "prompt-034",
+    "text": "When did you last feel proud of how you treated someone?"
+  },
+  {
+    "id": "prompt-035",
+    "text": "What season of life does this week feel like?"
+  },
+  {
+    "id": "prompt-036",
+    "text": "What are you afraid to want?"
+  },
+  {
+    "id": "prompt-037",
+    "text": "What would you write if no one else would ever read it?"
+  },
+  {
+    "id": "prompt-038",
+    "text": "What habit is helping you more than you admit?"
+  },
+  {
+    "id": "prompt-039",
+    "text": "What habit is costing you more than you admit?"
+  },
+  {
+    "id": "prompt-040",
+    "text": "Describe a sound, smell, or sight from today that stuck with you."
+  },
+  {
+    "id": "prompt-041",
+    "text": "What do you want to remember about the people you love?"
+  },
+  {
+    "id": "prompt-042",
+    "text": "What apology is waiting, whether you give it or receive it?"
+  },
+  {
+    "id": "prompt-043",
+    "text": "What did you say yes to that you wish you had paused on?"
+  },
+  {
+    "id": "prompt-044",
+    "text": "What did you say no to that you're glad you did?"
+  },
+  {
+    "id": "prompt-045",
+    "text": "Where do you feel behind, and what would catching up actually mean?"
+  },
+  {
+    "id": "prompt-046",
+    "text": "What part of your ordinary routine deserves more credit?"
+  },
+  {
+    "id": "prompt-047",
+    "text": "What are you avoiding feeling by staying busy?"
+  },
+  {
+    "id": "prompt-048",
+    "text": "What would you like tomorrow morning to feel like?"
+  },
+  {
+    "id": "prompt-049",
+    "text": "Who feels far away, and what would you tell them?"
+  },
+  {
+    "id": "prompt-050",
+    "text": "What recent choice still feels right?"
+  },
+  {
+    "id": "prompt-051",
+    "text": "What recent choice are you still unsure about?"
+  },
+  {
+    "id": "prompt-052",
+    "text": "What beauty did you notice without planning to?"
+  },
+  {
+    "id": "prompt-053",
+    "text": "What are you tired of explaining?"
+  },
+  {
+    "id": "prompt-054",
+    "text": "What support would make the next few days easier?"
+  },
+  {
+    "id": "prompt-055",
+    "text": "What memory from this month do you want to keep?"
+  },
+  {
+    "id": "prompt-056",
+    "text": "What are you ready to put down?"
+  },
+  {
+    "id": "prompt-057",
+    "text": "What are you ready to pick up?"
+  },
+  {
+    "id": "prompt-058",
+    "text": "Describe a meal, walk, or quiet hour that restored you."
+  },
+  {
+    "id": "prompt-059",
+    "text": "What do you want more honesty about?"
+  },
+  {
+    "id": "prompt-060",
+    "text": "What fear got smaller when you looked at it directly?"
+  },
+  {
+    "id": "prompt-061",
+    "text": "What joy got bigger when you let yourself have it?"
+  },
+  {
+    "id": "prompt-062",
+    "text": "What would you like to be forgiven for?"
+  },
+  {
+    "id": "prompt-063",
+    "text": "What would you like to forgive?"
+  },
+  {
+    "id": "prompt-064",
+    "text": "What part of your work feels meaningful right now?"
+  },
+  {
+    "id": "prompt-065",
+    "text": "What part of your work feels hollow right now?"
+  },
+  {
+    "id": "prompt-066",
+    "text": "What does rest look like for you this week?"
+  },
+  {
+    "id": "prompt-067",
+    "text": "What relationship needs a little more attention?"
+  },
+  {
+    "id": "prompt-068",
+    "text": "What relationship needs a little more space?"
+  },
+  {
+    "id": "prompt-069",
+    "text": "What did you do for someone else that also helped you?"
+  },
+  {
+    "id": "prompt-070",
+    "text": "What are you curious about lately?"
+  },
+  {
+    "id": "prompt-071",
+    "text": "What opinion of yours has softened?"
+  },
+  {
+    "id": "prompt-072",
+    "text": "What value did you live today, even in a small way?"
+  },
+  {
+    "id": "prompt-073",
+    "text": "What value did you set aside today?"
+  },
+  {
+    "id": "prompt-074",
+    "text": "Describe the weather of your mood right now."
+  },
+  {
+    "id": "prompt-075",
+    "text": "What would you like to hear from a friend tonight?"
+  },
+  {
+    "id": "prompt-076",
+    "text": "What letter have you been meaning to write?"
+  },
+  {
+    "id": "prompt-077",
+    "text": "What ordinary thing has become precious to you?"
+  },
+  {
+    "id": "prompt-078",
+    "text": "What are you holding your breath about?"
+  },
+  {
+    "id": "prompt-079",
+    "text": "What can wait until next week?"
+  },
+  {
+    "id": "prompt-080",
+    "text": "What deserves your attention before the day ends?"
+  },
+  {
+    "id": "prompt-081",
+    "text": "What compliment did you brush off that you could accept?"
+  },
+  {
+    "id": "prompt-082",
+    "text": "What mistake taught you something you still use?"
+  },
+  {
+    "id": "prompt-083",
+    "text": "What does home feel like today?"
+  },
+  {
+    "id": "prompt-084",
+    "text": "What are you hoping someone notices?"
+  },
+  {
+    "id": "prompt-085",
+    "text": "What are you hoping you notice in yourself?"
+  },
+  {
+    "id": "prompt-086",
+    "text": "What tradition, big or small, do you want to keep?"
+  },
+  {
+    "id": "prompt-087",
+    "text": "What would you like to begin before you feel fully ready?"
+  },
+  {
+    "id": "prompt-088",
+    "text": "What ending are you still grieving?"
+  },
+  {
+    "id": "prompt-089",
+    "text": "What beginning are you still celebrating?"
+  },
+  {
+    "id": "prompt-090",
+    "text": "What did patience look like for you recently?"
+  },
+  {
+    "id": "prompt-091",
+    "text": "What did courage look like for you recently?"
+  },
+  {
+    "id": "prompt-092",
+    "text": "What would make tonight feel complete?"
+  },
+  {
+    "id": "prompt-093",
+    "text": "What question from your childhood still matters?"
+  },
+  {
+    "id": "prompt-094",
+    "text": "What advice you once gave someone else do you need now?"
+  },
+  {
+    "id": "prompt-095",
+    "text": "What are you protecting, and is it still worth the cost?"
+  },
+  {
+    "id": "prompt-096",
+    "text": "What small plan for tomorrow would help you sleep easier?"
+  },
+  {
+    "id": "prompt-097",
+    "text": "What part of today surprised you?"
+  },
+  {
+    "id": "prompt-098",
+    "text": "What do you want to say to the people you live alongside?"
+  },
+  {
+    "id": "prompt-099",
+    "text": "What would you like this journal to remember for you?"
+  },
+  {
+    "id": "prompt-100",
+    "text": "What is one true thing about how you feel right now?"
+  }
+]

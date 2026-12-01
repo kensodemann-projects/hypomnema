@@ -329,4 +329,56 @@ void main() {
       handle.dispose();
     },
   );
+
+  testWidgets(
+    'Given no trailing widget, when an outline field is shown, then the label stays above the field',
+    (tester) async {
+      await _pumpField(tester, isRequired: true, label: 'Subject');
+
+      final label = find.text('Subject *');
+      expect(label, findsOneWidget);
+      expect(
+        tester.element(label).findAncestorWidgetOfExactType<Row>(),
+        isNull,
+      );
+      expect(
+        tester.getRect(label).bottom,
+        lessThanOrEqualTo(tester.getRect(find.byKey(_fieldKey)).top),
+      );
+    },
+  );
+
+  testWidgets(
+    'Given a trailing widget, when an outline field is shown, then it sits on the label row after the label',
+    (tester) async {
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: Scaffold(
+            body: OutlineTextField(
+              label: 'Journal',
+              isRequired: true,
+              fieldKey: _fieldKey,
+              controller: controller,
+              labelTrailing: const Text('Trail', key: Key('field-trailing')),
+            ),
+          ),
+        ),
+      );
+
+      final label = find.text('Journal *');
+      final trailing = find.byKey(const Key('field-trailing'));
+      final labelRect = tester.getRect(label);
+      final trailingRect = tester.getRect(trailing);
+      expect(trailingRect.left, greaterThan(labelRect.left));
+      expect(trailingRect.top, lessThan(labelRect.bottom));
+      expect(trailingRect.bottom, greaterThan(labelRect.top));
+      expect(
+        tester.element(label).findAncestorWidgetOfExactType<Row>(),
+        isNotNull,
+      );
+    },
+  );
 }
