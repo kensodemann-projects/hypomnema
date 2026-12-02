@@ -41,7 +41,7 @@ A test whose clock differs builds the when segment with `journalRowWhen`.
 
 | Order | Step       | Status | Files                                                                                          |
 | ----- | ---------- | ------ | ---------------------------------------------------------------------------------------------- |
-| 1     | [STEP-001] |        | `lib/features/journal/ui/journal_entry_list.dart`, then `test/features/journal/ui/journal_screen_test.dart` |
+| 1     | [STEP-001] | complete | `lib/features/journal/ui/journal_entry_list.dart`, then `test/features/journal/ui/journal_screen_test.dart` |
 | 2     | [STEP-002] |        | `lib/features/journal/ui/journal_entry_detail.dart`, then `test/features/journal/ui/journal_screen_test.dart` |
 | 3     | [STEP-003] |        | `lib/features/journal/ui/mood_picker.dart`, then `test/features/journal/ui/mood_picker_test.dart`, then `test/features/journal/ui/journal_editor_test.dart` |
 
@@ -56,7 +56,7 @@ make check
 
 ## [STEP-001] Announce each journal list row as one button
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** A screen reader announces each list row as one button: the visible title, then the `journalRowWhen` text, then `Mood` and the number. The swatch digit is not announced again. On desktop, the selected row is marked selected and the other rows are marked not selected. Phone rows are not marked selected. Tapping a row still opens it.
 

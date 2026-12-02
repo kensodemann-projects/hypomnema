@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show SemanticsAction, Tristate;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hypomnema/core/constants/layout.dart';
@@ -196,6 +197,30 @@ void _expectPrivateBanner(
     findsOneWidget,
   );
   expect(find.byKey(const Key('journal-private-cover')), findsNothing);
+}
+
+void _expectListRowButton(
+  WidgetTester tester, {
+  required String id,
+  required String label,
+  required Tristate selected,
+  required String title,
+  required String when,
+  required String digit,
+}) {
+  final row = find.byKey(Key('journal-entry-$id'));
+  final node = tester.getSemantics(row);
+  final data = node.getSemanticsData();
+  expect(data.label, label);
+  expect(data.flagsCollection.isButton, isTrue);
+  expect(data.flagsCollection.isSelected, selected);
+  expect(data.hasAction(SemanticsAction.tap), isTrue);
+  for (final text in [title, when, digit]) {
+    expect(
+      tester.getSemantics(find.descendant(of: row, matching: find.text(text))),
+      same(node),
+    );
+  }
 }
 
 void _expectPrivateListRow(
@@ -506,6 +531,67 @@ void main() {
       );
     },
   );
+
+  for (final desktop in [false, true]) {
+    final form = desktop ? 'desktop' : 'phone';
+    final size = desktop ? _desktop : _phone;
+    final selected = desktop ? Tristate.isTrue : Tristate.none;
+    final unselected = desktop ? Tristate.isFalse : Tristate.none;
+
+    testWidgets(
+      'Given a $form journal list, when it is shown, then each row is one button',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        await _pumpJournalScreen(
+          tester,
+          size: size,
+          repository: _seededJournal(),
+          clock: () => DateTime(2026, 11, 14, 12),
+        );
+
+        _expectListRowButton(
+          tester,
+          id: 'today',
+          label: 'Early run, Today · 8:02 AM, Mood 4',
+          selected: selected,
+          title: 'Early run',
+          when: 'Today · 8:02 AM',
+          digit: '4',
+        );
+        _expectListRowButton(
+          tester,
+          id: 'private',
+          label: 'Private entry, Thu, Nov 12 · 10:15 PM, Mood 2',
+          selected: unselected,
+          title: 'Private entry',
+          when: 'Thu, Nov 12 · 10:15 PM',
+          digit: '2',
+        );
+        _expectListRowButton(
+          tester,
+          id: 'last-week',
+          label: 'Long call, Fri, Nov 6 · 9:50 PM, Mood 4',
+          selected: unselected,
+          title: 'Long call',
+          when: 'Fri, Nov 6 · 9:50 PM',
+          digit: '4',
+        );
+        expect(find.text('Quiet thought'), findsNothing);
+        final heading = tester.getSemantics(find.text('THIS WEEK'));
+        expect(heading.getSemanticsData().label, 'THIS WEEK');
+        expect(
+          heading,
+          isNot(
+            same(
+              tester.getSemantics(find.byKey(const Key('journal-entry-today'))),
+            ),
+          ),
+        );
+
+        handle.dispose();
+      },
+    );
+  }
 
   testWidgets(
     'Given a phone journal entry, when its row is tapped, then the first frame already shows the subject',
