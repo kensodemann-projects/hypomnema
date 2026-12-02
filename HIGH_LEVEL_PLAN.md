@@ -14,7 +14,7 @@ Mock-ups are in [docs/ui-mockups](docs/ui-mockups). Open `desktop/index.html` or
 | --- | --- | --- | --- | --- |
 | 1 | App shell, sign-in, and sign-out | — | Feature | Complete |
 | 2 | Journal entries | 1 | Feature | Complete |
-| 3 | Release planning | 1 | Feature | |
+| 3 | Release planning | 1 | Feature | In Progress |
 | 4 | Journaling goal and dashboard | 2 | Feature | |
 | 5 | Mood trend | 2 | Task | |
 | 6 | Frequency goals | 4 | Feature | |
@@ -90,6 +90,8 @@ Each shared piece is built with the first feature that needs it, and later featu
 - The journaling goal pill in the Journal header arrives with feature 4.
 
 ### 3. Release planning
+
+**Status:** In Progress
 
 **Intent:** I want a versioning process that stamps the app, production Android and macOS builds I can install on my own devices, and a generated `CHANGELOG.md`, so that I can release this app to myself without submitting it to a store.
 
