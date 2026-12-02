@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show CheckedState, SemanticsAction, Tristate;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hypomnema/core/constants/layout.dart';
@@ -196,6 +197,79 @@ void _expectPrivateBanner(
     findsOneWidget,
   );
   expect(find.byKey(const Key('journal-private-cover')), findsNothing);
+}
+
+void _expectDetailMood(
+  WidgetTester tester, {
+  required Finder scope,
+  required String label,
+  required String when,
+  String? subject,
+  String? privateHeadline,
+}) {
+  final swatch = find.descendant(of: scope, matching: find.byType(MoodSwatch));
+  final node = tester.getSemantics(swatch);
+  final data = node.getSemanticsData();
+  expect(data.label, label);
+  expect(data.flagsCollection.isButton, isFalse);
+  expect(data.flagsCollection.isChecked, CheckedState.none);
+  expect(data.flagsCollection.isSelected, Tristate.none);
+  expect(data.hasAction(SemanticsAction.tap), isFalse);
+  expect(
+    tester.getSemantics(
+      find.descendant(of: swatch, matching: find.text(label.split(' ').last)),
+    ),
+    same(node),
+  );
+
+  final whenNode = tester.getSemantics(
+    find.descendant(of: scope, matching: find.text(when)),
+  );
+  expect(whenNode, isNot(same(node)));
+  expect(whenNode.getSemanticsData().label, when);
+
+  if (subject != null) {
+    final subjectNode = tester.getSemantics(
+      find.descendant(
+        of: scope,
+        matching: find.byKey(const Key('journal-detail-subject')),
+      ),
+    );
+    expect(subjectNode, isNot(same(node)));
+    expect(subjectNode.getSemanticsData().label, subject);
+  }
+
+  if (privateHeadline != null) {
+    final headline = tester.getSemantics(
+      find.descendant(of: scope, matching: find.text(privateHeadline)),
+    );
+    expect(headline, isNot(same(node)));
+    expect(headline.getSemanticsData().label, privateHeadline);
+  }
+}
+
+void _expectListRowButton(
+  WidgetTester tester, {
+  required String id,
+  required String label,
+  required Tristate selected,
+  required String title,
+  required String when,
+  required String digit,
+}) {
+  final row = find.byKey(Key('journal-entry-$id'));
+  final node = tester.getSemantics(row);
+  final data = node.getSemanticsData();
+  expect(data.label, label);
+  expect(data.flagsCollection.isButton, isTrue);
+  expect(data.flagsCollection.isSelected, selected);
+  expect(data.hasAction(SemanticsAction.tap), isTrue);
+  for (final text in [title, when, digit]) {
+    expect(
+      tester.getSemantics(find.descendant(of: row, matching: find.text(text))),
+      same(node),
+    );
+  }
 }
 
 void _expectPrivateListRow(
@@ -506,6 +580,135 @@ void main() {
       );
     },
   );
+
+  for (final desktop in [false, true]) {
+    final form = desktop ? 'desktop' : 'phone';
+    final size = desktop ? _desktop : _phone;
+    final selected = desktop ? Tristate.isTrue : Tristate.none;
+    final unselected = desktop ? Tristate.isFalse : Tristate.none;
+
+    testWidgets(
+      'Given a $form journal list, when it is shown, then each row is one button',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        await _pumpJournalScreen(
+          tester,
+          size: size,
+          repository: _seededJournal(),
+          clock: () => DateTime(2026, 11, 14, 12),
+        );
+
+        _expectListRowButton(
+          tester,
+          id: 'today',
+          label: 'Early run, Today · 8:02 AM, Mood 4',
+          selected: selected,
+          title: 'Early run',
+          when: 'Today · 8:02 AM',
+          digit: '4',
+        );
+        _expectListRowButton(
+          tester,
+          id: 'private',
+          label: 'Private entry, Thu, Nov 12 · 10:15 PM, Mood 2',
+          selected: unselected,
+          title: 'Private entry',
+          when: 'Thu, Nov 12 · 10:15 PM',
+          digit: '2',
+        );
+        _expectListRowButton(
+          tester,
+          id: 'last-week',
+          label: 'Long call, Fri, Nov 6 · 9:50 PM, Mood 4',
+          selected: unselected,
+          title: 'Long call',
+          when: 'Fri, Nov 6 · 9:50 PM',
+          digit: '4',
+        );
+        expect(find.text('Quiet thought'), findsNothing);
+        final heading = tester.getSemantics(find.text('THIS WEEK'));
+        expect(heading.getSemanticsData().label, 'THIS WEEK');
+        expect(
+          heading,
+          isNot(
+            same(
+              tester.getSemantics(find.byKey(const Key('journal-entry-today'))),
+            ),
+          ),
+        );
+
+        handle.dispose();
+      },
+    );
+  }
+
+  for (final desktop in [false, true]) {
+    final form = desktop ? 'desktop' : 'phone';
+    final size = desktop ? _desktop : _phone;
+    final earlyWhen = desktop
+        ? 'Saturday, November 14, 2026 · 8:02 AM'
+        : 'Saturday, November 14 · 8:02 AM';
+    final privateWhen = desktop
+        ? 'Thursday, November 12, 2026 · 10:15 PM'
+        : 'Thursday, November 12 · 10:15 PM';
+
+    testWidgets(
+      'Given a $form entry detail, when it is shown, then the swatch is announced as Mood and the number',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        await _pumpJournalScreen(
+          tester,
+          size: size,
+          repository: _seededJournal(),
+          clock: () => DateTime(2026, 11, 14, 12),
+        );
+
+        final scope = desktop
+            ? find.byKey(const Key('journal-detail-pane'))
+            : find.byKey(const Key('journal-entry-screen'));
+        if (!desktop) {
+          await tester.tap(find.byKey(const Key('journal-entry-today')));
+          await tester.pumpAndSettle();
+        }
+
+        _expectDetailMood(
+          tester,
+          scope: scope,
+          label: 'Mood 4',
+          when: earlyWhen,
+          subject: 'Early run',
+        );
+
+        if (!desktop) {
+          await tester.tap(find.byKey(const Key('journal-back')));
+          await tester.pumpAndSettle();
+        }
+        await tester.tap(find.byKey(const Key('journal-entry-private')));
+        await tester.pumpAndSettle();
+
+        _expectDetailMood(
+          tester,
+          scope: scope,
+          label: 'Mood 2',
+          when: privateWhen,
+          privateHeadline: 'Private entry',
+        );
+
+        await tester.tap(find.byKey(const Key('journal-show-content')));
+        await tester.pumpAndSettle();
+
+        _expectDetailMood(
+          tester,
+          scope: scope,
+          label: 'Mood 2',
+          when: privateWhen,
+          subject: 'Quiet thought',
+        );
+
+        handle.dispose();
+      },
+    );
+  }
 
   testWidgets(
     'Given a phone journal entry, when its row is tapped, then the first frame already shows the subject',

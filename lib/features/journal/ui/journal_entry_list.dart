@@ -49,7 +49,7 @@ class JournalEntryList extends StatelessWidget {
               _JournalEntryRow(
                 entry: entry,
                 now: now,
-                selected: entry.id == selectedId,
+                selected: selectedId == null ? null : entry.id == selectedId,
                 onOpen: onOpen,
               ),
           ],
@@ -69,7 +69,7 @@ class _JournalEntryRow extends StatelessWidget {
 
   final JournalEntry entry;
   final DateTime now;
-  final bool selected;
+  final bool? selected;
   final ValueChanged<JournalEntry> onOpen;
 
   @override
@@ -77,53 +77,62 @@ class _JournalEntryRow extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final metrics = theme.extension<AppMetrics>()!;
-    final labelColor = selected
+    final painted = selected == true;
+    final labelColor = painted
         ? scheme.onPrimaryContainer
         : scheme.onSurfaceVariant;
-    return DecoratedBox(
-      key: Key('journal-entry-decoration-${entry.id}'),
-      decoration: BoxDecoration(
-        color: selected ? scheme.primaryContainer : scheme.surface,
-        borderRadius: BorderRadius.circular(metrics.rowRadius),
-        border: Border.all(
-          color: selected ? scheme.primary : scheme.outlineVariant,
-          width: selected ? metrics.selectedBorderWidth : metrics.borderWidth,
+    final title = entry.private ? _privateLabel : entry.subject;
+    return Semantics(
+      button: true,
+      label: '$title, ${journalRowWhen(entry, now)}, Mood ${entry.mood}',
+      selected: selected,
+      excludeSemantics: true,
+      onTap: () => onOpen(entry),
+      child: DecoratedBox(
+        key: Key('journal-entry-decoration-${entry.id}'),
+        decoration: BoxDecoration(
+          color: painted ? scheme.primaryContainer : scheme.surface,
+          borderRadius: BorderRadius.circular(metrics.rowRadius),
+          border: Border.all(
+            color: painted ? scheme.primary : scheme.outlineVariant,
+            width: painted ? metrics.selectedBorderWidth : metrics.borderWidth,
+          ),
         ),
-      ),
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          key: Key('journal-entry-${entry.id}'),
-          onTap: () => onOpen(entry),
-          child: Padding(
-            padding: selected
-                ? const EdgeInsets.symmetric(horizontal: 11, vertical: 9)
-                : const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            child: Row(
-              spacing: 12,
-              children: [
-                MoodSwatch(mood: entry.mood),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _rowTitle(
-                        entry: entry,
-                        theme: theme,
-                        selected: selected,
-                        selectedColor: scheme.onPrimaryContainer,
-                        privateColor: scheme.onSurfaceVariant,
-                      ),
-                      Text(
-                        journalRowWhen(entry, now),
-                        style: theme.textTheme.bodySmall!.copyWith(
-                          color: labelColor,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            key: Key('journal-entry-${entry.id}'),
+            onTap: () => onOpen(entry),
+            child: Padding(
+              padding: painted
+                  ? const EdgeInsets.symmetric(horizontal: 11, vertical: 9)
+                  : const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: Row(
+                spacing: 12,
+                children: [
+                  MoodSwatch(mood: entry.mood),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _rowTitle(
+                          entry: entry,
+                          theme: theme,
+                          selected: painted,
+                          selectedColor: scheme.onPrimaryContainer,
+                          privateColor: scheme.onSurfaceVariant,
                         ),
-                      ),
-                    ],
+                        Text(
+                          journalRowWhen(entry, now),
+                          style: theme.textTheme.bodySmall!.copyWith(
+                            color: labelColor,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
