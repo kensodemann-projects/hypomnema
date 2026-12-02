@@ -13,7 +13,7 @@ Mock-ups are in [docs/ui-mockups](docs/ui-mockups). Open `desktop/index.html` or
 | # | Feature | Depends on | Likely issue type | Status |
 | --- | --- | --- | --- | --- |
 | 1 | App shell, sign-in, and sign-out | — | Feature | Complete |
-| 2 | Journal entries | 1 | Feature | |
+| 2 | Journal entries | 1 | Feature | Complete |
 | 3 | Release planning | 1 | Feature | |
 | 4 | Journaling goal and dashboard | 2 | Feature | |
 | 5 | Mood trend | 2 | Task | |
@@ -69,6 +69,8 @@ Each shared piece is built with the first feature that needs it, and later featu
 - Builds the shared confirmation dialog.
 
 ### 2. Journal entries
+
+**Status:** Complete
 
 **Intent:** I want to write, list, view, and edit journal entries with a subject, a 1–5 mood, and text, make entries private or public with Show Content, and get a random I'm Stuck prompt while writing, so that I can capture how I feel in the moment (§6.1–§6.4, §7.3).
 
