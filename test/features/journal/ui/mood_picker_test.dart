@@ -1,3 +1,6 @@
+import 'dart:ui' show CheckedState, SemanticsRole, Tristate;
+
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hypomnema/core/constants/layout.dart';
 import 'package:hypomnema/core/theme/app_theme.dart';
@@ -36,6 +39,73 @@ Future<void> pumpPicker(
 }
 
 Finder option(int mood) => find.byKey(Key('mood-option-$mood'));
+
+Focus optionFocus(WidgetTester tester, int mood) {
+  return tester
+      .widgetList<Focus>(
+        find.ancestor(of: option(mood), matching: find.byType(Focus)),
+      )
+      .firstWhere((focus) => focus.canRequestFocus);
+}
+
+Future<({FocusNode before, FocusNode after})> pumpBorderedPicker(
+  WidgetTester tester, {
+  required ThemeData theme,
+  required double width,
+  required int? value,
+  ValueChanged<int>? onChanged,
+}) async {
+  final before = FocusNode();
+  final after = FocusNode();
+  addTearDown(before.dispose);
+  addTearDown(after.dispose);
+  setLogicalViewportSize(tester, Size(width, 800));
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: theme,
+      home: Scaffold(
+        body: Column(
+          children: [
+            Focus(
+              focusNode: before,
+              child: const SizedBox(
+                key: Key('before-picker'),
+                width: 10,
+                height: 10,
+              ),
+            ),
+            MoodPicker(value: value, onChanged: onChanged ?? (_) {}),
+            Focus(
+              focusNode: after,
+              child: const SizedBox(
+                key: Key('after-picker'),
+                width: 10,
+                height: 10,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+  return (before: before, after: after);
+}
+
+Future<void> focusBefore(WidgetTester tester, FocusNode before) async {
+  before.requestFocus();
+  await tester.pump();
+}
+
+Future<void> sendTab(WidgetTester tester, {bool shift = false}) async {
+  if (shift) {
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+  }
+  await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+  if (shift) {
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+  }
+  await tester.pump();
+}
 
 double scaleOf(WidgetTester tester, int mood) {
   final transform = tester.widget<Transform>(
@@ -246,7 +316,181 @@ void main() {
       );
 
       await tester.tap(option(2));
+      await tester.pump();
       expect(selected, 2);
+      expect(optionFocus(tester, 2).focusNode!.hasFocus, isTrue);
+    },
+  );
+
+  for (final width in [
+    kDesktopLayoutMinWidth - 200,
+    kDesktopLayoutMinWidth + 1,
+  ]) {
+    for (final value in [null, 4]) {
+      final landing = value ?? 1;
+      testWidgets(
+        'Given width $width and value $value, when Tab moves through the picker, then focus lands on mood $landing',
+        (tester) async {
+          final border = await pumpBorderedPicker(
+            tester,
+            theme: AppTheme.light,
+            width: width,
+            value: value,
+          );
+
+          for (var mood = 1; mood <= 5; mood++) {
+            expect(optionFocus(tester, mood).skipTraversal, mood != landing);
+          }
+
+          await focusBefore(tester, border.before);
+          await sendTab(tester);
+          expect(optionFocus(tester, landing).focusNode!.hasFocus, isTrue);
+
+          await sendTab(tester);
+          expect(border.after.hasFocus, isTrue);
+          for (var mood = 1; mood <= 5; mood++) {
+            expect(optionFocus(tester, mood).focusNode!.hasFocus, isFalse);
+          }
+
+          await sendTab(tester, shift: true);
+          expect(optionFocus(tester, landing).focusNode!.hasFocus, isTrue);
+        },
+      );
+    }
+  }
+
+  for (final theme in [AppTheme.light, AppTheme.dark]) {
+    final themeName = theme.brightness.name;
+    for (final width in [
+      kDesktopLayoutMinWidth - 200,
+      kDesktopLayoutMinWidth + 1,
+    ]) {
+      testWidgets(
+        'Given mood 4 in the $themeName theme at width $width, when arrows and Space are used, then focus moves and Space selects',
+        (tester) async {
+          final calls = <int>[];
+          final border = await pumpBorderedPicker(
+            tester,
+            theme: theme,
+            width: width,
+            value: 4,
+            onChanged: calls.add,
+          );
+
+          await focusBefore(tester, border.before);
+          await sendTab(tester);
+          expect(optionFocus(tester, 4).focusNode!.hasFocus, isTrue);
+          expect(ringOf(tester, 4)!.first.spreadRadius, 5);
+
+          await tester.sendKeyEvent(LogicalKeyboardKey.space);
+          await tester.pump();
+          expect(calls, isEmpty);
+
+          await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+          await tester.pump();
+          expect(calls, isEmpty);
+          expect(optionFocus(tester, 5).focusNode!.hasFocus, isTrue);
+          expect(scaleOf(tester, 4), 1.1);
+          expect(scaleOf(tester, 5), 1);
+
+          final selectedRing = ringOf(tester, 4)!;
+          expect(selectedRing, hasLength(2));
+          expect(selectedRing[0].color, theme.colorScheme.onSurface);
+          expect(selectedRing[0].spreadRadius, 5);
+          expect(selectedRing[0].blurRadius, 0);
+          expect(selectedRing[1].color, theme.colorScheme.surface);
+          expect(selectedRing[1].spreadRadius, 3);
+          expect(selectedRing[1].blurRadius, 0);
+
+          final focusRing = ringOf(tester, 5)!;
+          expect(focusRing, hasLength(2));
+          expect(
+            focusRing[0].color,
+            theme.colorScheme.onSurface.withValues(alpha: 0.38),
+          );
+          expect(focusRing[0].spreadRadius, 4);
+          expect(focusRing[0].blurRadius, 0);
+          expect(focusRing[1].color, theme.colorScheme.surface);
+          expect(focusRing[1].spreadRadius, 3);
+          expect(focusRing[1].blurRadius, 0);
+
+          await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+          await tester.pump();
+          expect(optionFocus(tester, 1).focusNode!.hasFocus, isTrue);
+
+          await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+          await tester.pump();
+          expect(optionFocus(tester, 5).focusNode!.hasFocus, isTrue);
+
+          await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+          await tester.pump();
+          expect(optionFocus(tester, 4).focusNode!.hasFocus, isTrue);
+
+          await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+          await tester.pump();
+          expect(optionFocus(tester, 5).focusNode!.hasFocus, isTrue);
+          expect(calls, isEmpty);
+
+          await tester.sendKeyEvent(LogicalKeyboardKey.space);
+          await tester.pump();
+          expect(calls, [5]);
+        },
+      );
+    }
+  }
+
+  testWidgets(
+    'Given mood 4 is selected, when the picker is shown, then it is one radio group and the digit is not read again',
+    (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpPicker(
+        tester,
+        theme: AppTheme.light,
+        width: kDesktopLayoutMinWidth - 200,
+        value: 4,
+      );
+
+      expect(
+        tester.getSemantics(find.byType(MoodPicker)).getSemanticsData().role,
+        SemanticsRole.radioGroup,
+      );
+
+      const labels = {1: '1 Awful', 2: '2', 3: '3', 4: '4', 5: '5 Great'};
+      for (final entry in labels.entries) {
+        final node = tester.getSemantics(option(entry.key));
+        final data = node.getSemanticsData();
+        expect(data.label, entry.value);
+        expect(
+          data.flagsCollection.isChecked,
+          entry.key == 4 ? CheckedState.isTrue : CheckedState.isFalse,
+        );
+        expect(data.flagsCollection.isInMutuallyExclusiveGroup, isTrue);
+        expect(data.flagsCollection.isSelected, Tristate.none);
+        expect(data.flagsCollection.isButton, isFalse);
+        expect(
+          tester.getSemantics(
+            find.descendant(
+              of: option(entry.key),
+              matching: find.text('${entry.key}'),
+            ),
+          ),
+          same(node),
+        );
+      }
+      expect(
+        tester.getSemantics(
+          find.descendant(of: option(1), matching: find.text('Awful')),
+        ),
+        same(tester.getSemantics(option(1))),
+      );
+      expect(
+        tester.getSemantics(
+          find.descendant(of: option(5), matching: find.text('Great')),
+        ),
+        same(tester.getSemantics(option(5))),
+      );
+
+      handle.dispose();
     },
   );
 

@@ -43,7 +43,7 @@ A test whose clock differs builds the when segment with `journalRowWhen`.
 | ----- | ---------- | ------ | ---------------------------------------------------------------------------------------------- |
 | 1     | [STEP-001] | complete | `lib/features/journal/ui/journal_entry_list.dart`, then `test/features/journal/ui/journal_screen_test.dart` |
 | 2     | [STEP-002] | complete | `lib/features/journal/ui/journal_entry_detail.dart`, then `test/features/journal/ui/journal_screen_test.dart` |
-| 3     | [STEP-003] |        | `lib/features/journal/ui/mood_picker.dart`, then `test/features/journal/ui/mood_picker_test.dart`, then `test/features/journal/ui/journal_editor_test.dart` |
+| 3     | [STEP-003] | complete | `lib/features/journal/ui/mood_picker.dart`, then `test/features/journal/ui/mood_picker_test.dart`, then `test/features/journal/ui/journal_editor_test.dart` |
 
 ## Commit gate
 
@@ -118,7 +118,7 @@ flutter test test/features/journal/ui/journal_screen_test.dart
 
 ## [STEP-003] Make the mood picker one radio group
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** On phone and desktop, Tab and Shift+Tab move into and out of the mood picker as one group. Focus lands on the selected mood, or on mood 1 when none is selected. Unselected moods are not tab stops. Left and up move to the previous mood. Right and down move to the next mood. Movement wraps. Space selects the focused mood and leaves an already selected mood selected. Tapping a mood still selects it. A screen reader announces the mood number, then `Awful` or `Great` when that word is shown, and announces the selected mood as selected. A focused, unselected mood shows the thinner, lighter ring. A selected mood keeps the existing selection ring.
 
