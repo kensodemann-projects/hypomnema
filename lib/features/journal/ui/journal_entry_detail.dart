@@ -54,7 +54,11 @@ class JournalEntryDetail extends StatelessWidget {
           Row(
             spacing: 14,
             children: [
-              MoodSwatch(mood: entry.mood, size: MoodSwatchSize.large),
+              Semantics(
+                label: 'Mood ${entry.mood}',
+                excludeSemantics: true,
+                child: MoodSwatch(mood: entry.mood, size: MoodSwatchSize.large),
+              ),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

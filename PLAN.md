@@ -42,7 +42,7 @@ A test whose clock differs builds the when segment with `journalRowWhen`.
 | Order | Step       | Status | Files                                                                                          |
 | ----- | ---------- | ------ | ---------------------------------------------------------------------------------------------- |
 | 1     | [STEP-001] | complete | `lib/features/journal/ui/journal_entry_list.dart`, then `test/features/journal/ui/journal_screen_test.dart` |
-| 2     | [STEP-002] |        | `lib/features/journal/ui/journal_entry_detail.dart`, then `test/features/journal/ui/journal_screen_test.dart` |
+| 2     | [STEP-002] | complete | `lib/features/journal/ui/journal_entry_detail.dart`, then `test/features/journal/ui/journal_screen_test.dart` |
 | 3     | [STEP-003] |        | `lib/features/journal/ui/mood_picker.dart`, then `test/features/journal/ui/mood_picker_test.dart`, then `test/features/journal/ui/journal_editor_test.dart` |
 
 ## Commit gate
@@ -90,7 +90,7 @@ flutter test test/features/journal/ui/journal_screen_test.dart
 
 ## [STEP-002] Announce the detail mood as Mood and the number
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** On the entry detail, the first-row swatch is announced as `Mood` and the number, as in `Mood 3`. The when line and the subject stay separate. The swatch stays display-only.
 

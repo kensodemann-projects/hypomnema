@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:ui' show SemanticsAction, Tristate;
+import 'dart:ui' show CheckedState, SemanticsAction, Tristate;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hypomnema/core/constants/layout.dart';
@@ -197,6 +197,55 @@ void _expectPrivateBanner(
     findsOneWidget,
   );
   expect(find.byKey(const Key('journal-private-cover')), findsNothing);
+}
+
+void _expectDetailMood(
+  WidgetTester tester, {
+  required Finder scope,
+  required String label,
+  required String when,
+  String? subject,
+  String? privateHeadline,
+}) {
+  final swatch = find.descendant(of: scope, matching: find.byType(MoodSwatch));
+  final node = tester.getSemantics(swatch);
+  final data = node.getSemanticsData();
+  expect(data.label, label);
+  expect(data.flagsCollection.isButton, isFalse);
+  expect(data.flagsCollection.isChecked, CheckedState.none);
+  expect(data.flagsCollection.isSelected, Tristate.none);
+  expect(data.hasAction(SemanticsAction.tap), isFalse);
+  expect(
+    tester.getSemantics(
+      find.descendant(of: swatch, matching: find.text(label.split(' ').last)),
+    ),
+    same(node),
+  );
+
+  final whenNode = tester.getSemantics(
+    find.descendant(of: scope, matching: find.text(when)),
+  );
+  expect(whenNode, isNot(same(node)));
+  expect(whenNode.getSemanticsData().label, when);
+
+  if (subject != null) {
+    final subjectNode = tester.getSemantics(
+      find.descendant(
+        of: scope,
+        matching: find.byKey(const Key('journal-detail-subject')),
+      ),
+    );
+    expect(subjectNode, isNot(same(node)));
+    expect(subjectNode.getSemanticsData().label, subject);
+  }
+
+  if (privateHeadline != null) {
+    final headline = tester.getSemantics(
+      find.descendant(of: scope, matching: find.text(privateHeadline)),
+    );
+    expect(headline, isNot(same(node)));
+    expect(headline.getSemanticsData().label, privateHeadline);
+  }
 }
 
 void _expectListRowButton(
@@ -586,6 +635,74 @@ void main() {
               tester.getSemantics(find.byKey(const Key('journal-entry-today'))),
             ),
           ),
+        );
+
+        handle.dispose();
+      },
+    );
+  }
+
+  for (final desktop in [false, true]) {
+    final form = desktop ? 'desktop' : 'phone';
+    final size = desktop ? _desktop : _phone;
+    final earlyWhen = desktop
+        ? 'Saturday, November 14, 2026 · 8:02 AM'
+        : 'Saturday, November 14 · 8:02 AM';
+    final privateWhen = desktop
+        ? 'Thursday, November 12, 2026 · 10:15 PM'
+        : 'Thursday, November 12 · 10:15 PM';
+
+    testWidgets(
+      'Given a $form entry detail, when it is shown, then the swatch is announced as Mood and the number',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        await _pumpJournalScreen(
+          tester,
+          size: size,
+          repository: _seededJournal(),
+          clock: () => DateTime(2026, 11, 14, 12),
+        );
+
+        final scope = desktop
+            ? find.byKey(const Key('journal-detail-pane'))
+            : find.byKey(const Key('journal-entry-screen'));
+        if (!desktop) {
+          await tester.tap(find.byKey(const Key('journal-entry-today')));
+          await tester.pumpAndSettle();
+        }
+
+        _expectDetailMood(
+          tester,
+          scope: scope,
+          label: 'Mood 4',
+          when: earlyWhen,
+          subject: 'Early run',
+        );
+
+        if (!desktop) {
+          await tester.tap(find.byKey(const Key('journal-back')));
+          await tester.pumpAndSettle();
+        }
+        await tester.tap(find.byKey(const Key('journal-entry-private')));
+        await tester.pumpAndSettle();
+
+        _expectDetailMood(
+          tester,
+          scope: scope,
+          label: 'Mood 2',
+          when: privateWhen,
+          privateHeadline: 'Private entry',
+        );
+
+        await tester.tap(find.byKey(const Key('journal-show-content')));
+        await tester.pumpAndSettle();
+
+        _expectDetailMood(
+          tester,
+          scope: scope,
+          label: 'Mood 2',
+          when: privateWhen,
+          subject: 'Quiet thought',
         );
 
         handle.dispose();
