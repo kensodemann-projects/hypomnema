@@ -1426,4 +1426,61 @@ void main() {
       );
     }
   }
+
+  for (final desktop in [false, true]) {
+    final form = desktop ? 'desktop' : 'phone';
+    final width = desktop
+        ? kDesktopLayoutMinWidth + 125
+        : kDesktopLayoutMinWidth - 200;
+    for (final mood in [null, 4]) {
+      final landing = mood ?? 1;
+      testWidgets(
+        'Given a $form editor with mood $mood, when Shift+Tab leaves the control after the picker, then focus returns to mood $landing',
+        (tester) async {
+          await _openEditor(
+            tester,
+            desktop: desktop,
+            theme: AppTheme.light,
+            size: Size(width, 800),
+            mood: mood,
+          );
+
+          tester
+              .widget<TextField>(find.byKey(_subjectKey))
+              .focusNode!
+              .requestFocus();
+          await tester.pump();
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pump();
+          expect(_moodOptionNode(tester, landing).hasFocus, isTrue);
+
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pump();
+          expect(_stuckNode(tester).hasFocus, isTrue);
+
+          await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+          await tester.pump();
+
+          expect(_moodOptionNode(tester, landing).hasFocus, isTrue);
+        },
+      );
+    }
+  }
+}
+
+FocusNode _moodOptionNode(WidgetTester tester, int mood) {
+  return Focus.of(tester.element(find.byKey(Key('mood-option-$mood'))));
+}
+
+FocusNode _stuckNode(WidgetTester tester) {
+  return Focus.of(
+    tester.element(
+      find.descendant(
+        of: find.byKey(_stuckKey),
+        matching: find.text("I'm Stuck"),
+      ),
+    ),
+  );
 }

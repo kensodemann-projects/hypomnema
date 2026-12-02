@@ -6,7 +6,7 @@
 
 The PR implements the three accessibility surfaces called out in #49—journal list rows, entry-detail mood swatch, and editor mood picker—with semantics and focus behavior that match the issue’s expected announcements and interaction model. List rows are a single button with a composite label and correct desktop-only `selected` exposure; detail swatches are display-only `Mood {n}` nodes; the picker is a `radioGroup` with roving tab focus, arrow-key navigation that does not change the value until Space or tap, labels including `Awful`/`Great`, and a distinct focus ring for focused-but-unselected options. New and extended widget tests assert the semantics tree and several keyboard flows at phone and desktop widths derived from `kDesktopLayoutMinWidth`.
 
-**Recommendation:** **Approve**, with the understanding that automated semantics tests are thorough but do not replace the PR’s unchecked manual screen-reader spot-checks before merge.
+**Recommendation:** **Approve.** Automated semantics tests cover the announced structure and keyboard paths. The author has also done an initial manual pass with a text reader, and the list-row and selected-mood announcements are OK.
 
 ## Finding counts
 
@@ -32,7 +32,7 @@ The table below maps each acceptance criterion to what the diff delivers. This i
 | List row announced as one button (title, when, Mood n); digit not repeated | `Semantics` on `_JournalEntryRow` with `button: true`, `excludeSemantics: true`, composite `label`, `onTap`; `_expectListRowButton` on phone and desktop |
 | Desktop selected row marked selected; phone rows not; tap opens entry | `selectedId == null ? null : entry.id == selectedId`; existing tap tests retained |
 | Detail swatch `Mood n`; when and subject separate; display-only | `Semantics(label: 'Mood ${entry.mood}', excludeSemantics: true)`; `_expectDetailMood` |
-| Tab / Shift+Tab into picker; land on selected or mood 1; unselected not tab stops | `FocusTraversalGroup`, roving `_roving`, `skipTraversal: mood != _roving`; `mood_picker_test` Tab/Shift+Tab; `journal_editor_test` Tab from Subject |
+| Tab / Shift+Tab into picker; land on selected or mood 1; unselected not tab stops | `FocusTraversalGroup`, roving `_roving`, `skipTraversal: mood != _roving`; `mood_picker_test` Tab/Shift+Tab; `journal_editor_test` Tab from Subject and Shift+Tab from I'm Stuck |
 | Arrows wrap; Space selects; tap selects | `Shortcuts` + `_MoveMoodIntent` / `_SelectMoodIntent`; tested in `mood_picker_test` |
 | SR: number + Awful/Great; selected mood announced | Option labels `1 Awful` … `5 Great`; `checked` + `inMutuallyExclusiveGroup` on options; semantics test asserts `CheckedState.isTrue` on selected option |
 | Focus ring on focused unselected; selection ring on selected | `_focusRing` vs `_selectionRing`; tests assert colors/spreads in light and dark |
@@ -58,7 +58,8 @@ The table below maps each acceptance criterion to what the diff delivers. This i
 **Issue:** `journal_editor_test.dart` covers Tab from Subject into the picker on phone and desktop but does not exercise Shift+Tab from the Journal field (or “I’m Stuck”) back into the picker within the real editor tree.  
 **Suggestion:** Add one editor-level test: focus Journal (or the next control after the picker), Shift+Tab, and assert focus returns to the same roving mood option as when Tab entered from Subject.  
 **Why:** #49 acceptance text names both Tab and Shift+Tab in the editor context; isolated `mood_picker_test` coverage with sibling `Focus` widgets does not prove traversal order with `LabeledField`, prompt card, and multi-line Journal field.  
-**Documentation:** https://www.w3.org/WAI/ARIA/apg/
+**Documentation:** https://www.w3.org/WAI/ARIA/apg/  
+**Resolution:** Added an editor test on phone and desktop. Tab from Subject lands on the roving mood, the next Tab lands on I'm Stuck, and Shift+Tab returns to that same mood (mood 1 when none is selected, mood 4 when that mood is selected).
 
 ### QST
 
@@ -66,11 +67,13 @@ The table below maps each acceptance criterion to what the diff delivers. This i
 
 **Issue:** The PR description’s manual test plan items are still unchecked; widget tests do not validate spoken output on VoiceOver, NVDA, or TalkBack.  
 **Suggestion:** Complete the PR checklist with at least one mobile and one desktop screen reader pass before merge, paying attention to list row comma pacing and radio “selected/checked” wording.  
-**Why:** Flutter’s semantics flags map to platform roles, but announcement phrasing and grouping can still differ by engine.
+**Why:** Flutter’s semantics flags map to platform roles, but announcement phrasing and grouping can still differ by engine.  
+**Resolution:** The author performed initial manual tests with a text reader. The announcements are OK.
 
 **[QST-002]**
 
 **Issue:** #49 says the selected mood is “announced as selected”; options use `checked` and `inMutuallyExclusiveGroup` with `isSelected` left unset (`Tristate.none` in tests), which is the usual radio pattern on Flutter.  
 **Suggestion:** Confirm during manual SR testing that the checked option is announced as selected/checked in a way users expect; only add `Semantics.selected` if a target platform mis-announces `checked`.  
 **Why:** Avoid duplicating or conflicting radio state flags unless a platform bug requires it.  
-**Documentation:** https://www.w3.org/WAI/ARIA/apg/
+**Documentation:** https://www.w3.org/WAI/ARIA/apg/  
+**Resolution:** The author performed initial manual tests with a text reader. The selected mood is announced as expected, so `Semantics.selected` stays unset.
