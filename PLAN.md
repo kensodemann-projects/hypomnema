@@ -71,8 +71,9 @@ Give it a one-line `///` comment: the label is a `v` prefix plus the version nam
 
 - `0.1.1+2` is `v0.1.1`.
 - `0.1.0` is `v0.1.0`.
+- `2.37.132+10432` is `v2.37.132`.
 
-**Done when:** those two labels hold, and the commit-gate commands succeed with no warning or error, except the Firebase emulator notice recorded above.
+**Done when:** those three labels hold, and the commit-gate commands succeed with no warning or error, except the Firebase emulator notice recorded above.
 
 **Commit:** the commit-gate commands succeed with no warning or error, except the Firebase emulator notice recorded above.
 
