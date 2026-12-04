@@ -324,6 +324,28 @@ void main() {
   );
 
   testWidgets(
+    'Given an empty version label, when the login screen builds, then login-version is absent on phone and desktop',
+    (tester) async {
+      for (final width in [
+        kDesktopLayoutMinWidth - 200,
+        kDesktopLayoutMinWidth + 1,
+      ]) {
+        for (final theme in [AppTheme.light, AppTheme.dark]) {
+          await pumpLoginScreen(
+            tester,
+            authService: _RecordingAuthService(),
+            size: Size(width, 800),
+            theme: theme,
+            versionLabel: '',
+          );
+
+          expect(find.byKey(const Key('login-version')), findsNothing);
+        }
+      }
+    },
+  );
+
+  testWidgets(
     'Given a phone width, when the login screen builds, then the brand stacks above the form',
     (tester) async {
       for (final width in [

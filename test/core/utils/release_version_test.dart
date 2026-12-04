@@ -25,4 +25,12 @@ void main() {
     // Then
     expect(result, 'v2.37.132');
   });
+
+  test('Given an empty version, when the label is read, then an empty string is returned', () {
+    // Given, when
+    final result = releaseVersionLabel('');
+
+    // Then
+    expect(result, '');
+  });
 }

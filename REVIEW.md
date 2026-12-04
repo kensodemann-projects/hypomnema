@@ -2,7 +2,7 @@
 
 ## Summary
 
-Reviewed the resulting diff against `main` for the sign-in release label (formatter, startup wiring, login placement, and tests). The change matches the issue: a `v` prefix with no build number, shown between the title and the quote on the signed-out screen only. `flutter test` passed for `test/core/utils/release_version_test.dart`, `test/features/auth/ui/login_screen_test.dart`, and `test/app/app_test.dart`. Recommendation: **approve**. PERF-001 is complete: `main` starts the version read, then awaits Firebase, then awaits that version future. One optional note remains: omit the line when the platform version is empty.
+Reviewed the resulting diff against `main` for the sign-in release label (formatter, startup wiring, login placement, and tests). The change matches the issue: a `v` prefix with no build number, shown between the title and the quote on the signed-out screen only. `flutter test` passed for `test/core/utils/release_version_test.dart`, `test/features/auth/ui/login_screen_test.dart`, and `test/app/app_test.dart`. Recommendation: **approve**. PERF-001 and CLN-001 are complete. `main` overlaps the version read with Firebase startup, and an empty platform version omits the sign-in line instead of showing `v`.
 
 ## Finding counts
 
@@ -35,45 +35,13 @@ Reviewed the resulting diff against `main` for the sign-in release label (format
 
 [CLN-001]
 
-**Issue:** `releaseVersionLabel` turns an empty string into `v`. `package_info_plus` uses that empty string on web when `version.json` cannot be loaded. The login screen always builds the version `Text` and both gaps, so a failed read shows a lone `v` between the title and the quote.
+**Status:** complete
 
-**Suggestion:** Return an empty label when the version name is blank, and keep the original single title-to-quote gap unless there is a label to show:
+**Issue:** `releaseVersionLabel` turned an empty string into `v`, and both sign-in layouts always built the version line, so a missing platform version showed a lone `v` between the title and the quote.
 
-```dart
-String releaseVersionLabel(String version) {
-  final name = version.split('+').first.trim();
-  if (name.isEmpty) {
-    return '';
-  }
-  return 'v$name';
-}
-```
+**Suggestion:** `releaseVersionLabel('')` now returns `''`. `_versionLine` keeps a single title-to-quote gap when the label is empty, and inserts the label between two gaps when it is not. The phone uses a gap of 10, centered `labelSmall` in `onSurfaceVariant`. The desktop brand panel uses a gap of 12 and white at 85% opacity. The empty-string unit test and the phone/desktop widget test that `login-version` is absent both passed.
 
-```dart
-List<Widget> _versionLine({
-  required double gap,
-  required TextStyle style,
-  TextAlign? textAlign,
-}) {
-  if (widget.versionLabel.isEmpty) {
-    return [SizedBox(height: gap)];
-  }
-  return [
-    SizedBox(height: gap),
-    Text(
-      widget.versionLabel,
-      key: const Key('login-version'),
-      textAlign: textAlign,
-      style: style,
-    ),
-    SizedBox(height: gap),
-  ];
-}
-```
-
-Use `gap: 10` and `onSurfaceVariant` on the phone, and `gap: 12` with white at 85% opacity on the desktop brand panel. Add a unit test for `''` and a widget test that the key `login-version` is absent when `versionLabel` is empty.
-
-**Why:** A bare `v` looks like a release name and does not tell the reader which build they are on. Omitting the line leaves the title and quote spaced as they are today. The helper also keeps the phone and desktop lines from drifting.
+**Why:** A missing version no longer looks like a release name, and the title and quote keep their original spacing. The shared helper keeps the two layouts on the same rule.
 
 ### ✅ Positive feedback
 
