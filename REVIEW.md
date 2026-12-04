@@ -2,7 +2,7 @@
 
 ## Summary
 
-Reviewed the resulting diff against `main` for the sign-in release label (formatter, startup wiring, login placement, and tests). The change matches the issue: a `v` prefix with no build number, shown between the title and the quote on the signed-out screen only. `flutter test` passed for `test/core/utils/release_version_test.dart`, `test/features/auth/ui/login_screen_test.dart`, and `test/app/app_test.dart`. Recommendation: **approve**. Two optional notes: omit the line when the platform version is empty, and overlap the version read with Firebase startup.
+Reviewed the resulting diff against `main` for the sign-in release label (formatter, startup wiring, login placement, and tests). The change matches the issue: a `v` prefix with no build number, shown between the title and the quote on the signed-out screen only. `flutter test` passed for `test/core/utils/release_version_test.dart`, `test/features/auth/ui/login_screen_test.dart`, and `test/app/app_test.dart`. Recommendation: **approve**. PERF-001 is complete: `main` starts the version read, then awaits Firebase, then awaits that version future. One optional note remains: omit the line when the platform version is empty.
 
 ## Finding counts
 
@@ -23,35 +23,13 @@ Reviewed the resulting diff against `main` for the sign-in release label (format
 
 [PERF-001]
 
-**Issue:** `main` waits for `PackageInfo.fromPlatform()` before it starts Firebase. On web that call fetches `version.json`. Firebase init does not need the version, and the version read does not need Firebase, so the two waits run one after the other and delay the first frame.
+**Status:** complete
 
-**Suggestion:** Call `PackageInfo.fromPlatform()` and keep the `Future` without awaiting it. Then run the existing Firebase block. Await the version future after Firebase finishes, and only then call `runApp`. `runApp` still waits until both have finished. The version read is already in flight during the Firebase await, because the `Future` started on the first line:
+**Issue:** `main` waited for `PackageInfo.fromPlatform()` before it started Firebase, so the two waits were stacked.
 
-```dart
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  final packageInfoFuture = PackageInfo.fromPlatform();
-  final initializeFirebase =
-      kIsWeb ||
-      defaultTargetPlatform == TargetPlatform.android ||
-      defaultTargetPlatform == TargetPlatform.macOS;
-  if (initializeFirebase) {
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
-    // existing emulator setup unchanged
-  }
-  final packageInfo = await packageInfoFuture;
-  runApp(
-    MainApp(
-      // existing arguments unchanged
-      versionLabel: releaseVersionLabel(packageInfo.version),
-    ),
-  );
-}
-```
+**Suggestion:** `lib/main.dart` now calls `PackageInfo.fromPlatform()`, holds that `Future` while Firebase and the debug emulator setup run, and awaits it just before `runApp`. That handles the stacked waits. `runApp` still waits until both have finished. The time saved is the shorter wait.
 
-**Why:** `PackageInfo.fromPlatform()` returns a `Future` and starts its work immediately. Leaving that `Future` unawaited lets `main` reach `await Firebase.initializeApp` while the version fetch continues. Dart runs both waits on the same event loop, so the time until `runApp` is the longer wait, not the two waits added together. Awaiting `packageInfoFuture` afterward only collects a result that may already be done. On web the version read is a `version.json` fetch, so the overlap is the useful part. On Android and macOS the plugin call is cheap, and starting it early is harmless.
+**Why:** `PackageInfo.fromPlatform()` is `async` and reaches a real await before the `Future` it returns settles: `version.json` on web, and a method-channel `getAll` on Android and macOS. The version read is already in flight during the Firebase await. A missing `version.json` does not throw; the plugin returns an empty version.
 
 ### 🧹 Code cleanup and maintainability
 

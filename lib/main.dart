@@ -15,7 +15,7 @@ import 'firebase_options.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final packageInfo = await PackageInfo.fromPlatform();
+  final packageInfoFuture = PackageInfo.fromPlatform();
   final initializeFirebase =
       kIsWeb ||
       defaultTargetPlatform == TargetPlatform.android ||
@@ -32,6 +32,7 @@ Future<void> main() async {
       FirebaseFirestore.instance.useFirestoreEmulator(host, 8080);
     }
   }
+  final packageInfo = await packageInfoFuture;
   runApp(
     MainApp(
       authService: FirebaseAuthService(),
