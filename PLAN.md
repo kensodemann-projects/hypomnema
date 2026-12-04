@@ -27,7 +27,7 @@ Related to [#59](https://github.com/kensodemann-projects/hypomnema/issues/59).
 
 | Order | Step       | Status | Files                                                                                                                          |
 | ----- | ---------- | ------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| 1     | [STEP-001] |        | `lib/core/utils/release_version.dart`, then `test/core/utils/release_version_test.dart`                                       |
+| 1     | [STEP-001] | complete | `lib/core/utils/release_version.dart`, then `test/core/utils/release_version_test.dart`                                       |
 | 2     | [STEP-002] |        | `pubspec.yaml`, then `pubspec.lock`, `lib/main.dart`, `lib/app/app.dart`, `lib/features/auth/ui/login_screen.dart`, `test/app/app_test.dart`, `test/features/auth/ui/login_screen_test.dart` |
 
 **Commit gate** — the human commits. A spot-check does not replace the gate.
@@ -41,7 +41,7 @@ make check
 
 ## [STEP-001] Format the released version label
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** `releaseVersionLabel` prefixes the pubspec version name with `v` and drops the build number, so `0.1.1+2` becomes `v0.1.1`.
 
