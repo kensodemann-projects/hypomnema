@@ -40,7 +40,7 @@ The release commit message is `release vX.Y.Z`, using the new version name and n
 
 | Order | Step       | Status | Files                              |
 | ----- | ---------- | ------ | ---------------------------------- |
-| 1     | [STEP-001] |        | `scripts/release.sh`, then `Makefile` |
+| 1     | [STEP-001] | complete | `scripts/release.sh`, then `Makefile` |
 
 **Commit gate** — the human commits. A spot-check does not replace the gate.
 
@@ -53,7 +53,7 @@ Every commit-gate command must succeed with no warning or error before that comm
 
 ## [STEP-001] Add the local release command
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** `make release` stops with a clear reason and does not change files, branches, or commits when the working tree is dirty, when `main` cannot be updated by a clean fast-forward from `origin/main`, or when `release/vX.Y.Z` already exists. It explains itself and waits for confirmation before it asks for a bump, creates a branch, or builds. A confirmed major, minor, or patch bump follows the version contract, builds an Android APK and a macOS app, leaves those outputs uncommitted, and commits only `pubspec.yaml` as `release vX.Y.Z`. A failed build does not create that commit and leaves the bumped `pubspec.yaml` uncommitted. The command then tells the developer to run the repo-local changelog skill, and it does not push, open a pull request, or create a tag.
 
