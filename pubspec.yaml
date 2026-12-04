@@ -13,6 +13,7 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.10.0
+  package_info_plus: ^10.2.2
 
 dev_dependencies:
   fake_cloud_firestore: 4.5.0

@@ -93,6 +93,7 @@ Future<_FakeAuthService> _openSignOutDialog(
       authService: auth,
       journalEntries: FakeJournalEntryRepository(),
       prompts: FakePromptRepository(),
+      versionLabel: 'v0.1.1',
     ),
   );
   await tester.pumpAndSettle();
@@ -151,6 +152,7 @@ void main() {
           authService: _authEmitting(true),
           journalEntries: FakeJournalEntryRepository(),
           prompts: FakePromptRepository(),
+          versionLabel: 'v0.1.1',
         ),
       );
       await tester.pumpAndSettle();
@@ -158,6 +160,7 @@ void main() {
       // Then
       expectPhoneShellExists();
       expectMainAppTheme(tester, Brightness.light);
+      expect(find.text('v0.1.1'), findsNothing);
     },
   );
 
@@ -178,6 +181,7 @@ void main() {
           authService: _authEmitting(true),
           journalEntries: FakeJournalEntryRepository(),
           prompts: FakePromptRepository(),
+          versionLabel: 'v0.1.1',
         ),
       );
       await tester.pumpAndSettle();
@@ -185,6 +189,7 @@ void main() {
       // Then
       expectPhoneShellExists();
       expectMainAppTheme(tester, Brightness.dark);
+      expect(find.text('v0.1.1'), findsNothing);
     },
   );
 
@@ -202,6 +207,7 @@ void main() {
           authService: auth,
           journalEntries: FakeJournalEntryRepository(),
           prompts: FakePromptRepository(),
+          versionLabel: 'v0.1.1',
         ),
       );
       await tester.pumpAndSettle();
@@ -213,6 +219,7 @@ void main() {
           authService: auth,
           journalEntries: FakeJournalEntryRepository(),
           prompts: FakePromptRepository(),
+          versionLabel: 'v0.1.1',
         ),
       );
       await tester.pump();
@@ -240,6 +247,7 @@ void main() {
           authService: auth,
           journalEntries: FakeJournalEntryRepository(),
           prompts: FakePromptRepository(),
+          versionLabel: 'v0.1.1',
         ),
       );
 
@@ -271,6 +279,7 @@ void main() {
           authService: auth,
           journalEntries: FakeJournalEntryRepository(),
           prompts: FakePromptRepository(),
+          versionLabel: 'v0.1.1',
         ),
       );
       await tester.pumpAndSettle();
@@ -279,6 +288,7 @@ void main() {
       expectLoginFormExists();
       expectPhoneShellNotExists();
       expectDesktopShellNotExists();
+      expect(find.text('v0.1.1'), findsOneWidget);
     },
   );
 
@@ -296,6 +306,7 @@ void main() {
           authService: auth,
           journalEntries: FakeJournalEntryRepository(),
           prompts: FakePromptRepository(),
+          versionLabel: 'v0.1.1',
         ),
       );
       await tester.pumpAndSettle();
@@ -316,6 +327,7 @@ void main() {
       ]);
       expectPhoneShellExists();
       expectLoginFormNotExists();
+      expect(find.text('v0.1.1'), findsNothing);
     },
   );
 
@@ -337,6 +349,7 @@ void main() {
       expect(auth.signOutCalls, 1);
       expect(find.byType(Shell), findsNothing);
       expectLoginFormExists();
+      expect(find.text('v0.1.1'), findsOneWidget);
     },
   );
 
@@ -358,6 +371,7 @@ void main() {
       expect(auth.signOutCalls, 1);
       expect(find.byType(Shell), findsNothing);
       expectLoginFormExists();
+      expect(find.text('v0.1.1'), findsOneWidget);
     },
   );
 }

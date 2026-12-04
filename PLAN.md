@@ -28,7 +28,7 @@ Related to [#59](https://github.com/kensodemann-projects/hypomnema/issues/59).
 | Order | Step       | Status | Files                                                                                                                          |
 | ----- | ---------- | ------ | ------------------------------------------------------------------------------------------------------------------------------ |
 | 1     | [STEP-001] | complete | `lib/core/utils/release_version.dart`, then `test/core/utils/release_version_test.dart`                                       |
-| 2     | [STEP-002] |        | `pubspec.yaml`, then `pubspec.lock`, `lib/main.dart`, `lib/app/app.dart`, `lib/features/auth/ui/login_screen.dart`, `test/app/app_test.dart`, `test/features/auth/ui/login_screen_test.dart` |
+| 2     | [STEP-002] | complete | `pubspec.yaml`, then `pubspec.lock`, `lib/main.dart`, `lib/app/app.dart`, `lib/features/auth/ui/login_screen.dart`, `test/app/app_test.dart`, `test/features/auth/ui/login_screen_test.dart` |
 
 **Commit gate** — the human commits. A spot-check does not replace the gate.
 
@@ -79,7 +79,7 @@ Give it a one-line `///` comment: the label is a `v` prefix plus the version nam
 
 ## [STEP-002] Show the version under the sign-in title
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** The signed-out sign-in screen shows the passed version label between the Hypomnema title and the quote on phone and desktop. The signed-in shell does not show it.
 

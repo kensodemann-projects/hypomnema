@@ -46,9 +46,14 @@ const _resetFailedMessage = 'A reset link could not be sent. Try again.';
 const _signInFailedMessage = 'Authentication failed.';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({required this.authService, super.key});
+  const LoginScreen({
+    required this.authService,
+    required this.versionLabel,
+    super.key,
+  });
 
   final AuthService authService;
+  final String versionLabel;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -271,6 +276,14 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
           const SizedBox(height: 12),
           Text(
+            widget.versionLabel,
+            key: const Key('login-version'),
+            style: textTheme.labelSmall!.copyWith(
+              color: const Color(0xFFFFFFFF).withValues(alpha: 0.85),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
             _desktopQuote,
             style: textTheme.bodyLarge!.copyWith(
               color: const Color(0xFFFFFFFF).withValues(alpha: 0.85),
@@ -373,6 +386,15 @@ class _LoginScreenState extends State<LoginScreen> {
                       'Hypomnema',
                       textAlign: TextAlign.center,
                       style: textTheme.displaySmall,
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      widget.versionLabel,
+                      key: const Key('login-version'),
+                      textAlign: TextAlign.center,
+                      style: textTheme.labelSmall!.copyWith(
+                        color: onSurfaceVariant,
+                      ),
                     ),
                     const SizedBox(height: 10),
                     Text(
