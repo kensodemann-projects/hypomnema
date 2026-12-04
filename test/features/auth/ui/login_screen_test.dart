@@ -68,6 +68,7 @@ Future<void> pumpLoginScreen(
   required AuthService authService,
   required Size size,
   ThemeData? theme,
+  String versionLabel = 'v0.1.1',
 }) async {
   setLogicalViewportSize(tester, size);
   await tester.pumpWidget(
@@ -75,7 +76,7 @@ Future<void> pumpLoginScreen(
       key: ValueKey(theme?.brightness),
       theme: theme ?? AppTheme.light,
       themeAnimationStyle: AnimationStyle.noAnimation,
-      home: LoginScreen(authService: authService),
+      home: LoginScreen(authService: authService, versionLabel: versionLabel),
     ),
   );
 }
@@ -268,6 +269,82 @@ void expectRequiredLabel(
 }
 
 void main() {
+  testWidgets(
+    'Given the version label, when the login screen builds, then v0.1.1 sits between the title and quote on phone and desktop',
+    (tester) async {
+      const label = 'v0.1.1';
+      final quoteByWidth = <double, String>{
+        kDesktopLayoutMinWidth - 200: _phoneQuote,
+        kDesktopLayoutMinWidth + 1: _desktopQuote,
+      };
+
+      for (final width in quoteByWidth.keys) {
+        for (final theme in [AppTheme.light, AppTheme.dark]) {
+          // Given, when
+          await pumpLoginScreen(
+            tester,
+            authService: _RecordingAuthService(),
+            size: Size(width, 800),
+            theme: theme,
+            versionLabel: label,
+          );
+
+          // Then
+          final versionFinder = find.byKey(const Key('login-version'));
+          expect(find.text(label), findsOneWidget);
+          final name = find.text('Hypomnema');
+          final quoteFinder = find.text(quoteByWidth[width]!);
+          expect(
+            tester.getTopLeft(versionFinder).dy,
+            greaterThanOrEqualTo(tester.getBottomLeft(name).dy),
+          );
+          expect(
+            tester.getTopLeft(quoteFinder).dy,
+            greaterThanOrEqualTo(tester.getBottomLeft(versionFinder).dy),
+          );
+
+          final textTheme = Theme.of(tester.element(versionFinder)).textTheme;
+          expectRole(tester, versionFinder, textTheme.labelSmall);
+          final version = tester.widget<Text>(versionFinder);
+          expect(version.style?.fontStyle, isNull);
+
+          if (width < kDesktopLayoutMinWidth) {
+            expect(version.textAlign, TextAlign.center);
+            expect(version.style?.color, theme.colorScheme.onSurfaceVariant);
+          } else {
+            expect(version.textAlign, isNull);
+            expect(
+              version.style?.color,
+              const Color(0xFFFFFFFF).withValues(alpha: 0.85),
+            );
+          }
+        }
+      }
+    },
+  );
+
+  testWidgets(
+    'Given an empty version label, when the login screen builds, then login-version is absent on phone and desktop',
+    (tester) async {
+      for (final width in [
+        kDesktopLayoutMinWidth - 200,
+        kDesktopLayoutMinWidth + 1,
+      ]) {
+        for (final theme in [AppTheme.light, AppTheme.dark]) {
+          await pumpLoginScreen(
+            tester,
+            authService: _RecordingAuthService(),
+            size: Size(width, 800),
+            theme: theme,
+            versionLabel: '',
+          );
+
+          expect(find.byKey(const Key('login-version')), findsNothing);
+        }
+      }
+    },
+  );
+
   testWidgets(
     'Given a phone width, when the login screen builds, then the brand stacks above the form',
     (tester) async {

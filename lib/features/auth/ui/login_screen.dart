@@ -46,9 +46,14 @@ const _resetFailedMessage = 'A reset link could not be sent. Try again.';
 const _signInFailedMessage = 'Authentication failed.';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({required this.authService, super.key});
+  const LoginScreen({
+    required this.authService,
+    required this.versionLabel,
+    super.key,
+  });
 
   final AuthService authService;
+  final String versionLabel;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -200,6 +205,26 @@ class _LoginScreenState extends State<LoginScreen> {
     });
   }
 
+  List<Widget> _versionLine({
+    required double gap,
+    required TextStyle style,
+    TextAlign? textAlign,
+  }) {
+    if (widget.versionLabel.isEmpty) {
+      return [SizedBox(height: gap)];
+    }
+    return [
+      SizedBox(height: gap),
+      Text(
+        widget.versionLabel,
+        key: const Key('login-version'),
+        textAlign: textAlign,
+        style: style,
+      ),
+      SizedBox(height: gap),
+    ];
+  }
+
   Widget _form() {
     return AutofillGroup(
       child: Column(
@@ -269,7 +294,12 @@ class _LoginScreenState extends State<LoginScreen> {
               color: const Color(0xFFFFFFFF),
             ),
           ),
-          const SizedBox(height: 12),
+          ..._versionLine(
+            gap: 12,
+            style: textTheme.labelSmall!.copyWith(
+              color: const Color(0xFFFFFFFF).withValues(alpha: 0.85),
+            ),
+          ),
           Text(
             _desktopQuote,
             style: textTheme.bodyLarge!.copyWith(
@@ -374,7 +404,13 @@ class _LoginScreenState extends State<LoginScreen> {
                       textAlign: TextAlign.center,
                       style: textTheme.displaySmall,
                     ),
-                    const SizedBox(height: 10),
+                    ..._versionLine(
+                      gap: 10,
+                      textAlign: TextAlign.center,
+                      style: textTheme.labelSmall!.copyWith(
+                        color: onSurfaceVariant,
+                      ),
+                    ),
                     Text(
                       _phoneQuote,
                       textAlign: TextAlign.center,

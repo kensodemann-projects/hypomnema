@@ -11,12 +11,14 @@ class MainApp extends StatelessWidget {
     required this.authService,
     required this.journalEntries,
     required this.prompts,
+    required this.versionLabel,
     super.key,
   });
 
   final AuthService authService;
   final JournalEntryRepository journalEntries;
   final PromptRepository prompts;
+  final String versionLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +30,7 @@ class MainApp extends StatelessWidget {
         authService: authService,
         journalEntries: journalEntries,
         prompts: prompts,
+        versionLabel: versionLabel,
       ),
     );
   }
@@ -38,11 +41,13 @@ class _AuthGate extends StatelessWidget {
     required this.authService,
     required this.journalEntries,
     required this.prompts,
+    required this.versionLabel,
   });
 
   final AuthService authService;
   final JournalEntryRepository journalEntries;
   final PromptRepository prompts;
+  final String versionLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -64,7 +69,10 @@ class _AuthGate extends StatelessWidget {
             prompts: prompts,
           );
         }
-        return LoginScreen(authService: authService);
+        return LoginScreen(
+          authService: authService,
+          versionLabel: versionLabel,
+        );
       },
     );
   }

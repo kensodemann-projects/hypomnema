@@ -4,15 +4,18 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, kDebugMode, kIsWeb;
 import 'package:hypomnema/app/app.dart';
+import 'package:hypomnema/core/utils/release_version.dart';
 import 'package:hypomnema/features/auth/data/auth_service.dart';
 import 'package:hypomnema/features/journal/data/journal_entry_repository.dart';
 import 'package:hypomnema/features/journal/data/prompt_repository.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import 'firebase_options.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  final packageInfoFuture = PackageInfo.fromPlatform();
   final initializeFirebase =
       kIsWeb ||
       defaultTargetPlatform == TargetPlatform.android ||
@@ -29,6 +32,7 @@ Future<void> main() async {
       FirebaseFirestore.instance.useFirestoreEmulator(host, 8080);
     }
   }
+  final packageInfo = await packageInfoFuture;
   runApp(
     MainApp(
       authService: FirebaseAuthService(),
@@ -37,6 +41,7 @@ Future<void> main() async {
         firebaseAuth: FirebaseAuth.instance,
       ),
       prompts: FirestorePromptRepository(firestore: FirebaseFirestore.instance),
+      versionLabel: releaseVersionLabel(packageInfo.version),
     ),
   );
 }
