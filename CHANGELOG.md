@@ -9,6 +9,3 @@
 - Suggest a writing prompt with I'm stuck.
 - Follow the system light and dark setting with an indigo theme, and show the app version on the sign-in screen.
 
-### Changed
-- Match the sign-in fields to the journal editor, and use the same Material text roles across the app.
-- Use the mood picker, journal detail rows, and the desktop sign-out button from the keyboard.
