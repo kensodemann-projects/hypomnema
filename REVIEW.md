@@ -2,7 +2,7 @@
 
 ## Summary
 
-Reviewed the `/finish-release` skill, the three reminders in `scripts/release.sh`, and the Release section of `CONTRIBUTING.md` against issue #62. The happy path matches the contract: one `release vX.Y.Z` commit, no tag, no `Fixes` line, and a changelog that stays out of the app. Request changes so the uncommitted-`pubspec.yaml` check sees a staged bump, a failed push or pull request can be resumed, and a later release inserts its entry above older ones.
+Reviewed the `/finish-release` skill, the three reminders in `scripts/release.sh`, and the Release section of `CONTRIBUTING.md` against issue #62. The happy path matches the contract: one `release vX.Y.Z` commit, no tag, no `Fixes` line, and a changelog that stays out of the app. Request changes so the uncommitted-`pubspec.yaml` check sees a staged bump, a failed push or pull request can be resumed, and a later release inserts its entry above older ones. QST-001 is complete.
 
 ## Finding counts
 
@@ -78,7 +78,7 @@ assets. Do not copy it under `android/` or `macos/`.
 
 **Issue:** The summary range is defined tightly enough to implement the same way on the first release and on later ones.
 
-**Suggestion:** Keep "commits on `main` only," with release-branch-only commits left out. Keep the previous tag as the greatest `vX.Y.Z` tag merged into `main`, compared by major, then minor, then patch. No such tag means every commit on `main`. Otherwise the range starts after that tag and excludes the tagged commit. An empty range stops the skill before it writes an entry or commits.
+**Suggestion:** Keep "commits on `main` only," with release-branch-only commits left out. Keep the previous tag as the greatest `vX.Y.Z` tag merged into `main`, compared by major, then minor, then patch. No such tag means every commit on `main`. Otherwise the range starts after that tag and excludes the tagged commit. An empty range is a version bump only: the version heading, the comment that no changes were made, and the usual commit and pull request.
 
 **Why:** That is the issue's rule: the first release summarizes `main`, and later releases start at the previous release tag. Numeric comparison stays stable when a tag name such as `v0.10.0` would sort before `v0.9.0` as text. Grouping highly related commits into one Added, Changed, or Fixed bullet is the same "not one line per commit" rule as the issue.
 
@@ -86,8 +86,18 @@ assets. Do not copy it under `android/` or `macos/`.
 
 [QST-001]
 
+**Status:** complete
+
 **Issue:** An empty summary range stops the skill before the changelog and the commit. `make release` has already created `release/vX.Y.Z`, bumped `pubspec.yaml`, and produced the APK and macOS app. The skill does not say what to do with that branch.
 
-**Suggestion:** Should the stop message stay as it is, and leave deleting `release/vX.Y.Z` to you, or should the skill also print the commands that abandon the bump and return to `main`?
+**Suggestion:** Treat an empty range as a version bump only. The entry is the version heading and one comment, with no Added, Changed, or Fixed sections:
 
-**Why:** The empty-range stop is the right refusal for a changelog with nothing new in it. Without a next step, the dirty release branch looks like a release that is still in progress.
+```markdown
+## [X.Y.Z] - YYYY-MM-DD
+
+No changes were made. This is a version bump only.
+```
+
+Commit, push, and open the pull request as usual. Tell the user this was determined to be a version bump only release and that they should merge the pull request only if that is what was intended.
+
+**Why:** `make release` has already started the release. The changelog records that nothing else changed, and the pull request leaves the merge decision with the user.
