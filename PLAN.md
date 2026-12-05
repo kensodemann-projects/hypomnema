@@ -49,7 +49,7 @@ git push origin vX.Y.Z
 
 | Order | Step       | Status | Files                                                                                      |
 | ----- | ---------- | ------ | ------------------------------------------------------------------------------------------ |
-| 1     | [STEP-001] |        | `.grok/skills/finish-release/SKILL.md`, then `scripts/release.sh`, then `CONTRIBUTING.md` |
+| 1     | [STEP-001] | complete | `.grok/skills/finish-release/SKILL.md`, then `scripts/release.sh`, then `CONTRIBUTING.md` |
 
 ## Commit gate
 
@@ -64,7 +64,7 @@ Every commit-gate command must succeed with no warning or error before that comm
 
 ## [STEP-001] Add the finish-release skill
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** `/finish-release` is a project skill that, on `release/vX.Y.Z` after `make release`, writes the contract entry, makes one `release vX.Y.Z` commit of `pubspec.yaml`, `CHANGELOG.md`, and the other tracked build changes, refuses unexpected untracked files before that commit, pushes the branch, and opens a pull request into `main` whose title and body match the contract. It creates no tag and prints the post-merge tag commands. `make release` and `CONTRIBUTING.md` tell the developer to run `/finish-release`. The changelog stays a root repository file.
 
