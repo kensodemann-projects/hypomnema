@@ -79,10 +79,10 @@ When the summary range is empty, write this entry instead. It has no sections:
 No changes were made. This is a version bump only.
 ```
 
-If root `CHANGELOG.md` is absent, create it with a single `# Changelog`
-heading. Insert the new entry immediately after that heading. Do not add
-`CHANGELOG.md` to `pubspec.yaml` assets. Do not copy it under `android/` or
-`macos/`.
+Keep a single `# Changelog` heading. If `CHANGELOG.md` is absent, create it
+with that heading only. Insert the new entry immediately after `# Changelog`,
+above any older version entries. Do not add `CHANGELOG.md` to `pubspec.yaml`
+assets. Do not copy it under `android/` or `macos/`.
 
 ## Commit
 

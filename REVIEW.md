@@ -2,7 +2,7 @@
 
 ## Summary
 
-Reviewed the `/finish-release` skill, the three reminders in `scripts/release.sh`, and the Release section of `CONTRIBUTING.md` against issue #62. The happy path matches the contract: one `release vX.Y.Z` commit, no tag, no `Fixes` line, and a changelog that stays out of the app. Request changes so a failed push or pull request can be resumed, and a later release inserts its entry above older ones. CLN-001 and QST-001 are complete.
+Reviewed the `/finish-release` skill, the three reminders in `scripts/release.sh`, and the Release section of `CONTRIBUTING.md` against issue #62. The happy path matches the contract: one `release vX.Y.Z` commit, no tag, no `Fixes` line, and a changelog that stays out of the app. Request changes so a failed push or pull request can be resumed. CLN-001, CLN-003, and QST-001 are complete.
 
 ## Finding counts
 
@@ -47,18 +47,13 @@ git show --name-only --pretty=format: HEAD
 
 [CLN-003]
 
+**Status:** complete
+
 **Issue:** "Insert the new entry immediately after that heading" sits in the paragraph that creates `CHANGELOG.md` when the file is absent. A later release has no stated insertion point, so the new entry can be appended under older versions.
 
-**Suggestion:** State the rule for every run, whether or not the file already exists:
+**Suggestion:** On every run, keep a single `# Changelog` heading. If `CHANGELOG.md` is absent, create it with that heading only. Insert the new entry immediately after `# Changelog`, above any older version entries.
 
-```markdown
-Keep a single `# Changelog` heading. If `CHANGELOG.md` is absent, create it
-with that heading only. Insert the new entry immediately after `# Changelog`,
-above any older version entries. Do not add `CHANGELOG.md` to `pubspec.yaml`
-assets. Do not copy it under `android/` or `macos/`.
-```
-
-**Why:** The first release creates the file, so it hides this gap. The second release is the one that must keep the newest entry first. One unconditional rule matches the Keep a Changelog entry the skill already builds.
+**Why:** The skill states that rule whether or not the file already exists. A later release inserts above older entries, so the newest version stays first.
 
 ### ✅ Positive feedback
 
