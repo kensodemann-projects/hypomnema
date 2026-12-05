@@ -45,7 +45,8 @@ minor, then patch.
 - Otherwise the range is the commits on `main` after that tag, excluding the
   tagged commit.
 
-Stop before writing an entry and before the commit when that range is empty.
+When that range is empty, the release is a version bump only. Write its
+changelog entry, then commit, push, and open the pull request.
 
 ## Write CHANGELOG.md
 
@@ -69,6 +70,14 @@ Omit a heading that has no lines. Highly related commits in the range become
 one bullet. A bullet may summarize a GitHub task when the commits tie to that
 task. Added is new work, Changed is a change to existing behavior, and Fixed is
 a defect fix.
+
+When the summary range is empty, write this entry instead. It has no sections:
+
+```markdown
+## [X.Y.Z] - YYYY-MM-DD
+
+No changes were made. This is a version bump only.
+```
 
 If root `CHANGELOG.md` is absent, create it with a single `# Changelog`
 heading. Insert the new entry immediately after that heading. Do not add
@@ -129,5 +138,7 @@ git tag vX.Y.Z
 git push origin vX.Y.Z
 ```
 
-Report the pull request URL. A failed push or `gh pr create` is reported as
-that error.
+Report the pull request URL. When the release is a version bump only, tell the
+user that this was determined to be a version bump only release and that they
+should merge the pull request only if that is what was intended. A failed push
+or `gh pr create` is reported as that error.
