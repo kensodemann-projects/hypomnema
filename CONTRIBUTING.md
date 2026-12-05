@@ -49,9 +49,9 @@ make release
 
 `make release` runs `scripts/release.sh`. It stops when the working tree is dirty, or when `main` cannot be updated by a clean fast-forward from `origin/main`. When `main` can be fast-forwarded, it updates `main` first, then explains itself and waits for confirmation. Declining stops before a bump, branch, or build. The prompts are in `scripts/release.sh`.
 
-Choose major, minor, or patch. Every release bumps the version name and increments the `+` build number in `pubspec.yaml`. The command creates `release/vX.Y.Z` from that `main`, builds an Android APK signed with the debug key, and builds a macOS app. Build output stays uncommitted. On success it commits only `pubspec.yaml` with the message `release vX.Y.Z`. Pushing, a pull request, a tag, and `CHANGELOG.md` stay out of this command. A failed build leaves the version bump uncommitted and creates no release commit.
+Choose major, minor, or patch. Every release bumps the version name and increments the `+` build number in `pubspec.yaml`. The command creates `release/vX.Y.Z` from that `main`, builds an Android APK signed with the debug key, and builds a macOS app. Build output stays uncommitted. On success it leaves the version bump uncommitted and creates no commit. It prints the new version, the tracked files that changed, and any untracked files. `git add` those untracked files or remove them before the skill that finishes the release. Pushing, a pull request, a tag, and `CHANGELOG.md` stay out of this command. A failed build leaves the version bump uncommitted and creates no commit.
 
-After a successful run, use the repo-local changelog skill.
+After a successful run, use the repo-local skill that finishes the release. It writes `CHANGELOG.md`, makes one `release vX.Y.Z` commit, pushes, and opens the pull request.
 
 The APK is `build/app/outputs/flutter-apk/app-release.apk`. The macOS app is `build/macos/Build/Products/Release/hypomnema.app`.
 

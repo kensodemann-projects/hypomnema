@@ -43,9 +43,9 @@ This release command will:
 - Create release/vX.Y.Z from main, bump pubspec.yaml, and build an Android APK
   and a macOS app.
 - Leave build output uncommitted.
-- On success, commit only the version bump as release vX.Y.Z.
+- On success, leave the version bump uncommitted. Do not commit.
 - It will not write CHANGELOG.md, push, open a pull request, or create a tag.
-- Afterward, run the repo-local changelog skill.
+- Afterward, run the repo-local skill that finishes the release.
 
 Continue? (y/yes)
 EOF
@@ -132,11 +132,27 @@ if ! flutter build macos; then
   exit 1
 fi
 
-git commit -m "release v${version_name}" -- pubspec.yaml
+status="$(git status --porcelain)"
+updated=""
+untracked=""
+if [[ -n "$status" ]]; then
+  updated="$(printf '%s\n' "$status" | grep -v '^??' || true)"
+  untracked="$(printf '%s\n' "$status" | grep '^??' || true)"
+fi
+
+echo "The version was bumped to v${version_name}. The following files have been updated:"
+if [[ -n "$updated" ]]; then
+  printf '%s\n' "$updated"
+fi
+
+if [[ -n "$untracked" ]]; then
+  echo "The following files are untracked. git add them or remove them before running the skill that finishes the release:"
+  printf '%s\n' "$untracked"
+fi
 
 cat <<EOF
 Android APK: build/app/outputs/flutter-apk/app-release.apk
 macOS app: build/macos/Build/Products/Release/hypomnema.app
 
-Run the repo-local changelog skill next.
+Run the repo-local skill that finishes the release.
 EOF

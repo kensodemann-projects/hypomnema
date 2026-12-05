@@ -2,7 +2,7 @@
 
 ## Summary
 
-Reviewed the `main...61-cut-a-release-from-main` diff for PR #65: `scripts/release.sh`, the Makefile `release` target, the Android Gradle and Kotlin pins, the new product flavors, and the macOS signing and SwiftPM pin updates. Root `PLAN.md` is ignored. **Request changes.** The release script follows the version and safety contract in issue #61. CLN-001, BLK-001, DOC-001, QST-001, and QST-002 are complete.
+Reviewed the `main...61-cut-a-release-from-main` diff for PR #65: `scripts/release.sh`, the Makefile `release` target, the Android Gradle and Kotlin pins, the new product flavors, and the macOS signing and SwiftPM pin updates. Root `PLAN.md` is ignored. The review findings are complete. CLN-001, CLN-002, BLK-001, DOC-001, QST-001, and QST-002 are complete.
 
 ## Finding counts
 
@@ -33,21 +33,13 @@ Reviewed the `main...61-cut-a-release-from-main` diff for PR #65: `scripts/relea
 
 [CLN-002]
 
+**Status:** complete
+
 **Issue:** After both builds exit 0, the script commits with `git commit -- pubspec.yaml`. A macOS build can still modify tracked files that are not under `build/`, including the two `Package.resolved` files this PR starts tracking and `project.pbxproj`. Those edits stay unstaged, the script still prints success, and `release/vX.Y.Z` is left dirty.
 
-**Suggestion:** Fail the release when the build dirties anything except `pubspec.yaml`. Ignored output under `build/` does not show up in this check.
+**Suggestion:** Do not commit in `scripts/release.sh`. After both builds succeed, print `The version was bumped to vX.Y.Z. The following files have been updated:` and the tracked lines from `git status --porcelain`. When that status includes untracked files, print them and say to `git add` them or remove them before running the skill that finishes the release. Ignored output under `build/` stays off both lists. The later skill makes the one release commit.
 
-```bash
-other="$(git status --porcelain --untracked-files=no | grep -v '^.. pubspec.yaml$' || true)"
-if [[ -n "$other" ]]; then
-  echo "Build changed tracked files other than pubspec.yaml; the version bump was left uncommitted."
-  printf '%s\n' "$other"
-  exit 1
-fi
-git commit -m "release v${version_name}" -- pubspec.yaml
-```
-
-**Why:** A successful run is supposed to commit only the version bump. Stopping here keeps a SwiftPM pin update from looking like a finished release.
+**Why:** One release commit can hold the version bump, `CHANGELOG.md`, and any tracked files the builds changed. The script lists those files and leaves them uncommitted for that skill.
 
 ### 📚 Documentation gaps
 
