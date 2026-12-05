@@ -45,7 +45,7 @@ This release command will:
 - Leave build output uncommitted.
 - On success, leave the version bump uncommitted. Do not commit.
 - It will not write CHANGELOG.md, push, open a pull request, or create a tag.
-- Afterward, run the repo-local skill that finishes the release.
+- Afterward, run /finish-release.
 
 Continue? (y/yes)
 EOF
@@ -146,7 +146,7 @@ if [[ -n "$updated" ]]; then
 fi
 
 if [[ -n "$untracked" ]]; then
-  echo "The following files are untracked. git add them or remove them before running the skill that finishes the release:"
+  echo "The following files are untracked. git add them or remove them before running /finish-release:"
   printf '%s\n' "$untracked"
 fi
 
@@ -154,5 +154,5 @@ cat <<EOF
 Android APK: build/app/outputs/flutter-apk/app-release.apk
 macOS app: build/macos/Build/Products/Release/hypomnema.app
 
-Run the repo-local skill that finishes the release.
+Run /finish-release.
 EOF
