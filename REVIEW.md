@@ -2,7 +2,7 @@
 
 ## Summary
 
-Reviewed the `/finish-release` skill, the three reminders in `scripts/release.sh`, and the Release section of `CONTRIBUTING.md` against issue #62. The happy path matches the contract: one `release vX.Y.Z` commit, no tag, no `Fixes` line, and a changelog that stays out of the app. Request changes so the uncommitted-`pubspec.yaml` check sees a staged bump, a failed push or pull request can be resumed, and a later release inserts its entry above older ones. QST-001 is complete.
+Reviewed the `/finish-release` skill, the three reminders in `scripts/release.sh`, and the Release section of `CONTRIBUTING.md` against issue #62. The happy path matches the contract: one `release vX.Y.Z` commit, no tag, no `Fixes` line, and a changelog that stays out of the app. Request changes so a failed push or pull request can be resumed, and a later release inserts its entry above older ones. CLN-001 and QST-001 are complete.
 
 ## Finding counts
 
@@ -23,17 +23,13 @@ Reviewed the `/finish-release` skill, the three reminders in `scripts/release.sh
 
 [CLN-001]
 
+**Status:** complete
+
 **Issue:** The uncommitted-`pubspec.yaml` stop uses `git diff --name-only -- pubspec.yaml`. That compares the worktree to the index, so a staged version bump looks like no modification and the skill stops before the changelog, commit, push, and pull request.
 
-**Suggestion:** Decide "uncommitted" against `HEAD`, which still sees a staged bump:
+**Suggestion:** Decide the missing modification with `git diff HEAD --name-only -- pubspec.yaml`, and stop only when that command prints nothing. ` M`, `M `, and `MM` in `git status --porcelain -- pubspec.yaml` all differ from `HEAD`, so a staged bump continues into the changelog, commit, push, and pull request.
 
-```bash
-git diff HEAD --name-only -- pubspec.yaml
-```
-
-Stop for a missing modification only when that command prints nothing. ` M`, `M `, and `MM` in `git status --porcelain -- pubspec.yaml` are all uncommitted bumps. After `make release` the bump is unstaged, so the happy path stays the same. A `git add .` while clearing the untracked-file list stages `pubspec.yaml` too, and this check still continues.
-
-**Why:** `scripts/release.sh` tells the developer to `git add` paths before `/finish-release`. Adding those paths with a broad `git add` is a normal way to clear that list. The skill would then refuse the release it was started to finish. The porcelain check for `??` already uses the right status view; the pubspec check should too.
+**Why:** The skill now gathers that `HEAD` diff. A `git add` that stages `pubspec.yaml` while clearing the untracked-file list no longer looks unmodified. After `make release` the bump is unstaged and still differs from `HEAD`, so the happy path is unchanged.
 
 [CLN-002]
 

@@ -20,7 +20,7 @@ From the repository root, gather in parallel:
 - `git branch --show-current`
 - `git status --porcelain`
 - the working-tree `pubspec.yaml` line matching `^version: [0-9]+\.[0-9]+\.[0-9]+\+[0-9]+$`
-- `git diff --name-only -- pubspec.yaml`
+- `git diff HEAD --name-only -- pubspec.yaml`
 
 Read `version: X.Y.Z+N` from that `pubspec.yaml` line. Require the current
 branch to be `release/vX.Y.Z` for that same `X.Y.Z`. Stop before a changelog
