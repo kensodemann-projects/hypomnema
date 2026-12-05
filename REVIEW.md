@@ -2,7 +2,7 @@
 
 ## Summary
 
-Reviewed the `/finish-release` skill, the three reminders in `scripts/release.sh`, and the Release section of `CONTRIBUTING.md` against issue #62. The happy path matches the contract: one `release vX.Y.Z` commit, no tag, no `Fixes` line, and a changelog that stays out of the app. Request changes so a failed push or pull request can be resumed. CLN-001, CLN-003, and QST-001 are complete.
+Reviewed the `/finish-release` skill, the three reminders in `scripts/release.sh`, and the Release section of `CONTRIBUTING.md` against issue #62. The happy path matches the contract: one `release vX.Y.Z` commit, no tag, no `Fixes` line, and a changelog that stays out of the app. CLN-001, CLN-002, CLN-003, and QST-001 are complete. A failed commit, push, or pull request stops and prints the remaining commands.
 
 ## Finding counts
 
@@ -33,6 +33,8 @@ Reviewed the `/finish-release` skill, the three reminders in `scripts/release.sh
 
 [CLN-002]
 
+**Status:** complete
+
 **Issue:** Precondition 2 also stops the push and the pull request when `pubspec.yaml` has no uncommitted modification. After the release commit succeeds, a blocked `git push` or a failed `gh pr create` cannot be finished by running `/finish-release` again. The skill only says to report that error.
 
 **Suggestion:** If the branch is `release/vX.Y.Z`, the worktree is clean, and `HEAD`'s subject is `release vX.Y.Z` and contains `pubspec.yaml` and `CHANGELOG.md`, skip the changelog write and the commit. Continue at push and pull request. The existing "open pull request already exists" rule still prevents a second PR. If the worktree is clean and `HEAD` is not that commit, stop because there is nothing to finish.
@@ -43,7 +45,7 @@ git log -1 --format=%s
 git show --name-only --pretty=format: HEAD
 ```
 
-**Why:** The commit is the point of no return in the current text. Push approval and `gh pr create` both fail in ordinary use, and the next invocation treats the finished commit as "pubspec was not modified" and stops. A clean release commit is the resume signal; a clean branch that is not that commit still refuses a second changelog.
+**Why:** A failed commit, push, or `gh pr create` stops. The skill reports that error and prints the commands still left: the commit, the push, and `gh pr create` when the commit has not landed; the push and `gh pr create` when the release commit is already `HEAD`; only `gh pr create` when the push succeeded. A later run that finds the release commit prints those remaining commands and stops. An open pull request is reported by its URL and the post-merge tag commands. An existing `## [X.Y.Z]` entry is left in place.
 
 [CLN-003]
 

@@ -21,16 +21,37 @@ From the repository root, gather in parallel:
 - `git status --porcelain`
 - the working-tree `pubspec.yaml` line matching `^version: [0-9]+\.[0-9]+\.[0-9]+\+[0-9]+$`
 - `git diff HEAD --name-only -- pubspec.yaml`
+- `git log -1 --format=%s`
+- `git show --name-only --pretty=format: HEAD`
+- `git rev-parse --abbrev-ref --symbolic-full-name @{u}`
+
+`@{u}` fails when `HEAD` has no upstream.
 
 Read `version: X.Y.Z+N` from that `pubspec.yaml` line. Require the current
-branch to be `release/vX.Y.Z` for that same `X.Y.Z`. Stop before a changelog
-write, commit, push, or pull request when:
+branch to be `release/vX.Y.Z` for that same `X.Y.Z`.
+
+The release commit means all of these: `git status --porcelain` prints nothing,
+`HEAD`'s subject is `release vX.Y.Z`, and that commit lists `pubspec.yaml` and
+`CHANGELOG.md`.
+
+Stop before a changelog write, commit, push, or pull request when:
 
 1. The branch is not `release/vX.Y.Z`.
-2. `pubspec.yaml` has no uncommitted modification.
-3. `git status --porcelain` has any `??` line. Tell the user to `git add` those
-   paths or remove them. Ignored `build/` output is not a porcelain line and
-   does not stop the skill.
+2. `git status --porcelain` has any `??` line. Name those paths and tell the
+   user to `git add` them or remove them. Ignored `build/` output is not a
+   porcelain line and does not stop the skill.
+3. `git status --porcelain` prints nothing and `HEAD` is not the release
+   commit. There is nothing to finish.
+4. `pubspec.yaml` has no uncommitted modification and `git status --porcelain`
+   is not empty. When `HEAD`'s subject is `release vX.Y.Z` and that commit
+   lists `pubspec.yaml` and `CHANGELOG.md`, say that commit is in place and
+   list the porcelain paths. The manual push commands wait until a later run
+   sees a clean tree.
+
+When it is the release commit, skip the changelog write and the commit. If an
+open pull request for the branch already exists, follow "Finish by hand" for
+an open pull request. Otherwise follow "Finish by hand" for a commit already
+made. Then stop. Do not push. Do not create a pull request.
 
 ## Changelog summary range
 
@@ -49,6 +70,10 @@ When that range is empty, the release is a version bump only. Write its
 changelog entry, then commit, push, and open the pull request.
 
 ## Write CHANGELOG.md
+
+If `## [X.Y.Z]` is already under `# Changelog` while `pubspec.yaml` differs
+from `HEAD`, do not insert another one. Follow "Finish by hand" for a commit
+still to make, then stop.
 
 Today's local date is `YYYY-MM-DD`. Build one Keep a Changelog entry for
 `X.Y.Z`:
@@ -97,13 +122,19 @@ EOF
 ```
 
 That commit must contain `pubspec.yaml`, `CHANGELOG.md`, and the other tracked
-files the builds changed. Ignored `build/` output stays uncommitted. If a hook
-rejects the commit, fix the failure and create a new commit. Do not amend.
+files the builds changed. Ignored `build/` output stays uncommitted. If the
+commit fails, report the error and do not retry. Follow "Finish by hand" for a
+commit still to make, then stop. Do not amend.
 
 ## Push and pull request
 
+This follows a commit made in this run.
+
 Push `release/vX.Y.Z`. When the branch has no upstream, use
 `git push -u origin HEAD`. Otherwise use `git push`.
+
+If the push fails, report the error and do not call `gh pr create`. The commit
+stays. Follow "Finish by hand" for a commit already made, then stop.
 
 If an open pull request for the branch already exists, report that URL and do
 not create a second one. Otherwise open the pull request:
@@ -128,8 +159,12 @@ The pull request body is only that version's changelog entry. It has no
 `Fixes` line. Omit empty section headings from the body the same way as in
 `CHANGELOG.md`.
 
-Create no tag. Print these commands and state that they run only after the
-pull request has merged:
+If `gh pr create` fails, report the error. Follow "Finish by hand" for a push
+that already succeeded, then stop.
+
+When the push and the pull request have both succeeded, or an open pull request
+was reported, create no tag. Print these commands and state that they run only
+after the pull request has merged:
 
 ```bash
 git checkout main
@@ -140,5 +175,32 @@ git push origin vX.Y.Z
 
 Report the pull request URL. When the release is a version bump only, tell the
 user that this was determined to be a version bump only release and that they
-should merge the pull request only if that is what was intended. A failed push
-or `gh pr create` is reported as that error.
+should merge the pull request only if that is what was intended.
+
+## Finish by hand
+
+Print these commands for the user to run. Do not run them. Do not hand them to
+`/git-commit` or `/create-pull-request`. The caller names the case.
+
+The pull request body is the `## [X.Y.Z]` entry copied from `CHANGELOG.md`,
+from that heading through the line before the next `## ` heading, or through
+the end of the file when there is no later heading. Put that text in the
+`gh pr create` command from "Push and pull request".
+
+**Open pull request.** Print its URL. Do not print `gh pr create`.
+
+**Commit already made.** No file cleanup. That commit already contains
+`pubspec.yaml` and `CHANGELOG.md`. Leave it. Print the push command and the
+`gh pr create` command from "Push and pull request".
+
+**Push already succeeded.** Say that the push succeeded. Print only the
+`gh pr create` command from "Push and pull request".
+
+**Commit still to make.** `## [X.Y.Z]` is already in `CHANGELOG.md`. Leave that
+entry. Print `git add` for `CHANGELOG.md` and every other tracked modification,
+then the commit command from "Commit", then the push command and the
+`gh pr create` command from "Push and pull request".
+
+After the case, print the post-merge tag commands from "Push and pull request".
+When the copied entry is the version-bump comment, include that section's
+version-bump warning.
