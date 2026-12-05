@@ -122,7 +122,7 @@ fi
 git checkout -b "$release_branch" main
 sed -i '' "s/^version: .*/version: ${new_version}/" pubspec.yaml
 
-if ! flutter build apk --flavor production; then
+if ! flutter build apk; then
   echo "flutter build apk failed; the bumped pubspec.yaml was left uncommitted."
   exit 1
 fi
@@ -135,7 +135,7 @@ fi
 git commit -m "release v${version_name}" -- pubspec.yaml
 
 cat <<EOF
-Android APK: build/app/outputs/flutter-apk/app-production-release.apk
+Android APK: build/app/outputs/flutter-apk/app-release.apk
 macOS app: build/macos/Build/Products/Release/hypomnema.app
 
 Run the repo-local changelog skill next.

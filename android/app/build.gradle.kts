@@ -39,16 +39,6 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
-
-    flavorDimensions += "default"
-    productFlavors {
-        create("staging") {
-            dimension = "default"
-        }
-        create("production") {
-            dimension = "default"
-        }
-    }
 }
 
 kotlin {

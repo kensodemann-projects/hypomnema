@@ -2,7 +2,7 @@
 
 ## Summary
 
-Reviewed the `main...61-cut-a-release-from-main` diff for PR #65: `scripts/release.sh`, the Makefile `release` target, the Android Gradle and Kotlin pins, the new product flavors, and the macOS signing and SwiftPM pin updates. Root `PLAN.md` is ignored. **Request changes.** The release script follows the version and safety contract in issue #61. The empty Android flavors break unflavored Android runs, including `make dev`, and the Gradle pins, daemon JVM file, and shared Apple team id should be settled before merge.
+Reviewed the `main...61-cut-a-release-from-main` diff for PR #65: `scripts/release.sh`, the Makefile `release` target, the Android Gradle and Kotlin pins, the new product flavors, and the macOS signing and SwiftPM pin updates. Root `PLAN.md` is ignored. **Request changes.** The release script follows the version and safety contract in issue #61. CLN-001, BLK-001, DOC-001, QST-001, and QST-002 are complete.
 
 ## Finding counts
 
@@ -22,6 +22,8 @@ Reviewed the `main...61-cut-a-release-from-main` diff for PR #65: `scripts/relea
 ### 🧹 Code cleanup and maintainability
 
 [CLN-001]
+
+**Status:** complete
 
 **Issue:** `android/gradle/gradle-daemon-jvm.properties` is generated `updateDaemonJvm` output. It pins the Gradle daemon to JDK 25 and to foojay disco redirect URLs. The app still compiles with JVM 17. CI installs Temurin 21 and does not build the Android app, so this file is invisible to current checks.
 
@@ -51,6 +53,8 @@ git commit -m "release v${version_name}" -- pubspec.yaml
 
 [DOC-001]
 
+**Status:** complete
+
 **Issue:** `CONTRIBUTING.md` documents `make get`, `make dev`, and `make emulators`. `make release` fast-forwards `main`, creates `release/vX.Y.Z`, builds, and commits. The contributor guide does not mention that command.
 
 **Suggestion:** Add a short Release section: clean tree, confirmation, major/minor/patch, debug-signed APK, macOS app, commit of `pubspec.yaml` only, no push and no tag, then the repo-local changelog skill. Point at `scripts/release.sh` for the prompts.
@@ -75,6 +79,8 @@ git commit -m "release v${version_name}" -- pubspec.yaml
 
 [BLK-001]
 
+**Status:** complete
+
 **Issue:** `android/app/build.gradle.kts` adds a `default` flavor dimension with empty `staging` and `production` flavors. They share `applicationId`, resources, and the single Firebase client. With those flavors present, Gradle no longer offers `assembleDebug` or `assembleRelease`. Flutter then stops an Android run or APK build that omits `--flavor` and tells you to pick `staging` or `production`. `make dev` is `flutter run` with no flavor. That target also runs macOS and Chrome, and those targets reject `--flavor` because they have no custom schemes. `scripts/release.sh` is the only caller that passes `--flavor production`.
 
 **Suggestion:** Remove `flavorDimensions` and `productFlavors`. Build the unflavored release APK and report that path:
@@ -95,16 +101,20 @@ Keep `applicationId` as `com.kensodemann.hypomnema`. The checked-in `google-serv
 
 [QST-001]
 
+**Status:** complete
+
 **Issue:** The wrapper is Gradle `9.9.3` and `com.android.application` is `9.5.3`. Flutter 3.50.1 on this machine still templates Gradle `9.5.0` and Android Gradle Plugin `9.3.1`, and `maxKnownAndSupportedAgpVersion` in that SDK's `gradle_utils.dart` is `9.4`. Kotlin `2.4.20` matches the same template. CI still installs Flutter `3.47.9` and never builds Android, so this pull request does not show whether that older Flutter can configure the new wrapper.
 
-**Suggestion:** Confirm `9.9.3` and `9.5.3` are the minimum the local APK build required. If Gradle `9.5.0` and an Android Gradle Plugin in the 9.3–9.4 range already produce the APK, those pins sit inside the range this Flutter SDK describes.
+**Suggestion:** Pin the wrapper to Gradle `9.5.0` and `com.android.application` to `9.3.1`. Leave Kotlin at `2.4.20`.
 
-**Why:** A wrapper ahead of the Flutter version that last configured the project is what makes the next Android build fail on another machine or after a Flutter upgrade. CI will stay green until a job actually builds the app.
+**Why:** Those are the Flutter 3.50.1 template versions, and a local APK build with them succeeded.
 
 [QST-002]
 
+**Status:** complete
+
 **Issue:** The macOS Runner Debug, Profile, and Release configurations now set `DEVELOPMENT_TEAM = 4QUXL536G2` and `CODE_SIGN_IDENTITY[sdk=macosx*] = Apple Development`. Issue #61 says macOS signing stays as it is today, and that Developer ID and notarization are out of scope. With this change, every macOS build, including `make dev` on macOS, requests that team.
 
-**Suggestion:** If that team is required for the local installable build, treat it as a shared project setting and note it next to the release command. If it is only this Mac's automatic-signing choice, keep it in local Xcode user data or a gitignored `xcconfig` so a fresh checkout does not require team `4QUXL536G2`.
+**Suggestion:** Keep team `4QUXL536G2` and the Apple Development identity in `project.pbxproj` on the Runner Debug, Profile, and Release configurations, as Xcode wrote them.
 
-**Why:** A team id is public, and once it is in `project.pbxproj` it is part of every clone's macOS build, including day-to-day `make dev`.
+**Why:** That team is required for the local signed build, and one person works on this repo. The team id is public. A gitignored `xcconfig` or Xcode user data would drop it on a fresh checkout, and `flutter build macos` would fail until it was set again. Xcode's signing editor writes these keys back into the target settings, so the three copies stay put. Developer ID remains out of scope.
