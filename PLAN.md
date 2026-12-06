@@ -36,7 +36,7 @@ The adaptive foreground maps a point `(x, y)` in the 96 viewBox to `(21 + x × 6
 | 3     | [STEP-003] | complete | `ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@1x.png`, then `Icon-App-20x20@2x.png`, then `Icon-App-20x20@3x.png`, then `Icon-App-29x29@1x.png`, then `Icon-App-29x29@2x.png`, then `Icon-App-29x29@3x.png`, then `Icon-App-40x40@1x.png`, then `Icon-App-40x40@2x.png`, then `Icon-App-40x40@3x.png`, then `Icon-App-60x60@2x.png`, then `Icon-App-60x60@3x.png`, then `Icon-App-76x76@1x.png`, then `Icon-App-76x76@2x.png`, then `Icon-App-83.5x83.5@2x.png`, then `Icon-App-1024x1024@1x.png` |
 | 4     | [STEP-004] | complete | `macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_16.png`, then `app_icon_32.png`, then `app_icon_64.png`, then `app_icon_128.png`, then `app_icon_256.png`, then `app_icon_512.png`, then `app_icon_1024.png` |
 | 5     | [STEP-005] | complete | `windows/runner/resources/app_icon.ico` |
-| 6     | [STEP-006] |        | `linux/app_icon.png`, then `linux/com.kensodemann.hypomnema.desktop`, then `linux/CMakeLists.txt`, then `linux/runner/my_application.cc` |
+| 6     | [STEP-006] | complete | `linux/app_icon.png`, then `linux/com.kensodemann.hypomnema.desktop`, then `linux/CMakeLists.txt`, then `linux/runner/my_application.cc` |
 
 **Commit gate**
 
@@ -188,7 +188,7 @@ Replace `app_icon.ico` with one icon that contains 32-bit images of the exact lo
 
 ## [STEP-006] Add the Linux app icon
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** The Linux runner has a 256×256 sign-in logo, sets it as the window icon from the bundle `data` directory, and installs a desktop entry whose icon name is `com.kensodemann.hypomnema`.
 
