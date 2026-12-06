@@ -298,7 +298,11 @@ void expectUnfocusedSubject(WidgetTester tester, ColorScheme scheme) {
   );
 }
 
-void expectJournalText(WidgetTester tester, {required double minHeight}) {
+void expectJournalText(
+  WidgetTester tester, {
+  required double minHeight,
+  required int lineCount,
+}) {
   final fieldFinder = find.byKey(_textKey);
   final field = tester.widget<TextField>(fieldFinder);
   _expectRole(
@@ -307,8 +311,8 @@ void expectJournalText(WidgetTester tester, {required double minHeight}) {
   );
   expect(field.decoration?.hintText, isNull);
   expect(find.text(_journalHint), findsOneWidget);
-  expect(field.minLines, greaterThan(1));
-  expect(field.maxLines, isNull);
+  expect(field.minLines, lineCount);
+  expect(field.maxLines, lineCount);
   expect(field.keyboardType, TextInputType.multiline);
   expect(field.textInputAction, TextInputAction.newline);
   expect(field.textAlignVertical, TextAlignVertical.top);
@@ -370,7 +374,7 @@ void main() {
         expectDateNote(tester, scheme);
         expectRequiredLabels(tester, scheme);
         expectUnfocusedSubject(tester, scheme);
-        expectJournalText(tester, minHeight: 220);
+        expectJournalText(tester, minHeight: 220, lineCount: 8);
         expect(
           tester
               .widget<SingleChildScrollView>(
@@ -442,7 +446,7 @@ void main() {
         expectDateNote(tester, scheme);
         expectRequiredLabels(tester, scheme);
         expectUnfocusedSubject(tester, scheme);
-        expectJournalText(tester, minHeight: 260);
+        expectJournalText(tester, minHeight: 260, lineCount: 9);
         expect(
           tester
               .widget<ListView>(find.byKey(const Key('journal-form')))
@@ -464,6 +468,56 @@ void main() {
       },
     );
   }
+
+  final longJournalText = List.filled(40, 'line').join('\n');
+
+  testWidgets(
+    'Given the phone editor, when journal text exceeds the visible lines, then the field height stays fixed and scrolls',
+    (tester) async {
+      await _openEditor(
+        tester,
+        desktop: false,
+        theme: AppTheme.light,
+        size: const Size(kDesktopLayoutMinWidth - 200, 800),
+      );
+
+      final openHeight = tester.getSize(find.byKey(_textKey)).height;
+      await tester.enterText(find.byKey(_textKey), longJournalText);
+      await tester.pump();
+
+      expect(tester.getSize(find.byKey(_textKey)).height, openHeight);
+      final scrollable = find.descendant(
+        of: find.byKey(_textKey),
+        matching: find.byType(Scrollable),
+      );
+      final position = tester.state<ScrollableState>(scrollable).position;
+      expect(position.maxScrollExtent, greaterThan(0));
+    },
+  );
+
+  testWidgets(
+    'Given the desktop editor, when journal text exceeds the visible lines, then the field height stays fixed and scrolls',
+    (tester) async {
+      await _openEditor(
+        tester,
+        desktop: true,
+        theme: AppTheme.light,
+        size: const Size(kDesktopLayoutMinWidth + 600, 800),
+      );
+
+      final openHeight = tester.getSize(find.byKey(_textKey)).height;
+      await tester.enterText(find.byKey(_textKey), longJournalText);
+      await tester.pump();
+
+      expect(tester.getSize(find.byKey(_textKey)).height, openHeight);
+      final scrollable = find.descendant(
+        of: find.byKey(_textKey),
+        matching: find.byType(Scrollable),
+      );
+      final position = tester.state<ScrollableState>(scrollable).position;
+      expect(position.maxScrollExtent, greaterThan(0));
+    },
+  );
 
   testWidgets(
     'Given an empty editor, when Save is read, then it is disabled and nothing is written',
