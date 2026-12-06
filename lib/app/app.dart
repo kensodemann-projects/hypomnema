@@ -26,6 +26,12 @@ class MainApp extends StatelessWidget {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,
+      builder: (context, child) {
+        return ColoredBox(
+          color: Theme.of(context).scaffoldBackgroundColor,
+          child: SafeArea(child: child ?? const SizedBox.shrink()),
+        );
+      },
       home: _AuthGate(
         authService: authService,
         journalEntries: journalEntries,

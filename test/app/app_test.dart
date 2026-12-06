@@ -1,16 +1,60 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hypomnema/app/app.dart';
 import 'package:hypomnema/app/shell.dart';
 import 'package:hypomnema/core/constants/layout.dart';
 import 'package:hypomnema/core/theme/app_theme.dart';
 import 'package:hypomnema/features/auth/data/auth_service.dart';
+import 'package:hypomnema/features/auth/ui/login_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers/fake_journal_entry_repository.dart';
 import '../helpers/fake_prompt_repository.dart';
 import '../helpers/viewport.dart';
+
+const _insetPadding = FakeViewPadding(left: 9, top: 24, right: 13, bottom: 48);
+
+const _phoneViewport = Size(kDesktopLayoutMinWidth - 200, 800);
+const _desktopViewport = Size(kDesktopLayoutMinWidth + 1, 800);
+
+Rect _insetRectFor(Size viewport) =>
+    Rect.fromLTRB(9, 24, viewport.width - 13, 800 - 48);
+
+void _applyViewInsets(WidgetTester tester) {
+  tester.view.padding = _insetPadding;
+  tester.view.viewPadding = _insetPadding;
+  addTearDown(() {
+    tester.view.padding = FakeViewPadding.zero;
+    tester.view.viewPadding = FakeViewPadding.zero;
+  });
+}
+
+Finder _scaffoldIn(Type scaffoldHost) {
+  return find.descendant(
+    of: find.byType(scaffoldHost),
+    matching: find.byType(Scaffold),
+  );
+}
+
+Future<void> _pumpMainApp(
+  WidgetTester tester, {
+  required Size size,
+  required bool signedIn,
+}) async {
+  setLogicalViewportSize(tester, size);
+  _applyViewInsets(tester);
+  await tester.pumpWidget(
+    MainApp(
+      authService: _authEmitting(signedIn),
+      journalEntries: FakeJournalEntryRepository(),
+      prompts: FakePromptRepository(),
+      versionLabel: 'v0.1.1',
+    ),
+  );
+  await tester.pumpAndSettle();
+}
 
 void expectPhoneShellExists() {
   expect(find.byType(Shell), findsOneWidget);
@@ -374,4 +418,86 @@ void main() {
       expect(find.text('v0.1.1'), findsOneWidget);
     },
   );
+
+  testWidgets(
+    'Given non-zero view padding and phone width, when signed in, then PhoneScaffold fills the inset',
+    (tester) async {
+      await _pumpMainApp(tester, size: _phoneViewport, signedIn: true);
+
+      expect(
+        tester.getRect(_scaffoldIn(PhoneScaffold)),
+        _insetRectFor(_phoneViewport),
+      );
+    },
+  );
+
+  testWidgets(
+    'Given non-zero view padding and phone width, when Journal is open, then the journal title clears the status bar once',
+    (tester) async {
+      await _pumpMainApp(tester, size: _phoneViewport, signedIn: true);
+      await tester.tap(
+        _chromeLabel(const Key('shell-navigation-bar'), 'Journal'),
+      );
+      await tester.pumpAndSettle();
+
+      final titleTop = tester
+          .getTopLeft(find.byKey(const Key('journal-title')))
+          .dy;
+      expect(titleTop, greaterThanOrEqualTo(24));
+      expect(titleTop, lessThan(48));
+    },
+  );
+
+  testWidgets(
+    'Given non-zero view padding and desktop width, when signed in, then DesktopScaffold fills the inset',
+    (tester) async {
+      await _pumpMainApp(tester, size: _desktopViewport, signedIn: true);
+
+      expect(
+        tester.getRect(_scaffoldIn(DesktopScaffold)),
+        _insetRectFor(_desktopViewport),
+      );
+    },
+  );
+
+  testWidgets(
+    'Given non-zero view padding and phone width, when signed out, then the login Scaffold fills the inset',
+    (tester) async {
+      await _pumpMainApp(tester, size: _phoneViewport, signedIn: false);
+
+      expect(
+        tester.getRect(_scaffoldIn(LoginScreen)),
+        _insetRectFor(_phoneViewport),
+      );
+    },
+  );
+
+  testWidgets(
+    'Given non-zero view padding and desktop width, when signed out, then the login brand panel starts at the inset',
+    (tester) async {
+      await _pumpMainApp(tester, size: _desktopViewport, signedIn: false);
+
+      expect(
+        tester.getTopLeft(find.byKey(const Key('login-brand'))),
+        const Offset(9, 24),
+      );
+    },
+  );
+
+  for (final platform in [TargetPlatform.android, TargetPlatform.linux]) {
+    testWidgets(
+      'Given non-zero view padding on $platform, when signed in at phone width, then PhoneScaffold fills the inset',
+      (tester) async {
+        debugDefaultTargetPlatformOverride = platform;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+
+        await _pumpMainApp(tester, size: _phoneViewport, signedIn: true);
+
+        expect(
+          tester.getRect(_scaffoldIn(PhoneScaffold)),
+          _insetRectFor(_phoneViewport),
+        );
+      },
+    );
+  }
 }
