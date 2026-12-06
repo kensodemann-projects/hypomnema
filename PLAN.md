@@ -35,7 +35,7 @@ The adaptive foreground maps a point `(x, y)` in the 96 viewBox to `(21 + x × 6
 | 2     | [STEP-002] | complete | `android/app/src/main/res/mipmap-mdpi/ic_launcher.png`, then `android/app/src/main/res/mipmap-hdpi/ic_launcher.png`, then `android/app/src/main/res/mipmap-xhdpi/ic_launcher.png`, then `android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png`, then `android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png`, then `android/app/src/main/res/drawable/ic_launcher_background.xml`, then `android/app/src/main/res/drawable/ic_launcher_foreground.xml`, then `android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml` |
 | 3     | [STEP-003] | complete | `ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-20x20@1x.png`, then `Icon-App-20x20@2x.png`, then `Icon-App-20x20@3x.png`, then `Icon-App-29x29@1x.png`, then `Icon-App-29x29@2x.png`, then `Icon-App-29x29@3x.png`, then `Icon-App-40x40@1x.png`, then `Icon-App-40x40@2x.png`, then `Icon-App-40x40@3x.png`, then `Icon-App-60x60@2x.png`, then `Icon-App-60x60@3x.png`, then `Icon-App-76x76@1x.png`, then `Icon-App-76x76@2x.png`, then `Icon-App-83.5x83.5@2x.png`, then `Icon-App-1024x1024@1x.png` |
 | 4     | [STEP-004] | complete | `macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_16.png`, then `app_icon_32.png`, then `app_icon_64.png`, then `app_icon_128.png`, then `app_icon_256.png`, then `app_icon_512.png`, then `app_icon_1024.png` |
-| 5     | [STEP-005] |        | `windows/runner/resources/app_icon.ico` |
+| 5     | [STEP-005] | complete | `windows/runner/resources/app_icon.ico` |
 | 6     | [STEP-006] |        | `linux/app_icon.png`, then `linux/com.kensodemann.hypomnema.desktop`, then `linux/CMakeLists.txt`, then `linux/runner/my_application.cc` |
 
 **Commit gate**
@@ -170,7 +170,7 @@ Replace each PNG with the full-bleed logo at that pixel size. Each file is opaqu
 
 ## [STEP-005] Replace the Windows app icon with the sign-in logo
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** `app_icon.ico` shows the sign-in logo, and Windows still loads that file as `IDI_APP_ICON`.
 
