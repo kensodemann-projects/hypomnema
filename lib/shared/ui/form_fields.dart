@@ -269,7 +269,7 @@ class OutlineTextFieldState extends State<OutlineTextField> {
         onChanged: widget.onChanged,
         onSubmitted: widget.onSubmitted,
         minLines: minLines,
-        maxLines: multiline ? null : 1,
+        maxLines: multiline ? minLines : 1,
         textAlignVertical: multiline ? TextAlignVertical.top : null,
         decoration: InputDecoration(
           hint: hintText == null
