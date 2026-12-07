@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1] - 2026-12-06
+
+### Fixed
+- Respect the system safe area on all platforms so content is not drawn under status bars, notches, or display cutouts.
+- Stop the journal entry text field from growing without bound while editing.
+- Replace default Flutter launcher icons with the sign-in logo on web, Android, iOS, macOS, Windows, and Linux, including adaptive Android icons and Safari Add to Home Screen artwork.
+
 ## [0.2.0] - 2026-12-05
 
 ### Added
