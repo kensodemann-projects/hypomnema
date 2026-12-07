@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=hypomnema
+Exec=hypomnema
+Icon=com.kensodemann.hypomnema
+Terminal=false
+StartupWMClass=com.kensodemann.hypomnema
