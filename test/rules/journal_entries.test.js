@@ -120,3 +120,57 @@ describe("journal entry rules", { concurrency: 1 }, () => {
     await assertFails(deleteDoc(reference));
   });
 });
+
+const journalingGoal = {
+  count: 1,
+  period: "day",
+  startDate: "2026-12-07",
+};
+
+describe("journaling goal rules", { concurrency: 1 }, () => {
+  before(async () => {
+    testEnv = await initializeTestEnvironment({
+      projectId: "kws-hypomnema",
+      firestore: { rules },
+    });
+  });
+
+  after(async () => {
+    await testEnv.cleanup();
+  });
+
+  beforeEach(async () => {
+    await testEnv.clearFirestore();
+  });
+
+  test("Alice can create, read, and update her journaling goal", async () => {
+    const alice = testEnv.authenticatedContext("alice").firestore();
+    const reference = doc(alice, "users/alice/goals/journaling");
+
+    await assertSucceeds(setDoc(reference, journalingGoal));
+    await assertSucceeds(getDoc(reference));
+    await assertSucceeds(updateDoc(reference, { count: 2 }));
+  });
+
+  test("Bob cannot read or write Alice's journaling goal", async () => {
+    const alice = testEnv.authenticatedContext("alice").firestore();
+    await assertSucceeds(
+      setDoc(doc(alice, "users/alice/goals/journaling"), journalingGoal),
+    );
+
+    const bob = testEnv.authenticatedContext("bob").firestore();
+    const reference = doc(bob, "users/alice/goals/journaling");
+
+    await assertFails(getDoc(reference));
+    await assertFails(setDoc(reference, journalingGoal));
+    await assertFails(updateDoc(reference, { count: 2 }));
+  });
+
+  test("a signed-out person cannot read or write a journaling goal", async () => {
+    const signedOut = testEnv.unauthenticatedContext().firestore();
+    const reference = doc(signedOut, "users/alice/goals/journaling");
+
+    await assertFails(getDoc(reference));
+    await assertFails(setDoc(reference, journalingGoal));
+  });
+});
