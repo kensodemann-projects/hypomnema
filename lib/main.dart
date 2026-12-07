@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart'
 import 'package:hypomnema/app/app.dart';
 import 'package:hypomnema/core/utils/release_version.dart';
 import 'package:hypomnema/features/auth/data/auth_service.dart';
+import 'package:hypomnema/features/goals/data/goal_repository.dart';
 import 'package:hypomnema/features/journal/data/journal_entry_repository.dart';
 import 'package:hypomnema/features/journal/data/prompt_repository.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,6 +42,10 @@ Future<void> main() async {
         firebaseAuth: FirebaseAuth.instance,
       ),
       prompts: FirestorePromptRepository(firestore: FirebaseFirestore.instance),
+      goals: FirestoreGoalRepository(
+        firestore: FirebaseFirestore.instance,
+        firebaseAuth: FirebaseAuth.instance,
+      ),
       versionLabel: releaseVersionLabel(packageInfo.version),
     ),
   );

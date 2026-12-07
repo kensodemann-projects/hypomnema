@@ -8,8 +8,11 @@ import 'package:hypomnema/core/constants/layout.dart';
 import 'package:hypomnema/core/theme/app_theme.dart';
 import 'package:hypomnema/features/auth/data/auth_service.dart';
 import 'package:hypomnema/features/auth/ui/login_screen.dart';
+import 'package:hypomnema/features/goals/data/goal_repository.dart';
+import 'package:hypomnema/features/goals/domain/journaling_goal.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../helpers/fake_goal_repository.dart';
 import '../helpers/fake_journal_entry_repository.dart';
 import '../helpers/fake_prompt_repository.dart';
 import '../helpers/viewport.dart';
@@ -42,6 +45,7 @@ Future<void> _pumpMainApp(
   WidgetTester tester, {
   required Size size,
   required bool signedIn,
+  FakeGoalRepository? goals,
 }) async {
   setLogicalViewportSize(tester, size);
   _applyViewInsets(tester);
@@ -50,6 +54,7 @@ Future<void> _pumpMainApp(
       authService: _authEmitting(signedIn),
       journalEntries: FakeJournalEntryRepository(),
       prompts: FakePromptRepository(),
+      goals: goals ?? FakeGoalRepository(),
       versionLabel: 'v0.1.1',
     ),
   );
@@ -86,6 +91,13 @@ void expectLoginFormExists() {
 void expectLoginFormNotExists() {
   expect(find.byKey(const Key('login-email')), findsNothing);
   expect(find.byKey(const Key('login-sign-in')), findsNothing);
+}
+
+class ThrowingGoalRepository implements GoalRepository {
+  @override
+  Future<JournalingGoal> ensureJournalingGoal() {
+    throw const GoalRepositoryException();
+  }
 }
 
 class _FakeAuthService implements AuthService {
@@ -137,6 +149,7 @@ Future<_FakeAuthService> _openSignOutDialog(
       authService: auth,
       journalEntries: FakeJournalEntryRepository(),
       prompts: FakePromptRepository(),
+      goals: FakeGoalRepository(),
       versionLabel: 'v0.1.1',
     ),
   );
@@ -196,6 +209,7 @@ void main() {
           authService: _authEmitting(true),
           journalEntries: FakeJournalEntryRepository(),
           prompts: FakePromptRepository(),
+          goals: FakeGoalRepository(),
           versionLabel: 'v0.1.1',
         ),
       );
@@ -225,6 +239,7 @@ void main() {
           authService: _authEmitting(true),
           journalEntries: FakeJournalEntryRepository(),
           prompts: FakePromptRepository(),
+          goals: FakeGoalRepository(),
           versionLabel: 'v0.1.1',
         ),
       );
@@ -251,6 +266,7 @@ void main() {
           authService: auth,
           journalEntries: FakeJournalEntryRepository(),
           prompts: FakePromptRepository(),
+          goals: FakeGoalRepository(),
           versionLabel: 'v0.1.1',
         ),
       );
@@ -263,6 +279,7 @@ void main() {
           authService: auth,
           journalEntries: FakeJournalEntryRepository(),
           prompts: FakePromptRepository(),
+          goals: FakeGoalRepository(),
           versionLabel: 'v0.1.1',
         ),
       );
@@ -276,10 +293,71 @@ void main() {
   );
 
   testWidgets(
+    'Given signedIn emits true immediately, when MainApp builds, then ensure runs once and the phone shell has no goal controls',
+    (tester) async {
+      // Given
+      final goals = FakeGoalRepository();
+      setLogicalViewportSize(
+        tester,
+        const Size(kDesktopLayoutMinWidth - 200, 800),
+      );
+
+      // When
+      await tester.pumpWidget(
+        MainApp(
+          authService: _authEmitting(true),
+          journalEntries: FakeJournalEntryRepository(),
+          prompts: FakePromptRepository(),
+          goals: goals,
+          versionLabel: 'v0.1.1',
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Then
+      expect(goals.ensureCalls, 1);
+      expectPhoneShellExists();
+      expect(find.text('Dashboard'), findsWidgets);
+      expect(find.text('Journal'), findsWidgets);
+      expect(find.text('Archive'), findsWidgets);
+      expect(find.text('Add goal'), findsNothing);
+      expect(find.text('Archive goal'), findsNothing);
+      expect(find.text('Delete goal'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'Given ensure fails after a restored session, when MainApp builds, then the phone shell is still shown',
+    (tester) async {
+      // Given
+      setLogicalViewportSize(
+        tester,
+        const Size(kDesktopLayoutMinWidth - 200, 800),
+      );
+
+      // When
+      await tester.pumpWidget(
+        MainApp(
+          authService: _authEmitting(true),
+          journalEntries: FakeJournalEntryRepository(),
+          prompts: FakePromptRepository(),
+          goals: ThrowingGoalRepository(),
+          versionLabel: 'v0.1.1',
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Then
+      expectPhoneShellExists();
+    },
+  );
+
+  testWidgets(
     'Given signedIn has not emitted, when MainApp builds, then the progress indicator is shown',
     (tester) async {
       // Given
       final auth = _FakeAuthService();
+      final goals = FakeGoalRepository();
       setLogicalViewportSize(
         tester,
         const Size(kDesktopLayoutMinWidth - 200, 800),
@@ -291,11 +369,13 @@ void main() {
           authService: auth,
           journalEntries: FakeJournalEntryRepository(),
           prompts: FakePromptRepository(),
+          goals: goals,
           versionLabel: 'v0.1.1',
         ),
       );
 
       // Then
+      expect(goals.ensureCalls, 0);
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
       expect(
         tester.widget(find.byKey(const Key('auth-gate-progress'))),
@@ -312,6 +392,7 @@ void main() {
     (tester) async {
       // Given
       final auth = _authEmitting(false);
+      final goals = FakeGoalRepository();
       setLogicalViewportSize(
         tester,
         const Size(kDesktopLayoutMinWidth - 200, 800),
@@ -323,12 +404,14 @@ void main() {
           authService: auth,
           journalEntries: FakeJournalEntryRepository(),
           prompts: FakePromptRepository(),
+          goals: goals,
           versionLabel: 'v0.1.1',
         ),
       );
       await tester.pumpAndSettle();
 
       // Then
+      expect(goals.ensureCalls, 0);
       expectLoginFormExists();
       expectPhoneShellNotExists();
       expectDesktopShellNotExists();
@@ -341,6 +424,7 @@ void main() {
     (tester) async {
       // Given
       final auth = _authEmitting(false);
+      final goals = FakeGoalRepository();
       setLogicalViewportSize(
         tester,
         const Size(kDesktopLayoutMinWidth - 200, 800),
@@ -350,10 +434,12 @@ void main() {
           authService: auth,
           journalEntries: FakeJournalEntryRepository(),
           prompts: FakePromptRepository(),
+          goals: goals,
           versionLabel: 'v0.1.1',
         ),
       );
       await tester.pumpAndSettle();
+      expect(goals.ensureCalls, 0);
 
       // When
       await tester.enterText(
@@ -369,6 +455,7 @@ void main() {
       expect(auth.signInCalls, [
         (email: 'person@example.com', password: 'secret'),
       ]);
+      expect(goals.ensureCalls, 1);
       expectPhoneShellExists();
       expectLoginFormNotExists();
       expect(find.text('v0.1.1'), findsNothing);
