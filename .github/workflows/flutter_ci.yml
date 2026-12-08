@@ -1,8 +1,9 @@
 # This workflow runs Flutter checks (dependencies, format, analyze, test)
 # whenever a pull request is opened or updated against the 'main' branch.
 #
-# Flutter 3.47.9 is the stable release that bundles Dart 3.13.7, which matches
-# the SDK constraint in pubspec.yaml. material_ui requires Flutter >= 3.47.0.
+# Flutter 3.50.2 is the current stable release and bundles Dart 3.14.2.
+# That Dart SDK satisfies the `^3.13.7` constraint in pubspec.yaml.
+# material_ui requires Flutter >= 3.47.0.
 name: Flutter CI
 
 on:
@@ -15,13 +16,13 @@ jobs:
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: '3.47.9'
+          flutter-version: '3.50.2'
           cache: true
 
       - name: Install Dependencies
@@ -34,13 +35,13 @@ jobs:
         run: flutter analyze
 
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
 
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: "26"
           cache: npm
