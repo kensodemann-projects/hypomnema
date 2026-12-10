@@ -31,7 +31,7 @@ Issue: [#74](https://github.com/kensodemann-projects/hypomnema/issues/74) (OPEN)
 
 | Order | Step       | Status | Files |
 | ----- | ---------- | ------ | ----- |
-| 1     | [STEP-001] |        | `lib/features/goals/domain/calendar_period.dart`, then `test/features/goals/domain/calendar_period_test.dart` |
+| 1     | [STEP-001] | complete | `lib/features/goals/domain/calendar_period.dart`, then `test/features/goals/domain/calendar_period_test.dart` |
 | 2     | [STEP-002] |        | `lib/features/goals/domain/calendar_period.dart`, then `test/features/goals/domain/calendar_period_test.dart` |
 | 3     | [STEP-003] |        | `lib/features/goals/domain/calendar_period.dart`, then `test/features/goals/domain/calendar_period_test.dart` |
 
@@ -46,7 +46,7 @@ make check
 
 ## [STEP-001] Bound day, week, and month in local dates
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** A local calendar date resolves to one inclusive period. A day is that date. A week runs Sunday through Saturday. A month runs from the first local day through the last, including 29 February in a leap year. Two wall-clock times on the same local date are the same calendar day.
 
