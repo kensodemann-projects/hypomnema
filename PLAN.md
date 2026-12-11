@@ -32,7 +32,7 @@ Issue: [#74](https://github.com/kensodemann-projects/hypomnema/issues/74) (OPEN)
 | Order | Step       | Status | Files |
 | ----- | ---------- | ------ | ----- |
 | 1     | [STEP-001] | complete | `lib/features/goals/domain/calendar_period.dart`, then `test/features/goals/domain/calendar_period_test.dart` |
-| 2     | [STEP-002] |        | `lib/features/goals/domain/calendar_period.dart`, then `test/features/goals/domain/calendar_period_test.dart` |
+| 2     | [STEP-002] | complete | `lib/features/goals/domain/calendar_period.dart`, then `test/features/goals/domain/calendar_period_test.dart` |
 | 3     | [STEP-003] |        | `lib/features/goals/domain/calendar_period.dart`, then `test/features/goals/domain/calendar_period_test.dart` |
 
 **Commit gate** — the human commits. A spot-check does not replace the gate.
@@ -52,12 +52,12 @@ make check
 
 **Files**
 
-1. `lib/features/goals/domain/calendar_period.dart` — `calendarDateFromLocalDateTime` and `calendarPeriodContaining`.
+1. `lib/features/goals/domain/calendar_period.dart` — `calendarDateFromDateTime` and `calendarPeriodContaining`.
 2. `test/features/goals/domain/calendar_period_test.dart` — day, week, and month bounds.
 
 **Change**
 
-Add `calendarDateFromLocalDateTime`. It returns the leading `YYYY-MM-DD` of a stored `localDateTime`. `2026-12-04T00:30:00` and `2026-12-04T23:30:00` both return `2026-12-04`.
+Add `calendarDateFromDateTime`. It returns the leading `YYYY-MM-DD` of a wall-clock datetime. `2026-12-04T00:30:00` and `2026-12-04T23:30:00` both return `2026-12-04`.
 
 Add `CalendarPeriod` with inclusive `startDate` and `endDate`, both `YYYY-MM-DD`. `calendarPeriodContaining` takes that kind of date and a `JournalingPeriod`.
 
@@ -83,7 +83,7 @@ flutter test test/features/goals/domain/calendar_period_test.dart
 
 ## [STEP-002] Count entries and judge each period
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** An entry date on the start date counts, including one saved earlier that same local day. A date before the start date does not count. A private entry's date counts the same as a public one. Two entries on the same date count as two. The first period uses the full count: a late start that ends short of the count is partial, and a start on the period's first day that ends short of the count is missed. The period that contains today is `met` once the count is reached and `inProgress` until then. Judging again with a changed date list recalculates the period that contained the changed date. The judgment is the function's return value.
 

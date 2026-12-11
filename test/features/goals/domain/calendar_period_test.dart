@@ -136,4 +136,221 @@ void main() {
       'Invalid calendar date.',
     );
   });
+
+  test('Given a day goal started today with an entry that morning, when periods are judged, then the current day is met', () {
+    // Given
+    final entryDate = calendarDateFromDateTime('2026-12-07T00:30:00');
+
+    // When
+    final judgment = judgeCalendarPeriods(
+      count: 1,
+      period: JournalingPeriod.day,
+      startDate: '2026-12-07',
+      now: DateTime(2026, 12, 7, 23, 30),
+      entryDates: [entryDate],
+    );
+
+    // Then
+    expect(judgment.periods, hasLength(1));
+    expect(judgment.periods.single.startDate, '2026-12-07');
+    expect(judgment.periods.single.endDate, '2026-12-07');
+    expect(judgment.periods.single.entryCount, 1);
+    expect(judgment.periods.single.verdict, PeriodVerdict.met);
+    expect(judgment.periods.single.current, isTrue);
+  });
+
+  test('Given a day goal started today and only a date before the start, when periods are judged, then the current day is in progress with no count', () {
+    // Given, when
+    final judgment = judgeCalendarPeriods(
+      count: 1,
+      period: JournalingPeriod.day,
+      startDate: '2026-12-07',
+      now: DateTime(2026, 12, 7, 23, 30),
+      entryDates: ['2026-12-06'],
+    );
+
+    // Then
+    expect(judgment.periods, hasLength(1));
+    expect(judgment.periods.single.entryCount, 0);
+    expect(judgment.periods.single.verdict, PeriodVerdict.inProgress);
+    expect(judgment.periods.single.current, isTrue);
+  });
+
+  test('Given two entries on the start date, one private and one public, when periods are judged, then both dates count', () {
+    // Given — privacy is not an input; two dates still count as two.
+    const entryDates = ['2026-12-07', '2026-12-07'];
+
+    // When
+    final judgment = judgeCalendarPeriods(
+      count: 1,
+      period: JournalingPeriod.day,
+      startDate: '2026-12-07',
+      now: DateTime(2026, 12, 7, 23, 30),
+      entryDates: entryDates,
+    );
+
+    // Then
+    expect(judgment.periods.single.entryCount, 2);
+    expect(judgment.periods.single.verdict, PeriodVerdict.met);
+  });
+
+  test('Given a week goal started mid-week, when a pre-start date and the start date are judged, then only the start date counts and the week is met', () {
+    // Given, when
+    final judgment = judgeCalendarPeriods(
+      count: 1,
+      period: JournalingPeriod.week,
+      startDate: '2026-12-04',
+      now: DateTime(2026, 12, 5, 12),
+      entryDates: ['2026-12-03', '2026-12-04'],
+    );
+
+    // Then
+    expect(judgment.periods, hasLength(1));
+    expect(judgment.periods.single.startDate, '2026-11-29');
+    expect(judgment.periods.single.endDate, '2026-12-05');
+    expect(judgment.periods.single.entryCount, 1);
+    expect(judgment.periods.single.verdict, PeriodVerdict.met);
+    expect(judgment.periods.single.current, isTrue);
+  });
+
+  test('Given a week goal started mid-week with no entries after the start, when the next week begins, then the first week is partial and the current week is in progress', () {
+    // Given, when
+    final judgment = judgeCalendarPeriods(
+      count: 1,
+      period: JournalingPeriod.week,
+      startDate: '2026-12-04',
+      now: DateTime(2026, 12, 6, 12),
+      entryDates: const [],
+    );
+
+    // Then
+    expect(judgment.periods, hasLength(2));
+    expect(judgment.periods[0].startDate, '2026-11-29');
+    expect(judgment.periods[0].endDate, '2026-12-05');
+    expect(judgment.periods[0].entryCount, 0);
+    expect(judgment.periods[0].verdict, PeriodVerdict.partial);
+    expect(judgment.periods[0].current, isFalse);
+    expect(judgment.periods[1].startDate, '2026-12-06');
+    expect(judgment.periods[1].endDate, '2026-12-12');
+    expect(judgment.periods[1].entryCount, 0);
+    expect(judgment.periods[1].verdict, PeriodVerdict.inProgress);
+    expect(judgment.periods[1].current, isTrue);
+  });
+
+  test('Given a week goal started mid-week that was met, when the next week begins with no entries, then the first week is met and the current week is in progress', () {
+    // Given, when
+    final judgment = judgeCalendarPeriods(
+      count: 1,
+      period: JournalingPeriod.week,
+      startDate: '2026-12-04',
+      now: DateTime(2026, 12, 6, 12),
+      entryDates: ['2026-12-04'],
+    );
+
+    // Then
+    expect(judgment.periods[0].verdict, PeriodVerdict.met);
+    expect(judgment.periods[0].current, isFalse);
+    expect(judgment.periods[1].verdict, PeriodVerdict.inProgress);
+    expect(judgment.periods[1].current, isTrue);
+  });
+
+  test('Given a day goal with no entry on the start day, when the next day is judged, then the start day is missed and today is in progress', () {
+    // Given, when
+    final judgment = judgeCalendarPeriods(
+      count: 1,
+      period: JournalingPeriod.day,
+      startDate: '2026-12-06',
+      now: DateTime(2026, 12, 7, 12),
+      entryDates: const [],
+    );
+
+    // Then
+    expect(judgment.periods, hasLength(2));
+    expect(judgment.periods[0].startDate, '2026-12-06');
+    expect(judgment.periods[0].verdict, PeriodVerdict.missed);
+    expect(judgment.periods[0].current, isFalse);
+    expect(judgment.periods[1].startDate, '2026-12-07');
+    expect(judgment.periods[1].verdict, PeriodVerdict.inProgress);
+    expect(judgment.periods[1].current, isTrue);
+  });
+
+  test('Given a month goal started mid-month with count 2, when only one counting date exists, then the current month is in progress', () {
+    // Given, when
+    final judgment = judgeCalendarPeriods(
+      count: 2,
+      period: JournalingPeriod.month,
+      startDate: '2026-12-09',
+      now: DateTime(2026, 12, 9, 12),
+      entryDates: ['2026-12-01', '2026-12-09'],
+    );
+
+    // Then
+    expect(judgment.periods, hasLength(1));
+    expect(judgment.periods.single.entryCount, 1);
+    expect(judgment.periods.single.verdict, PeriodVerdict.inProgress);
+    expect(judgment.periods.single.current, isTrue);
+  });
+
+  test('Given four copies of one date and count 4, when the week is judged, then the entry count is 4 and the verdict is met', () {
+    // Given, when
+    final judgment = judgeCalendarPeriods(
+      count: 4,
+      period: JournalingPeriod.week,
+      startDate: '2026-12-04',
+      now: DateTime(2026, 12, 5, 12),
+      entryDates: ['2026-12-04', '2026-12-04', '2026-12-04', '2026-12-04'],
+    );
+
+    // Then
+    expect(judgment.periods.single.entryCount, 4);
+    expect(judgment.periods.single.verdict, PeriodVerdict.met);
+  });
+
+  test('Given a start date after today, when periods are judged, then the period list is empty', () {
+    // Given, when
+    final judgment = judgeCalendarPeriods(
+      count: 1,
+      period: JournalingPeriod.day,
+      startDate: '2026-12-10',
+      now: DateTime(2026, 12, 9, 12),
+      entryDates: const [],
+    );
+
+    // Then
+    expect(judgment.periods, isEmpty);
+  });
+
+  test('Given two met days, when the later date is replaced with a second copy of the earlier date, then the earlier day stays met and the later day becomes in progress', () {
+    // Given
+    final withBothDays = judgeCalendarPeriods(
+      count: 1,
+      period: JournalingPeriod.day,
+      startDate: '2026-12-07',
+      now: DateTime(2026, 12, 8, 15),
+      entryDates: ['2026-12-07', '2026-12-08'],
+    );
+
+    // Then
+    expect(withBothDays.periods, hasLength(2));
+    expect(withBothDays.periods[0].verdict, PeriodVerdict.met);
+    expect(withBothDays.periods[0].current, isFalse);
+    expect(withBothDays.periods[1].verdict, PeriodVerdict.met);
+    expect(withBothDays.periods[1].current, isTrue);
+
+    // When — recalculate with the date list changed
+    final afterChange = judgeCalendarPeriods(
+      count: 1,
+      period: JournalingPeriod.day,
+      startDate: '2026-12-07',
+      now: DateTime(2026, 12, 8, 15),
+      entryDates: ['2026-12-07', '2026-12-07'],
+    );
+
+    // Then
+    expect(afterChange.periods[0].entryCount, 2);
+    expect(afterChange.periods[0].verdict, PeriodVerdict.met);
+    expect(afterChange.periods[1].entryCount, 0);
+    expect(afterChange.periods[1].verdict, PeriodVerdict.inProgress);
+    expect(afterChange.periods[1].current, isTrue);
+  });
 }

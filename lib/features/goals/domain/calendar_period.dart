@@ -50,6 +50,127 @@ CalendarPeriod calendarPeriodContaining({
   }
 }
 
+enum PeriodVerdict { met, missed, partial, inProgress }
+
+class JudgedPeriod {
+  const JudgedPeriod({
+    required this.startDate,
+    required this.endDate,
+    required this.entryCount,
+    required this.verdict,
+    required this.current,
+  });
+
+  final String startDate;
+  final String endDate;
+  final int entryCount;
+  final PeriodVerdict verdict;
+  final bool current;
+}
+
+class CalendarJudgment {
+  const CalendarJudgment({required this.periods});
+
+  final List<JudgedPeriod> periods;
+}
+
+/// Judges each calendar period from [startDate] through the local day of [now].
+CalendarJudgment judgeCalendarPeriods({
+  required int count,
+  required JournalingPeriod period,
+  required String startDate,
+  required DateTime now,
+  required List<String> entryDates,
+}) {
+  final today = _formatDate(now.toLocal());
+  if (today.compareTo(startDate) < 0) {
+    return const CalendarJudgment(periods: []);
+  }
+
+  final currentBounds = calendarPeriodContaining(date: today, period: period);
+  var bounds = calendarPeriodContaining(date: startDate, period: period);
+  final periods = <JudgedPeriod>[];
+  var isFirst = true;
+
+  while (true) {
+    final isCurrent = bounds.startDate == currentBounds.startDate;
+    final entryCount = _countEntries(
+      entryDates: entryDates,
+      goalStartDate: startDate,
+      period: bounds,
+    );
+    periods.add(
+      JudgedPeriod(
+        startDate: bounds.startDate,
+        endDate: bounds.endDate,
+        entryCount: entryCount,
+        verdict: _verdict(
+          count: count,
+          entryCount: entryCount,
+          current: isCurrent,
+          first: isFirst,
+          goalStartDate: startDate,
+          periodStartDate: bounds.startDate,
+        ),
+        current: isCurrent,
+      ),
+    );
+    if (isCurrent) {
+      break;
+    }
+    final end = _parseDate(bounds.endDate);
+    final nextDay = DateTime(end.year, end.month, end.day + 1);
+    bounds = calendarPeriodContaining(
+      date: _formatDate(nextDay),
+      period: period,
+    );
+    isFirst = false;
+  }
+
+  return CalendarJudgment(periods: periods);
+}
+
+int _countEntries({
+  required List<String> entryDates,
+  required String goalStartDate,
+  required CalendarPeriod period,
+}) {
+  var count = 0;
+  for (final date in entryDates) {
+    if (date.compareTo(goalStartDate) < 0) {
+      continue;
+    }
+    if (date.compareTo(period.startDate) < 0) {
+      continue;
+    }
+    if (date.compareTo(period.endDate) > 0) {
+      continue;
+    }
+    count += 1;
+  }
+  return count;
+}
+
+PeriodVerdict _verdict({
+  required int count,
+  required int entryCount,
+  required bool current,
+  required bool first,
+  required String goalStartDate,
+  required String periodStartDate,
+}) {
+  if (entryCount >= count) {
+    return PeriodVerdict.met;
+  }
+  if (current) {
+    return PeriodVerdict.inProgress;
+  }
+  if (first && goalStartDate.compareTo(periodStartDate) > 0) {
+    return PeriodVerdict.partial;
+  }
+  return PeriodVerdict.missed;
+}
+
 final _dateExp = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$');
 
 final _dateTimeExp = RegExp(
