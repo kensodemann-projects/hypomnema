@@ -50,7 +50,7 @@ CalendarPeriod calendarPeriodContaining({
   }
 }
 
-enum PeriodVerdict { met, missed, partial, inProgress }
+enum PeriodVerdict { met, missed, partial, inProgress, interrupted }
 
 class JudgedPeriod {
   const JudgedPeriod({
@@ -69,9 +69,15 @@ class JudgedPeriod {
 }
 
 class CalendarJudgment {
-  const CalendarJudgment({required this.periods});
+  const CalendarJudgment({
+    required this.periods,
+    required this.currentStreak,
+    required this.longestStreak,
+  });
 
   final List<JudgedPeriod> periods;
+  final int currentStreak;
+  final int longestStreak;
 }
 
 /// Judges each calendar period from [startDate] through the local day of [now].
@@ -81,10 +87,15 @@ CalendarJudgment judgeCalendarPeriods({
   required String startDate,
   required DateTime now,
   required List<String> entryDates,
+  Set<String> interruptedPeriodStarts = const {},
 }) {
   final today = _formatDate(now.toLocal());
   if (today.compareTo(startDate) < 0) {
-    return const CalendarJudgment(periods: []);
+    return const CalendarJudgment(
+      periods: [],
+      currentStreak: 0,
+      longestStreak: 0,
+    );
   }
 
   final currentBounds = calendarPeriodContaining(date: today, period: period);
@@ -99,19 +110,23 @@ CalendarJudgment judgeCalendarPeriods({
       goalStartDate: startDate,
       period: bounds,
     );
+    var verdict = _verdict(
+      count: count,
+      entryCount: entryCount,
+      current: isCurrent,
+      first: isFirst,
+      goalStartDate: startDate,
+      periodStartDate: bounds.startDate,
+    );
+    if (interruptedPeriodStarts.contains(bounds.startDate)) {
+      verdict = PeriodVerdict.interrupted;
+    }
     periods.add(
       JudgedPeriod(
         startDate: bounds.startDate,
         endDate: bounds.endDate,
         entryCount: entryCount,
-        verdict: _verdict(
-          count: count,
-          entryCount: entryCount,
-          current: isCurrent,
-          first: isFirst,
-          goalStartDate: startDate,
-          periodStartDate: bounds.startDate,
-        ),
+        verdict: verdict,
         current: isCurrent,
       ),
     );
@@ -127,7 +142,33 @@ CalendarJudgment judgeCalendarPeriods({
     isFirst = false;
   }
 
-  return CalendarJudgment(periods: periods);
+  final streaks = _streaks(periods);
+  return CalendarJudgment(
+    periods: periods,
+    currentStreak: streaks.current,
+    longestStreak: streaks.longest,
+  );
+}
+
+({int current, int longest}) _streaks(List<JudgedPeriod> periods) {
+  var running = 0;
+  var longest = 0;
+  for (final period in periods) {
+    switch (period.verdict) {
+      case PeriodVerdict.met:
+        running += 1;
+        if (running > longest) {
+          longest = running;
+        }
+      case PeriodVerdict.missed:
+        running = 0;
+      case PeriodVerdict.partial:
+      case PeriodVerdict.inProgress:
+      case PeriodVerdict.interrupted:
+        break;
+    }
+  }
+  return (current: running, longest: longest);
 }
 
 int _countEntries({

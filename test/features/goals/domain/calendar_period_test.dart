@@ -353,4 +353,135 @@ void main() {
     expect(afterChange.periods[1].verdict, PeriodVerdict.inProgress);
     expect(afterChange.periods[1].current, isTrue);
   });
+
+  test('Given three consecutive met days, when periods are judged, then current and longest streaks are 3', () {
+    // Given, when
+    final judgment = judgeCalendarPeriods(
+      count: 1,
+      period: JournalingPeriod.day,
+      startDate: '2026-12-07',
+      now: DateTime(2026, 12, 9, 10),
+      entryDates: ['2026-12-07', '2026-12-08', '2026-12-09'],
+    );
+
+    // Then
+    expect(judgment.periods, hasLength(3));
+    expect(
+      judgment.periods.every((p) => p.verdict == PeriodVerdict.met),
+      isTrue,
+    );
+    expect(judgment.periods[2].current, isTrue);
+    expect(judgment.currentStreak, 3);
+    expect(judgment.longestStreak, 3);
+  });
+
+  test('Given two met days and a current day with no entry, when periods are judged, then both streaks are 2', () {
+    // Given, when
+    final judgment = judgeCalendarPeriods(
+      count: 1,
+      period: JournalingPeriod.day,
+      startDate: '2026-12-07',
+      now: DateTime(2026, 12, 9, 10),
+      entryDates: ['2026-12-07', '2026-12-08'],
+    );
+
+    // Then
+    expect(judgment.periods[2].verdict, PeriodVerdict.inProgress);
+    expect(judgment.periods[2].current, isTrue);
+    expect(judgment.currentStreak, 2);
+    expect(judgment.longestStreak, 2);
+  });
+
+  test('Given three met days, a missed day, and a later met day, when periods are judged, then current streak is 1 and longest is 3', () {
+    // Given, when
+    final judgment = judgeCalendarPeriods(
+      count: 1,
+      period: JournalingPeriod.day,
+      startDate: '2026-12-07',
+      now: DateTime(2026, 12, 11, 10),
+      entryDates: ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-11'],
+    );
+
+    // Then
+    expect(judgment.periods[3].startDate, '2026-12-10');
+    expect(judgment.periods[3].verdict, PeriodVerdict.missed);
+    expect(judgment.periods[4].verdict, PeriodVerdict.met);
+    expect(judgment.currentStreak, 1);
+    expect(judgment.longestStreak, 3);
+  });
+
+  test('Given a partial first week and a met current week, when periods are judged, then both streaks are 1', () {
+    // Given, when
+    final judgment = judgeCalendarPeriods(
+      count: 2,
+      period: JournalingPeriod.week,
+      startDate: '2026-12-04',
+      now: DateTime(2026, 12, 6, 12),
+      entryDates: ['2026-12-04', '2026-12-06', '2026-12-06'],
+    );
+
+    // Then
+    expect(judgment.periods[0].verdict, PeriodVerdict.partial);
+    expect(judgment.periods[0].entryCount, 1);
+    expect(judgment.periods[1].verdict, PeriodVerdict.met);
+    expect(judgment.periods[1].entryCount, 2);
+    expect(judgment.currentStreak, 1);
+    expect(judgment.longestStreak, 1);
+  });
+
+  test('Given an interrupted day with an entry between met days, when periods are judged, then the streak skips the interruption', () {
+    // Given, when
+    final judgment = judgeCalendarPeriods(
+      count: 1,
+      period: JournalingPeriod.day,
+      startDate: '2026-12-07',
+      now: DateTime(2026, 12, 10, 10),
+      entryDates: ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10'],
+      interruptedPeriodStarts: {'2026-12-09'},
+    );
+
+    // Then
+    expect(judgment.periods[2].startDate, '2026-12-09');
+    expect(judgment.periods[2].entryCount, 1);
+    expect(judgment.periods[2].verdict, PeriodVerdict.interrupted);
+    expect(judgment.currentStreak, 3);
+    expect(judgment.longestStreak, 3);
+  });
+
+  test('Given an interrupted set that also names a date that is not a period start, when periods are judged, then verdicts and streaks are unchanged', () {
+    // Given
+    const interrupted = {'2026-12-09', '2026-12-01'};
+
+    // When
+    final judgment = judgeCalendarPeriods(
+      count: 1,
+      period: JournalingPeriod.day,
+      startDate: '2026-12-07',
+      now: DateTime(2026, 12, 10, 10),
+      entryDates: ['2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10'],
+      interruptedPeriodStarts: interrupted,
+    );
+
+    // Then
+    expect(judgment.periods[2].verdict, PeriodVerdict.interrupted);
+    expect(judgment.periods[2].entryCount, 1);
+    expect(judgment.currentStreak, 3);
+    expect(judgment.longestStreak, 3);
+  });
+
+  test('Given a start date after today, when periods are judged, then both streaks are 0', () {
+    // Given, when
+    final judgment = judgeCalendarPeriods(
+      count: 1,
+      period: JournalingPeriod.day,
+      startDate: '2026-12-10',
+      now: DateTime(2026, 12, 9, 12),
+      entryDates: const [],
+    );
+
+    // Then
+    expect(judgment.periods, isEmpty);
+    expect(judgment.currentStreak, 0);
+    expect(judgment.longestStreak, 0);
+  });
 }
