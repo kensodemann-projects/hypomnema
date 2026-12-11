@@ -33,7 +33,7 @@ Issue: [#74](https://github.com/kensodemann-projects/hypomnema/issues/74) (OPEN)
 | ----- | ---------- | ------ | ----- |
 | 1     | [STEP-001] | complete | `lib/features/goals/domain/calendar_period.dart`, then `test/features/goals/domain/calendar_period_test.dart` |
 | 2     | [STEP-002] | complete | `lib/features/goals/domain/calendar_period.dart`, then `test/features/goals/domain/calendar_period_test.dart` |
-| 3     | [STEP-003] |        | `lib/features/goals/domain/calendar_period.dart`, then `test/features/goals/domain/calendar_period_test.dart` |
+| 3     | [STEP-003] | complete | `lib/features/goals/domain/calendar_period.dart`, then `test/features/goals/domain/calendar_period_test.dart` |
 
 **Commit gate** — the human commits. A spot-check does not replace the gate.
 
@@ -139,7 +139,7 @@ flutter test test/features/goals/domain/calendar_period_test.dart
 
 ## [STEP-003] Count streaks of met periods
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** The current streak and the longest streak count `met` periods. The current period adds to the current streak as soon as its verdict is `met`. An `inProgress`, `partial`, or `interrupted` period leaves the current streak unchanged. A `missed` period resets it to 0. An interrupted period keeps the entry count of its dates and still neither adds to the streak nor resets it. Both numbers are fields on the judgment returned by `judgeCalendarPeriods`.
 
