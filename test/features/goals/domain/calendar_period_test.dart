@@ -484,4 +484,38 @@ void main() {
     expect(judgment.currentStreak, 0);
     expect(judgment.longestStreak, 0);
   });
+
+  test('Given an unpadded, impossible, or datetime string, when periods are judged, then InvalidCalendarDateException is thrown', () {
+    // Given, when, then
+    expect(
+      () => judgeCalendarPeriods(
+        count: 1,
+        period: JournalingPeriod.day,
+        startDate: '2026-12-7',
+        now: DateTime(2026, 12, 9, 12),
+        entryDates: ['2026-12-07'],
+      ),
+      throwsA(isA<InvalidCalendarDateException>()),
+    );
+    expect(
+      () => judgeCalendarPeriods(
+        count: 1,
+        period: JournalingPeriod.day,
+        startDate: '2027-02-31',
+        now: DateTime(2026, 12, 9, 12),
+        entryDates: const [],
+      ),
+      throwsA(isA<InvalidCalendarDateException>()),
+    );
+    expect(
+      () => judgeCalendarPeriods(
+        count: 1,
+        period: JournalingPeriod.month,
+        startDate: '2026-12-01',
+        now: DateTime(2026, 12, 9, 12),
+        entryDates: ['2026-12-04T00:30:00'],
+      ),
+      throwsA(isA<InvalidCalendarDateException>()),
+    );
+  });
 }

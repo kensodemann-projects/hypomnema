@@ -90,7 +90,8 @@ CalendarJudgment judgeCalendarPeriods({
   Set<String> interruptedPeriodStarts = const {},
 }) {
   final today = _formatDate(now.toLocal());
-  if (today.compareTo(startDate) < 0) {
+  final goalStart = _formatDate(_parseDate(startDate));
+  if (today.compareTo(goalStart) < 0) {
     return const CalendarJudgment(
       periods: [],
       currentStreak: 0,
@@ -98,16 +99,20 @@ CalendarJudgment judgeCalendarPeriods({
     );
   }
 
+  final dates = [
+    for (final date in entryDates) _formatDate(_parseDate(date)),
+  ];
+
   final currentBounds = calendarPeriodContaining(date: today, period: period);
-  var bounds = calendarPeriodContaining(date: startDate, period: period);
+  var bounds = calendarPeriodContaining(date: goalStart, period: period);
   final periods = <JudgedPeriod>[];
   var isFirst = true;
 
   while (true) {
     final isCurrent = bounds.startDate == currentBounds.startDate;
     final entryCount = _countEntries(
-      entryDates: entryDates,
-      goalStartDate: startDate,
+      entryDates: dates,
+      goalStartDate: goalStart,
       period: bounds,
     );
     var verdict = _verdict(
@@ -115,7 +120,7 @@ CalendarJudgment judgeCalendarPeriods({
       entryCount: entryCount,
       current: isCurrent,
       first: isFirst,
-      goalStartDate: startDate,
+      goalStartDate: goalStart,
       periodStartDate: bounds.startDate,
     );
     if (interruptedPeriodStarts.contains(bounds.startDate)) {
