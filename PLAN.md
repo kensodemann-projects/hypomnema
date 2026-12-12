@@ -46,7 +46,7 @@ Saturday, November 14, 2026 is the sample day. Its calendar week is Sunday, Nove
 
 | Order | Step       | Status | Files |
 | ----- | ---------- | ------ | ----- |
-| 1     | [STEP-001] |        | `lib/app/dashboard_summary.dart`, then `test/app/dashboard_summary_test.dart` |
+| 1     | [STEP-001] | complete | `lib/app/dashboard_summary.dart`, then `test/app/dashboard_summary_test.dart` |
 | 2     | [STEP-002] |        | `lib/core/theme/app_theme.dart`, then `test/core/theme/app_theme_test.dart`, then `lib/features/journal/ui/journal_editor.dart`, then `lib/features/journal/ui/journal_screen.dart`, then `lib/app/dashboard_screen.dart`, then `test/app/dashboard_screen_test.dart` |
 | 3     | [STEP-003] |        | `lib/app/app.dart`, then `lib/app/shell.dart`, then `test/app/shell_test.dart` |
 
@@ -63,7 +63,7 @@ Every commit-gate command must succeed with no warning or error before that comm
 
 ## [STEP-001] Describe the dashboard header and journaling panel
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** A fixed local date produces the phone and desktop header lines, and a journaling goal plus entries produces the setting, the current-period count, the unit, whether the goal is met, whether an entry is dated today, and the latest mood.
 

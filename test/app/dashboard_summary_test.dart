@@ -187,7 +187,36 @@ void main() {
     expect(summary.loggedToday, isTrue);
   });
 
-  test('Given an entry before startDate, when summarized, then it is excluded from the count but still supplies mood and Today', () {
+  test('Given an entry before startDate on an active goal, when summarized, then it is excluded from the count but still supplies mood', () {
+    // Given
+    final goal = JournalingGoal.restore(
+      count: 1,
+      period: 'day',
+      startDate: '2026-11-10',
+    );
+    final entries = [
+      _entry(
+        localDateTime: '2026-11-09T08:00:00',
+        createdAt: DateTime.utc(2026, 11, 9, 14),
+        mood: 2,
+      ),
+    ];
+
+    // When
+    final summary = journalingPanelSummary(
+      goal: goal,
+      now: saturday,
+      entries: entries,
+    );
+
+    // Then
+    expect(summary.entryCount, 0);
+    expect(summary.met, isFalse);
+    expect(summary.loggedToday, isFalse);
+    expect(summary.latestMood, 2);
+  });
+
+  test('Given an entry dated today before startDate, when summarized, then Today and mood still show', () {
     // Given
     final goal = JournalingGoal.restore(
       count: 1,

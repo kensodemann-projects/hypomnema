@@ -77,9 +77,14 @@ JournalingPanelSummary journalingPanelSummary({
     now: local,
     entryDates: entryDates,
   );
-  final entryCount = judgment.periods.isEmpty
-      ? 0
-      : judgment.periods.last.entryCount;
+  JudgedPeriod? current;
+  for (final period in judgment.periods) {
+    if (period.current) {
+      current = period;
+      break;
+    }
+  }
+  final entryCount = current?.entryCount ?? 0;
   final loggedToday = entryDates.any((date) => date == today);
   return JournalingPanelSummary(
     setting: _setting(goal),
