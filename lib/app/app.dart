@@ -3,6 +3,7 @@ import 'package:hypomnema/core/theme/app_theme.dart';
 import 'package:hypomnema/features/auth/data/auth_service.dart';
 import 'package:hypomnema/features/auth/ui/login_screen.dart';
 import 'package:hypomnema/features/goals/data/goal_repository.dart';
+import 'package:hypomnema/features/goals/domain/journaling_goal.dart';
 import 'package:hypomnema/features/journal/data/journal_entry_repository.dart';
 import 'package:hypomnema/features/journal/data/prompt_repository.dart';
 import 'package:material_ui/material_ui.dart';
@@ -109,6 +110,9 @@ class _SignedInShell extends StatefulWidget {
 }
 
 class _SignedInShellState extends State<_SignedInShell> {
+  JournalingGoal? _goal;
+  var _goalFailed = false;
+
   @override
   void initState() {
     super.initState();
@@ -117,9 +121,22 @@ class _SignedInShellState extends State<_SignedInShell> {
 
   Future<void> _ensureJournalingGoal() async {
     try {
-      await widget.goals.ensureJournalingGoal();
+      final goal = await widget.goals.ensureJournalingGoal();
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _goal = goal;
+        _goalFailed = false;
+      });
     } catch (_) {
-      // Leave the shell up; retry the next time this widget mounts.
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _goal = null;
+        _goalFailed = true;
+      });
     }
   }
 
@@ -129,6 +146,8 @@ class _SignedInShellState extends State<_SignedInShell> {
       authService: widget.authService,
       journalEntries: widget.journalEntries,
       prompts: widget.prompts,
+      goal: _goal,
+      goalFailed: _goalFailed,
     );
   }
 }
