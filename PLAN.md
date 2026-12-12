@@ -48,7 +48,7 @@ Saturday, November 14, 2026 is the sample day. Its calendar week is Sunday, Nove
 | ----- | ---------- | ------ | ----- |
 | 1     | [STEP-001] | complete | `lib/app/dashboard_summary.dart`, then `test/app/dashboard_summary_test.dart` |
 | 2     | [STEP-002] | complete | `lib/core/theme/app_theme.dart`, then `test/core/theme/app_theme_test.dart`, then `lib/features/journal/ui/journal_editor.dart`, then `lib/features/journal/ui/journal_screen.dart`, then `lib/app/dashboard_screen.dart`, then `test/app/dashboard_screen_test.dart` |
-| 3     | [STEP-003] |        | `lib/app/app.dart`, then `lib/app/shell.dart`, then `test/app/shell_test.dart` |
+| 3     | [STEP-003] | complete | `lib/app/app.dart`, then `lib/app/shell.dart`, then `test/app/shell_test.dart` |
 
 ## Commit gate
 
@@ -138,7 +138,7 @@ Keys: `dashboard-title`, `dashboard-date`, `dashboard-loading`, `journaling-pane
 
 ## [STEP-003] Replace the dashboard placeholder
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** The signed-in Dashboard destination shows the journaling panel from [STEP-002]. Write opens the editor and stays on Dashboard. Selecting the panel opens Journal. Archive still shows its placeholder. Sign-in still ensures the journaling goal once, and a failed ensure still leaves the shell up.
 
