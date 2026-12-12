@@ -405,8 +405,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ],
                   ),
                   Row(
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Text(
                         '${summary.entryCount} of ${summary.targetCount}',

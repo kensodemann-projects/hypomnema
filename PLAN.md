@@ -47,7 +47,7 @@ Saturday, November 14, 2026 is the sample day. Its calendar week is Sunday, Nove
 | Order | Step       | Status | Files |
 | ----- | ---------- | ------ | ----- |
 | 1     | [STEP-001] | complete | `lib/app/dashboard_summary.dart`, then `test/app/dashboard_summary_test.dart` |
-| 2     | [STEP-002] |        | `lib/core/theme/app_theme.dart`, then `test/core/theme/app_theme_test.dart`, then `lib/features/journal/ui/journal_editor.dart`, then `lib/features/journal/ui/journal_screen.dart`, then `lib/app/dashboard_screen.dart`, then `test/app/dashboard_screen_test.dart` |
+| 2     | [STEP-002] | complete | `lib/core/theme/app_theme.dart`, then `test/core/theme/app_theme_test.dart`, then `lib/features/journal/ui/journal_editor.dart`, then `lib/features/journal/ui/journal_screen.dart`, then `lib/app/dashboard_screen.dart`, then `test/app/dashboard_screen_test.dart` |
 | 3     | [STEP-003] |        | `lib/app/app.dart`, then `lib/app/shell.dart`, then `test/app/shell_test.dart` |
 
 ## Commit gate
@@ -91,7 +91,7 @@ Add `journalingPanelSummary` taking a `JournalingGoal`, `now`, and the entries. 
 
 ## [STEP-002] Draw the journaling panel
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** The phone and desktop dashboards show one journaling panel with the primary-container-to-surface wash, the summary from [STEP-001], the Today chip only when `loggedToday` is set, and Write opening a new journal editor. The panel is the only goal panel. Light and dark themes both use that theme's colors.
 
