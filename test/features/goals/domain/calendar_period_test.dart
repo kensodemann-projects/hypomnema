@@ -65,6 +65,18 @@ void main() {
     expect(nextSunday.endDate, '2026-12-12');
   });
 
+  test('Given New Year Day, when the week period is resolved, then it runs from the prior Sunday through the following Saturday', () {
+    // Given, when
+    final week = calendarPeriodContaining(
+      date: '2026-01-01',
+      period: JournalingPeriod.week,
+    );
+
+    // Then
+    expect(week.startDate, '2025-12-28');
+    expect(week.endDate, '2026-01-03');
+  });
+
   test('Given a date in December, when the month period is resolved, then it runs from the first through the last day', () {
     // Given, when
     final december = calendarPeriodContaining(
@@ -429,6 +441,26 @@ void main() {
     expect(judgment.longestStreak, 1);
   });
 
+  test('Given a day goal with an entry after today, when periods are judged, then that later date adds no period', () {
+    // Given, when
+    final judgment = judgeCalendarPeriods(
+      count: 1,
+      period: JournalingPeriod.day,
+      startDate: '2026-12-07',
+      now: DateTime(2026, 12, 8, 12),
+      entryDates: ['2026-12-07', '2026-12-15'],
+    );
+
+    // Then
+    expect(judgment.periods, hasLength(2));
+    expect(judgment.periods[0].startDate, '2026-12-07');
+    expect(judgment.periods[0].verdict, PeriodVerdict.met);
+    expect(judgment.periods[1].startDate, '2026-12-08');
+    expect(judgment.periods[1].entryCount, 0);
+    expect(judgment.periods[1].verdict, PeriodVerdict.inProgress);
+    expect(judgment.periods[1].current, isTrue);
+  });
+
   test('Given an interrupted day with an entry between met days, when periods are judged, then the streak skips the interruption', () {
     // Given, when
     final judgment = judgeCalendarPeriods(
@@ -446,6 +478,28 @@ void main() {
     expect(judgment.periods[2].verdict, PeriodVerdict.interrupted);
     expect(judgment.currentStreak, 3);
     expect(judgment.longestStreak, 3);
+  });
+
+  test('Given an interrupted current day with an entry, when periods are judged, then today stays interrupted and the streak holds the prior met day', () {
+    // Given, when
+    final judgment = judgeCalendarPeriods(
+      count: 1,
+      period: JournalingPeriod.day,
+      startDate: '2026-12-09',
+      now: DateTime(2026, 12, 10, 10),
+      entryDates: ['2026-12-09', '2026-12-10'],
+      interruptedPeriodStarts: {'2026-12-10'},
+    );
+
+    // Then
+    expect(judgment.periods, hasLength(2));
+    expect(judgment.periods[0].verdict, PeriodVerdict.met);
+    expect(judgment.periods[1].startDate, '2026-12-10');
+    expect(judgment.periods[1].entryCount, 1);
+    expect(judgment.periods[1].verdict, PeriodVerdict.interrupted);
+    expect(judgment.periods[1].current, isTrue);
+    expect(judgment.currentStreak, 1);
+    expect(judgment.longestStreak, 1);
   });
 
   test('Given an interrupted set that also names a date that is not a period start, when periods are judged, then verdicts and streaks are unchanged', () {

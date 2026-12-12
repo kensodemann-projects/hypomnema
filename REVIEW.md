@@ -2,7 +2,7 @@
 
 ## Summary
 
-Reviewed the `main` diff for [#84](https://github.com/kensodemann-projects/hypomnema/pull/84) (calendar-period bounds, `judgeCalendarPeriods`, streaks, and the domain tests). Approve. For real `YYYY-MM-DD` dates, day, week, and month bounds, verdict order, and streak rules match issue #74, and the tests lock the plan's examples. Completed: CLN-001. `judgeCalendarPeriods` parses `startDate` and every entry date before the future-start check and the count, and `2026-12-7`, `2027-02-31`, and `2026-12-04T00:30:00` each throw `InvalidCalendarDateException`. CLN-002 is still open: a date after the current period, an interrupted period that contains today, and a week that crosses the new year stay unlocked. One open question is whether a count below 1 should fail in the engine.
+Reviewed the `main` diff for [#84](https://github.com/kensodemann-projects/hypomnema/pull/84) (calendar-period bounds, `judgeCalendarPeriods`, streaks, and the domain tests). Approve. For real `YYYY-MM-DD` dates, day, week, and month bounds, verdict order, and streak rules match issue #74, and the tests lock the plan's examples. Completed: CLN-001 and CLN-002. `judgeCalendarPeriods` parses `startDate` and every entry date before the future-start check and the count, and `2026-12-7`, `2027-02-31`, and `2026-12-04T00:30:00` each throw `InvalidCalendarDateException`. The suite also locks a date after the current period, an interrupted period that contains today, and the week from 28 December 2025 through 3 January 2026. One open question is whether a count below 1 should fail in the engine.
 
 ## Finding counts
 
@@ -51,9 +51,11 @@ final dates = [
 
 [CLN-002]
 
+**Status:** complete
+
 **Issue:** The suite locks the plan's listed cases. Three behaviors the implementation already has stay unlocked: a date after the current period's end, an interrupted period that contains today, and a week that crosses the new year.
 
-**Suggestion:** Add these cases beside the existing judgment tests.
+**Suggestion:** The suite locks these cases beside the existing judgment tests.
 
 ```dart
 // start 2026-12-07, day, now DateTime(2026, 12, 8, 12)
@@ -70,7 +72,7 @@ final dates = [
 // startDate 2025-12-28, endDate 2026-01-03
 ```
 
-**Why:** The loop stops at the period that contains today, so `2026-12-15` adds no period. An interrupted today keeps `current` true and leaves the streak at the previous met days. `2026-01-01` is a Thursday, and the Sunday formula yields 28 December 2025 through 3 January 2026. The week tests stay inside 29 November through 12 December 2026, so they never reach that boundary.
+**Why:** The loop stops at the period that contains today, so `2026-12-15` adds no period. An interrupted today keeps `current` true and leaves the streak at the previous met day. `2026-01-01` resolves to Sunday 28 December 2025 through Saturday 3 January 2026. Those three tests pass.
 
 ### ✅ Positive feedback
 
@@ -80,7 +82,7 @@ final dates = [
 
 **Suggestion:** Keep that order. Streaks walk oldest first: `met` adds one, `missed` sets the running streak back to 0, and `partial`, `inProgress`, and `interrupted` leave it. `currentStreak` is the running value at the end. `longestStreak` is the highest running value. When today is before the start date, the period list is empty and both streaks are 0. A second call with a changed date list is what recalculates a period. The judgment is the return value.
 
-**Why:** A Friday weekly goal that reaches the count by Saturday is met, and the same goal that ends short is partial once the week is over. Today still inside that week stays in progress until the count is met, and then it extends the streak. An interrupted day that itself has an entry stays out of the streak and leaves the met days on either side in place. The domain tests cover those cases, including two dates on the start day counting as two because privacy stays outside the function. The 27 tests in `calendar_period_test.dart` pass.
+**Why:** A Friday weekly goal that reaches the count by Saturday is met, and the same goal that ends short is partial once the week is over. Today still inside that week stays in progress until the count is met, and then it extends the streak. An interrupted day that itself has an entry stays out of the streak and leaves the met days on either side in place. The domain tests cover those cases, including two dates on the start day counting as two because privacy stays outside the function. The 31 tests in `calendar_period_test.dart` pass.
 
 [POS-002]
 
@@ -88,7 +90,7 @@ final dates = [
 
 **Suggestion:** Keep the shared Sunday formula and the round-trip check. `InvalidCalendarDateException.toString` names the failure, in line with `InvalidJournalingGoalException` and `InvalidJournalEntryException`.
 
-**Why:** The journal list and this engine place the same local date in the same week. `2026-02-31`, `2026-12-04T24:00:00`, a date-only string passed to the datetime helper, and a datetime passed to the period helper all fail. The boundary tests cover 4–6 December 2026 and both Februaries.
+**Why:** The journal list and this engine place the same local date in the same week. `2026-02-31`, `2026-12-04T24:00:00`, a date-only string passed to the datetime helper, and a datetime passed to the period helper all fail. The boundary tests cover 4–6 December 2026, 1 January 2026, and both Februaries.
 
 ### 💭 Questions for discussion
 
