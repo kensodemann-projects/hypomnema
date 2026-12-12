@@ -2,7 +2,7 @@
 
 ## Summary
 
-Reviewed the `main` diff for [#84](https://github.com/kensodemann-projects/hypomnema/pull/84) (calendar-period bounds, `judgeCalendarPeriods`, streaks, and the domain tests). Approve. For real `YYYY-MM-DD` dates, day, week, and month bounds, verdict order, and streak rules match issue #74, and the tests lock the plan's examples. Two cleanups are worth doing before later goals call this engine with raw strings: the future-start check and the entry counter both trust lexicographic order, so some invalid strings yield an empty judgment or a met period. One open question is whether a count below 1 should fail in the engine.
+Reviewed the `main` diff for [#84](https://github.com/kensodemann-projects/hypomnema/pull/84) (calendar-period bounds, `judgeCalendarPeriods`, streaks, and the domain tests). Approve. For real `YYYY-MM-DD` dates, day, week, and month bounds, verdict order, and streak rules match issue #74, and the tests lock the plan's examples. Completed: CLN-001. `judgeCalendarPeriods` parses `startDate` and every entry date before the future-start check and the count, and `2026-12-7`, `2027-02-31`, and `2026-12-04T00:30:00` each throw `InvalidCalendarDateException`. CLN-002 is still open: a date after the current period, an interrupted period that contains today, and a week that crosses the new year stay unlocked. One open question is whether a count below 1 should fail in the engine.
 
 ## Finding counts
 
@@ -23,9 +23,11 @@ Reviewed the `main` diff for [#84](https://github.com/kensodemann-projects/hypom
 
 [CLN-001]
 
+**Status:** complete
+
 **Issue:** `judgeCalendarPeriods` treats the goal as not started when today's `YYYY-MM-DD` string sorts before `startDate`. On 9 December 2026, the unpadded start `2026-12-7` sorts after today, so the call returns an empty `CalendarJudgment` with both streaks at 0 even though `2026-12-07` is in `entryDates`. An impossible start that sorts after today, such as `2027-02-31`, does the same. `calendarPeriodContaining` throws `InvalidCalendarDateException` for `2026-02-31`, which sorts before that day and therefore reaches the parser. `_countEntries` uses the same string compare. In December 2026, both `2026-12-04xyz` and `2026-12-04T00:30:00` fall inside `2026-12-01`..`2026-12-31` and count. That datetime string on the day period `2026-12-04` counts as 0, because it sorts after that day's end.
 
-**Suggestion:** Parse `startDate` and every entry date with `_parseDate` before the future-start check and the count. Pass the canonical strings into the loop.
+**Suggestion:** `judgeCalendarPeriods` parses `startDate` and every entry date with `_parseDate` before the future-start check and the count, then passes the canonical strings into the loop.
 
 ```dart
 final today = _formatDate(now.toLocal());
@@ -43,9 +45,9 @@ final dates = [
 ];
 ```
 
-Cover `2026-12-7`, `2027-02-31`, and an entry of `2026-12-04T00:30:00` on a December goal. Each should throw `InvalidCalendarDateException`.
+`2026-12-7`, `2027-02-31`, and an entry of `2026-12-04T00:30:00` on a December goal each throw `InvalidCalendarDateException`.
 
-**Why:** `JournalingGoal` and `JournalEntry` already reject these strings at restore. This function is the shared engine later goals will call with raw date strings. Parsing up front makes an unpadded or impossible start fail the same way `calendarPeriodContaining` fails an impossible day. Parsing each entry date also makes a stored local datetime fail the call. Today that string counts toward December and adds nothing on the day period `2026-12-04`.
+**Why:** The future-start check and `_countEntries` compare those canonical `YYYY-MM-DD` strings. An unpadded or impossible start fails the same way `calendarPeriodContaining` fails an impossible day. A stored local datetime fails the call instead of counting toward December or adding nothing on the day period `2026-12-04`.
 
 [CLN-002]
 
