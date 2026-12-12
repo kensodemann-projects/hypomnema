@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:hypomnema/core/theme/app_theme.dart';
+import 'package:hypomnema/features/journal/domain/journal_entry.dart';
 import 'package:hypomnema/features/journal/domain/prompt_picker.dart';
 import 'package:hypomnema/features/journal/ui/mood_picker.dart';
 import 'package:hypomnema/shared/ui/form_fields.dart';
@@ -13,6 +14,39 @@ const _promptsFailed = 'The prompts could not be loaded.';
 const _phonePrivateSupport = 'Hide subject and text until Show Content';
 const _desktopPrivateSupport =
     'Hide the subject and text until you choose Show Content';
+
+Future<void> openJournalEditor({
+  required BuildContext context,
+  required bool desktop,
+  required Future<void> Function({
+    required String subject,
+    required int mood,
+    required String text,
+    required bool private,
+  })
+  onSubmit,
+  required Future<List<String>> Function() loadPrompts,
+  JournalEntry? entry,
+}) {
+  final editor = JournalEditor(
+    desktop: desktop,
+    onSubmit: onSubmit,
+    loadPrompts: loadPrompts,
+    subject: entry?.subject ?? '',
+    mood: entry?.mood,
+    text: entry?.text ?? '',
+    private: entry?.private ?? false,
+  );
+  if (desktop) {
+    return showDialog<void>(
+      context: context,
+      barrierColor: Theme.of(context).colorScheme.scrim,
+      builder: (context) => editor,
+    );
+  }
+  return Navigator.of(context)
+      .push<void>(MaterialPageRoute<void>(builder: (context) => editor));
+}
 
 class JournalEditor extends StatefulWidget {
   const JournalEditor({

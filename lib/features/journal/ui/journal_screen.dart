@@ -130,7 +130,6 @@ class _JournalScreenState extends State<JournalScreen> {
   }
 
   void _openEditor(BuildContext context, {JournalEntry? entry}) {
-    final desktop = desktopLayoutFor(context);
     Future<void> submit({
       required String subject,
       required int mood,
@@ -156,25 +155,13 @@ class _JournalScreenState extends State<JournalScreen> {
       );
     }
 
-    final editor = JournalEditor(
-      desktop: desktop,
+    openJournalEditor(
+      context: context,
+      desktop: desktopLayoutFor(context),
       onSubmit: submit,
       loadPrompts: widget.prompts.load,
-      subject: entry?.subject ?? '',
-      mood: entry?.mood,
-      text: entry?.text ?? '',
-      private: entry?.private ?? false,
+      entry: entry,
     );
-    if (desktop) {
-      showDialog<void>(
-        context: context,
-        barrierColor: Theme.of(context).colorScheme.scrim,
-        builder: (context) => editor,
-      );
-      return;
-    }
-    Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (context) => editor));
   }
 
   void _openEntry(BuildContext context, JournalEntry entry) {
