@@ -89,6 +89,10 @@ CalendarJudgment judgeCalendarPeriods({
   required List<String> entryDates,
   Set<String> interruptedPeriodStarts = const {},
 }) {
+  if (count < 1) {
+    throw const InvalidJournalingGoalException();
+  }
+
   final today = _formatDate(now.toLocal());
   final goalStart = _formatDate(_parseDate(startDate));
   if (today.compareTo(goalStart) < 0) {

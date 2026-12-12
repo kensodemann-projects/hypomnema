@@ -539,6 +539,20 @@ void main() {
     expect(judgment.longestStreak, 0);
   });
 
+  test('Given a count below 1, when periods are judged, then InvalidJournalingGoalException is thrown', () {
+    // Given, when, then
+    expect(
+      () => judgeCalendarPeriods(
+        count: 0,
+        period: JournalingPeriod.day,
+        startDate: '2026-12-07',
+        now: DateTime(2026, 12, 8, 12),
+        entryDates: const [],
+      ),
+      throwsA(isA<InvalidJournalingGoalException>()),
+    );
+  });
+
   test('Given an unpadded, impossible, or datetime string, when periods are judged, then InvalidCalendarDateException is thrown', () {
     // Given, when, then
     expect(
