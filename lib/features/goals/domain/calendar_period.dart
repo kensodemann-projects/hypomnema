@@ -99,9 +99,7 @@ CalendarJudgment judgeCalendarPeriods({
     );
   }
 
-  final dates = [
-    for (final date in entryDates) _formatDate(_parseDate(date)),
-  ];
+  final dates = [for (final date in entryDates) _formatDate(_parseDate(date))];
 
   final currentBounds = calendarPeriodContaining(date: today, period: period);
   var bounds = calendarPeriodContaining(date: goalStart, period: period);
