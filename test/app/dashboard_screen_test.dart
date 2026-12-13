@@ -216,6 +216,23 @@ void main() {
   );
 
   testWidgets(
+    'Given the journaling panel, when it builds, then Write is outside the summary tap target',
+    (tester) async {
+      await _pumpDashboard(tester, size: _phone);
+
+      expect(
+        find.ancestor(
+          of: find.byKey(const Key('journaling-write')),
+          matching: find.byWidgetPredicate(
+            (widget) => widget is InkWell && widget.onTap != null,
+          ),
+        ),
+        findsNothing,
+      );
+    },
+  );
+
+  testWidgets(
     'Given the desktop dashboard, when Write is tapped, then the editor dialog opens and the journal is not opened',
     (tester) async {
       var openedJournal = false;

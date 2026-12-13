@@ -347,133 +347,139 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Material(
       key: const Key('journaling-panel'),
       color: Colors.transparent,
-      child: InkWell(
-        onTap: widget.onOpenJournal,
-        borderRadius: BorderRadius.circular(metrics.cardRadius),
-        child: Ink(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment(-washEnd.x, -washEnd.y),
-              end: washEnd,
-              colors: [scheme.primaryContainer, scheme.surface, scheme.surface],
-              stops: const [0, 0.7, 1],
-            ),
-            border: Border.all(
-              color: scheme.outlineVariant,
-              width: metrics.borderWidth,
-            ),
-            borderRadius: BorderRadius.circular(metrics.cardRadius),
+      child: Ink(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment(-washEnd.x, -washEnd.y),
+            end: washEnd,
+            colors: [scheme.primaryContainer, scheme.surface, scheme.surface],
+            stops: const [0, 0.7, 1],
           ),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: desktop ? 196 : 0),
-            child: Padding(
-              padding: desktop
-                  ? const EdgeInsets.fromLTRB(18, 16, 18, 16)
-                  : const EdgeInsets.fromLTRB(16, 14, 16, 14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: desktop ? 10 : 8,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+          border: Border.all(
+            color: scheme.outlineVariant,
+            width: metrics.borderWidth,
+          ),
+          borderRadius: BorderRadius.circular(metrics.cardRadius),
+        ),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: desktop ? 196 : 0),
+          child: Padding(
+            padding: desktop
+                ? const EdgeInsets.fromLTRB(18, 16, 18, 16)
+                : const EdgeInsets.fromLTRB(16, 14, 16, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: desktop ? 10 : 8,
+              children: [
+                InkWell(
+                  onTap: widget.onOpenJournal,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: desktop ? 10 : 8,
                     children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Icon(
-                                  Icons.edit_note,
-                                  size: 16,
-                                  color: scheme.onSurfaceVariant,
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.edit_note,
+                                      size: 16,
+                                      color: scheme.onSurfaceVariant,
+                                    ),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      _journalingLabel,
+                                      style: theme.textTheme.labelMedium!
+                                          .copyWith(
+                                            color: scheme.onSurfaceVariant,
+                                          ),
+                                    ),
+                                  ],
                                 ),
-                                const SizedBox(width: 5),
                                 Text(
-                                  _journalingLabel,
-                                  style: theme.textTheme.labelMedium!.copyWith(
-                                    color: scheme.onSurfaceVariant,
+                                  summary.setting,
+                                  style: theme.textTheme.titleMedium!.copyWith(
+                                    color: scheme.onSurface,
                                   ),
                                 ),
                               ],
                             ),
-                            Text(
-                              summary.setting,
-                              style: theme.textTheme.titleMedium!.copyWith(
-                                color: scheme.onSurface,
-                              ),
+                          ),
+                          if (summary.loggedToday) _todayChip(theme, colors),
+                        ],
+                      ),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Text(
+                            '${summary.entryCount} of ${summary.targetCount}',
+                            style: theme.textTheme.headlineMedium!.copyWith(
+                              color: scheme.onSurface,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            summary.unit,
+                            style: theme.textTheme.bodyMedium!.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                          if (!desktop && summary.latestMood != null) ...[
+                            const Spacer(),
+                            MoodSwatch(
+                              key: const Key('journaling-mood'),
+                              mood: summary.latestMood!,
                             ),
                           ],
-                        ),
+                        ],
                       ),
-                      if (summary.loggedToday) _todayChip(theme, colors),
-                    ],
-                  ),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Text(
-                        '${summary.entryCount} of ${summary.targetCount}',
-                        style: theme.textTheme.headlineMedium!.copyWith(
-                          color: scheme.onSurface,
-                        ),
+                      _progressTrack(
+                        key: const Key('journaling-progress'),
+                        trackColor: scheme.surfaceContainerHigh,
+                        fillColor: fillColor,
+                        fraction: fillFraction,
                       ),
-                      const SizedBox(width: 8),
-                      Text(
-                        summary.unit,
-                        style: theme.textTheme.bodyMedium!.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
-                      ),
-                      if (!desktop && summary.latestMood != null) ...[
-                        const Spacer(),
-                        MoodSwatch(
-                          key: const Key('journaling-mood'),
-                          mood: summary.latestMood!,
-                        ),
-                      ],
-                    ],
-                  ),
-                  _progressTrack(
-                    key: const Key('journaling-progress'),
-                    trackColor: scheme.surfaceContainerHigh,
-                    fillColor: fillColor,
-                    fraction: fillFraction,
-                  ),
-                  if (summary.latestMood == null)
-                    Text(
-                      _noEntriesYet,
-                      style: theme.textTheme.bodySmall!.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    )
-                  else if (desktop)
-                    Row(
-                      children: [
+                      if (summary.latestMood == null)
                         Text(
-                          _latestMood,
+                          _noEntriesYet,
                           style: theme.textTheme.bodySmall!.copyWith(
                             color: scheme.onSurfaceVariant,
                           ),
+                        )
+                      else if (desktop)
+                        Row(
+                          children: [
+                            Text(
+                              _latestMood,
+                              style: theme.textTheme.bodySmall!.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            MoodSwatch(
+                              key: const Key('journaling-mood'),
+                              mood: summary.latestMood!,
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 8),
-                        MoodSwatch(
-                          key: const Key('journaling-mood'),
-                          mood: summary.latestMood!,
-                        ),
-                      ],
-                    ),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: FilledButton.icon(
-                      key: const Key('journaling-write'),
-                      onPressed: () => _openWrite(context),
-                      icon: const Icon(Icons.edit),
-                      label: const Text(_writeLabel),
-                    ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: FilledButton.icon(
+                    key: const Key('journaling-write'),
+                    onPressed: () => _openWrite(context),
+                    icon: const Icon(Icons.edit),
+                    label: const Text(_writeLabel),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
