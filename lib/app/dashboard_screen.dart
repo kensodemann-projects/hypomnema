@@ -23,6 +23,7 @@ const _dashboardTitle = 'Dashboard';
 
 const _desktopMinColumnWidth = 300.0;
 const _desktopGridGap = 16.0;
+const _desktopBodyPadding = EdgeInsets.fromLTRB(28, 24, 28, 40);
 const _journalWashDegrees = 160.0;
 
 class DashboardScreen extends StatefulWidget {
@@ -300,9 +301,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
     if (desktop) {
       return LayoutBuilder(
         builder: (context, constraints) {
-          final width = _desktopPanelWidth(constraints.maxWidth);
+          final innerWidth = math.max(
+            0.0,
+            constraints.maxWidth - _desktopBodyPadding.horizontal,
+          );
+          final width = _desktopPanelWidth(innerWidth);
           return SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(28, 24, 28, 40),
+            padding: _desktopBodyPadding,
             child: Align(
               alignment: Alignment.topLeft,
               child: SizedBox(

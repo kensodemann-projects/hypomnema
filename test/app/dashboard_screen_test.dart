@@ -103,6 +103,21 @@ void main() {
   );
 
   testWidgets(
+    'Given a desktop width just above the layout min, when the panel builds, then it stays one column across the padded body',
+    (tester) async {
+      await _pumpDashboard(
+        tester,
+        size: const Size(kDesktopLayoutMinWidth + 40, 800),
+      );
+
+      final panelSize = tester.getSize(
+        find.byKey(const Key('journaling-panel')),
+      );
+      expect(panelSize.width, kDesktopLayoutMinWidth + 40 - 56);
+    },
+  );
+
+  testWidgets(
     'Given an entry dated today on the phone, when it builds, then Today and the mood appear on the progress row',
     (tester) async {
       await _pumpDashboard(
