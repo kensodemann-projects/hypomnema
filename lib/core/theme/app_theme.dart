@@ -9,12 +9,16 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.warningContainer,
     required this.info,
     required this.infoContainer,
+    required this.success,
+    required this.successContainer,
   });
 
   final Color warning;
   final Color warningContainer;
   final Color info;
   final Color infoContainer;
+  final Color success;
+  final Color successContainer;
 
   @override
   bool operator ==(Object other) {
@@ -22,12 +26,20 @@ class AppColors extends ThemeExtension<AppColors> {
         other.warning == warning &&
         other.warningContainer == warningContainer &&
         other.info == info &&
-        other.infoContainer == infoContainer;
+        other.infoContainer == infoContainer &&
+        other.success == success &&
+        other.successContainer == successContainer;
   }
 
   @override
-  int get hashCode =>
-      Object.hash(warning, warningContainer, info, infoContainer);
+  int get hashCode => Object.hash(
+    warning,
+    warningContainer,
+    info,
+    infoContainer,
+    success,
+    successContainer,
+  );
 
   @override
   AppColors copyWith({
@@ -35,12 +47,16 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? warningContainer,
     Color? info,
     Color? infoContainer,
+    Color? success,
+    Color? successContainer,
   }) {
     return AppColors(
       warning: warning ?? this.warning,
       warningContainer: warningContainer ?? this.warningContainer,
       info: info ?? this.info,
       infoContainer: infoContainer ?? this.infoContainer,
+      success: success ?? this.success,
+      successContainer: successContainer ?? this.successContainer,
     );
   }
 
@@ -58,6 +74,12 @@ class AppColors extends ThemeExtension<AppColors> {
       )!,
       info: Color.lerp(info, other.info, t)!,
       infoContainer: Color.lerp(infoContainer, other.infoContainer, t)!,
+      success: Color.lerp(success, other.success, t)!,
+      successContainer: Color.lerp(
+        successContainer,
+        other.successContainer,
+        t,
+      )!,
     );
   }
 }
@@ -206,6 +228,8 @@ class AppTheme {
           warningContainer: Color(0xFFFFDDB3),
           info: Color(0xFF0C5DA8),
           infoContainer: Color(0xFFD4E3FF),
+          success: Color(0xFF1A6B3A),
+          successContainer: Color(0xFFC3EFCF),
         ),
         _appMetrics,
       ],
@@ -248,6 +272,8 @@ class AppTheme {
           warningContainer: Color(0xFF6A3C00),
           info: Color(0xFFA5C8FF),
           infoContainer: Color(0xFF00468A),
+          success: Color(0xFF8BD8A0),
+          successContainer: Color(0xFF0D5229),
         ),
         _appMetrics,
       ],

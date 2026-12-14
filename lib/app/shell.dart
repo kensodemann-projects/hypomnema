@@ -1,5 +1,7 @@
+import 'package:hypomnema/app/dashboard_screen.dart';
 import 'package:hypomnema/core/constants/layout.dart';
 import 'package:hypomnema/features/auth/data/auth_service.dart';
+import 'package:hypomnema/features/goals/domain/journaling_goal.dart';
 import 'package:hypomnema/features/journal/data/journal_entry_repository.dart';
 import 'package:hypomnema/features/journal/data/prompt_repository.dart';
 import 'package:hypomnema/features/journal/ui/journal_screen.dart';
@@ -23,12 +25,20 @@ class Shell extends StatefulWidget {
     required this.authService,
     required this.journalEntries,
     required this.prompts,
+    required this.goal,
+    required this.goalFailed,
+    this.clock = _currentTime,
     super.key,
   });
 
   final AuthService authService;
   final JournalEntryRepository journalEntries;
   final PromptRepository prompts;
+  final JournalingGoal? goal;
+  final bool goalFailed;
+  final DateTime Function() clock;
+
+  static DateTime _currentTime() => DateTime.now();
 
   @override
   State<Shell> createState() => _ShellState();
@@ -67,12 +77,30 @@ class _ShellState extends State<Shell> {
     setState(() => _selectedIndex = index);
   }
 
+  void _openJournal() {
+    final destinations = _destinations();
+    final journalIndex = destinations.indexWhere(
+      (destination) => destination.label == 'Journal',
+    );
+    if (journalIndex < 0) {
+      return;
+    }
+    _selectDestination(journalIndex);
+  }
+
   List<_NavDestination> _destinations() {
     return [
       _NavDestination(
         label: 'Dashboard',
         icon: Icons.space_dashboard,
-        build: (context) => const _ShellContent(label: 'Dashboard'),
+        build: (context) => DashboardScreen(
+          goal: widget.goal,
+          goalFailed: widget.goalFailed,
+          journalEntries: widget.journalEntries,
+          prompts: widget.prompts,
+          onOpenJournal: _openJournal,
+          clock: widget.clock,
+        ),
       ),
       _NavDestination(
         label: 'Journal',

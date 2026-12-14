@@ -30,6 +30,8 @@ class _ContractPalette {
     required this.warningContainer,
     required this.info,
     required this.infoContainer,
+    required this.success,
+    required this.successContainer,
   });
 
   final Color primary;
@@ -58,6 +60,8 @@ class _ContractPalette {
   final Color warningContainer;
   final Color info;
   final Color infoContainer;
+  final Color success;
+  final Color successContainer;
 }
 
 const _lightPalette = _ContractPalette(
@@ -87,6 +91,8 @@ const _lightPalette = _ContractPalette(
   warningContainer: Color(0xFFFFDDB3),
   info: Color(0xFF0C5DA8),
   infoContainer: Color(0xFFD4E3FF),
+  success: Color(0xFF1A6B3A),
+  successContainer: Color(0xFFC3EFCF),
 );
 
 const _darkPalette = _ContractPalette(
@@ -116,6 +122,8 @@ const _darkPalette = _ContractPalette(
   warningContainer: Color(0xFF6A3C00),
   info: Color(0xFFA5C8FF),
   infoContainer: Color(0xFF00468A),
+  success: Color(0xFF8BD8A0),
+  successContainer: Color(0xFF0D5229),
 );
 
 void _expectContractColors(ThemeData theme, _ContractPalette palette) {
@@ -147,6 +155,8 @@ void _expectContractColors(ThemeData theme, _ContractPalette palette) {
   expect(colors.warningContainer, palette.warningContainer);
   expect(colors.info, palette.info);
   expect(colors.infoContainer, palette.infoContainer);
+  expect(colors.success, palette.success);
+  expect(colors.successContainer, palette.successContainer);
 }
 
 void _expectTypeMetrics(TextStyle? actual, TextStyle? expected) {

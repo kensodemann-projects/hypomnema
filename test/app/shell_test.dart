@@ -7,11 +7,15 @@ import 'package:hypomnema/app/shell.dart';
 import 'package:hypomnema/core/constants/layout.dart';
 import 'package:hypomnema/core/theme/app_theme.dart';
 import 'package:hypomnema/features/auth/data/auth_service.dart';
+import 'package:hypomnema/features/goals/domain/journaling_goal.dart';
+import 'package:hypomnema/features/journal/ui/journal_editor.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers/fake_journal_entry_repository.dart';
 import '../helpers/fake_prompt_repository.dart';
 import '../helpers/viewport.dart';
+
+final _dashboardClock = DateTime(2026, 11, 14, 12);
 
 void expectPhoneShellExists() {
   expect(find.byType(Shell), findsOneWidget);
@@ -42,9 +46,18 @@ void expectContent(WidgetTester tester, String label) {
   );
 }
 
+void expectDashboard(WidgetTester tester) {
+  expect(find.byKey(const Key('journaling-panel')), findsOneWidget);
+  expect(find.text('Journal once per day'), findsOneWidget);
+  expect(find.text('Add Goal'), findsNothing);
+  expect(find.text('No goals yet'), findsNothing);
+  expect(find.byKey(const Key('shell-content')), findsNothing);
+}
+
 void expectJournalWrite(WidgetTester tester) {
   expect(find.byKey(const Key('journal-write')), findsOneWidget);
   expect(find.byKey(const Key('shell-content')), findsNothing);
+  expect(find.byKey(const Key('journaling-panel')), findsNothing);
 }
 
 void expectJournalEmpty(WidgetTester tester) {
@@ -52,6 +65,7 @@ void expectJournalEmpty(WidgetTester tester) {
   expect(find.text('Write your first entry'), findsOneWidget);
   expect(find.byKey(const Key('journal-write')), findsNothing);
   expect(find.byKey(const Key('shell-content')), findsNothing);
+  expect(find.byKey(const Key('journaling-panel')), findsNothing);
 }
 
 void expectDestinationIcons() {
@@ -110,6 +124,8 @@ Future<void> pumpShell(
   WidgetTester tester, {
   required Size size,
   AuthService? authService,
+  JournalingGoal? goal,
+  DateTime Function()? clock,
 }) async {
   setLogicalViewportSize(tester, size);
   await tester.pumpWidget(
@@ -119,6 +135,9 @@ Future<void> pumpShell(
         authService: authService ?? _FakeAuthService(),
         journalEntries: FakeJournalEntryRepository(),
         prompts: FakePromptRepository(),
+        goal: goal ?? JournalingGoal.create(now: _dashboardClock),
+        goalFailed: false,
+        clock: clock ?? () => _dashboardClock,
       ),
     ),
   );
@@ -248,7 +267,7 @@ void main() {
       );
 
       expectPhoneShellExists();
-      expectContent(tester, 'Dashboard');
+      expectDashboard(tester);
       final bar = tester.widget<NavigationBar>(
         find.byKey(const Key('shell-navigation-bar')),
       );
@@ -287,7 +306,7 @@ void main() {
       );
 
       expectDesktopShellExists();
-      expectContent(tester, 'Dashboard');
+      expectDashboard(tester);
       final rail = tester.widget<NavigationRail>(
         find.byKey(const Key('shell-navigation-rail')),
       );
@@ -344,7 +363,7 @@ void main() {
         tester,
         size: const Size(kDesktopLayoutMinWidth - 200, 800),
       );
-      expectContent(tester, 'Dashboard');
+      expectDashboard(tester);
 
       await tester.tap(
         chromeLabel(const Key('shell-navigation-bar'), 'Journal'),
@@ -385,7 +404,7 @@ void main() {
         tester,
         size: const Size(kDesktopLayoutMinWidth + 1, 800),
       );
-      expectContent(tester, 'Dashboard');
+      expectDashboard(tester);
 
       await tester.tap(
         chromeLabel(const Key('shell-navigation-rail'), 'Journal'),
@@ -649,6 +668,88 @@ void main() {
       expect(find.text(_signOutFailure), findsNothing);
       expectDesktopShellExists();
       expectContent(tester, 'Archive');
+    },
+  );
+
+  testWidgets(
+    'Given the phone dashboard, when the journaling panel is tapped, then Journal is selected and the editor stays closed',
+    (tester) async {
+      await pumpShell(
+        tester,
+        size: const Size(kDesktopLayoutMinWidth - 200, 800),
+      );
+      expectDashboard(tester);
+
+      await tester.tap(find.text('Journal once per day'));
+      await tester.pumpAndSettle();
+
+      expectJournalEmpty(tester);
+      expect(shellSelectedIndex(tester), 1);
+      expect(find.byType(JournalEditor), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'Given the desktop dashboard, when the journaling panel is tapped, then Journal is selected and the editor stays closed',
+    (tester) async {
+      await pumpShell(
+        tester,
+        size: const Size(kDesktopLayoutMinWidth + 1, 800),
+      );
+      expectDashboard(tester);
+
+      await tester.tap(find.text('Journal once per day'));
+      await tester.pumpAndSettle();
+
+      expectJournalWrite(tester);
+      expect(shellSelectedIndex(tester), 1);
+      expect(find.byType(JournalEditor), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'Given the phone dashboard, when Write is tapped, then the editor opens and Dashboard stays selected',
+    (tester) async {
+      await pumpShell(
+        tester,
+        size: const Size(kDesktopLayoutMinWidth - 200, 800),
+      );
+
+      await tester.tap(find.byKey(const Key('journaling-write')));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(JournalEditor), findsOneWidget);
+      expect(find.text('New entry'), findsOneWidget);
+      expect(
+        tester
+            .widget<NavigationBar>(
+              find.byKey(_phoneChrome, skipOffstage: false),
+            )
+            .selectedIndex,
+        0,
+      );
+      expect(
+        find.byKey(const Key('journaling-panel'), skipOffstage: false),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'Given the desktop dashboard, when Write is tapped, then the editor opens and Dashboard stays selected',
+    (tester) async {
+      await pumpShell(
+        tester,
+        size: const Size(kDesktopLayoutMinWidth + 1, 800),
+      );
+
+      await tester.tap(find.byKey(const Key('journaling-write')));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(JournalEditor), findsOneWidget);
+      expect(find.text('New journal entry'), findsOneWidget);
+      expect(shellSelectedIndex(tester), 0);
+      expect(find.byKey(const Key('journaling-panel')), findsOneWidget);
     },
   );
 }
