@@ -31,7 +31,7 @@ Issue: [#76](https://github.com/kensodemann-projects/hypomnema/issues/76) (OPEN)
 
 | Order | Step       | Status | Files                   |
 | ----- | ---------- | ------ | ----------------------- |
-| 1     | [STEP-001] |        | `lib/features/goals/domain/journaling_goal_view.dart`, then `test/features/goals/domain/journaling_goal_view_test.dart` |
+| 1     | [STEP-001] | complete | `lib/features/goals/domain/journaling_goal_view.dart`, then `test/features/goals/domain/journaling_goal_view_test.dart` |
 | 2     | [STEP-002] |        | `lib/features/journal/ui/journal_screen.dart`, then `lib/app/shell.dart`, then `test/features/journal/ui/journal_screen_test.dart`, then `test/app/shell_test.dart` |
 | 3     | [STEP-003] |        | `lib/features/journal/ui/journal_screen.dart` (goal tab body), then `test/features/journal/ui/journal_screen_test.dart` |
 
@@ -46,7 +46,7 @@ Every commit-gate command must succeed with no warning or error before the agent
 
 ## [STEP-001] Add journaling goal view helpers
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** Pure helpers expose pill label, short setting title, streak labels, latest mood, and newest-first history rows (with a 14/+14 visible slice) from goal + entry dates + now, matching the contracts above.
 
