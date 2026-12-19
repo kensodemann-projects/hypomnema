@@ -354,7 +354,9 @@ class _JournalScreenState extends State<JournalScreen> {
     );
   }
 
-  JournalingGoalView? _pillView() {
+  JournalingGoalView? _pillView() => _goalView(desktop: false);
+
+  JournalingGoalView? _goalView({required bool desktop}) {
     final goal = widget.goal;
     final entries = _cachedEntries;
     if (widget.goalFailed || goal == null || entries == null || _watchFailed) {
@@ -363,6 +365,7 @@ class _JournalScreenState extends State<JournalScreen> {
     return journalingGoalView(
       goal: goal,
       now: widget.clock(),
+      desktop: desktop,
       entries: [
         for (final entry in entries)
           JournalingGoalEntry(
@@ -561,7 +564,7 @@ class _JournalScreenState extends State<JournalScreen> {
     if (widget.goalFailed || _watchFailed) {
       return const SizedBox.shrink();
     }
-    final view = _pillView();
+    final view = _goalView(desktop: desktop);
     if (view == null) {
       return const Center(
         child: CircularProgressIndicator(key: Key('journal-goal-loading')),
@@ -846,32 +849,51 @@ class _JournalScreenState extends State<JournalScreen> {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
-        child: Row(
-          children: [
-            _resultIcon(context, row.verdict),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        child: row.kind == JournalingHistoryRowKind.marker
+            ? Row(
                 children: [
-                  Text(row.primary, style: theme.textTheme.titleSmall),
+                  Icon(
+                    Icons.swap_vert,
+                    size: 20,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      row.primary,
+                      style: theme.textTheme.bodyMedium!.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ],
+              )
+            : Row(
+                children: [
+                  _resultIcon(context, row.verdict!),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(row.primary, style: theme.textTheme.titleSmall),
+                        Text(
+                          row.secondary,
+                          style: theme.textTheme.bodySmall!.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                   Text(
-                    row.secondary,
+                    row.trailing,
                     style: theme.textTheme.bodySmall!.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),
                   ),
                 ],
               ),
-            ),
-            Text(
-              row.trailing,
-              style: theme.textTheme.bodySmall!.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

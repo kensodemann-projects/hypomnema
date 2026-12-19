@@ -297,4 +297,82 @@ void main() {
     expect(summary.latestMood, 5);
     expect(summary.entryCount, 2);
   });
+
+  test('Given a monthly goal changed to weekly mid-week, when the panel is summarized, then entries before the change day are ignored', () {
+    // Given
+    final goal = JournalingGoal.restore(
+      count: 3,
+      period: 'week',
+      startDate: '2026-11-01',
+      changes: [
+        {'count': 20, 'period': 'month', 'effectiveDate': '2026-11-01'},
+        {'count': 3, 'period': 'week', 'effectiveDate': '2026-11-11'},
+      ],
+    );
+    final entries = [
+      _entry(
+        localDateTime: '2026-11-08T09:00:00',
+        createdAt: DateTime.utc(2026, 11, 8, 15),
+        mood: 3,
+      ),
+      _entry(
+        localDateTime: '2026-11-10T09:00:00',
+        createdAt: DateTime.utc(2026, 11, 10, 15),
+        mood: 3,
+      ),
+      _entry(
+        localDateTime: '2026-11-11T09:00:00',
+        createdAt: DateTime.utc(2026, 11, 11, 15),
+        mood: 4,
+      ),
+    ];
+
+    // When
+    final summary = journalingPanelSummary(
+      goal: goal,
+      now: DateTime(2026, 11, 12, 12),
+      entries: entries,
+    );
+
+    // Then
+    expect(summary.setting, 'Journal 3 times per week');
+    expect(summary.entryCount, 1);
+    expect(summary.targetCount, 3);
+    expect(summary.unit, 'this week');
+    expect(summary.met, isFalse);
+  });
+
+  test('Given a daily goal changed to 20 per month on Nov 15, when the panel is summarized, then November counts entries since Nov 1', () {
+    // Given
+    final goal = JournalingGoal.restore(
+      count: 20,
+      period: 'month',
+      startDate: '2026-11-01',
+      changes: [
+        {'count': 1, 'period': 'day', 'effectiveDate': '2026-11-01'},
+        {'count': 20, 'period': 'month', 'effectiveDate': '2026-11-15'},
+      ],
+    );
+    final entries = [
+      for (var day = 1; day <= 15; day++)
+        _entry(
+          localDateTime: '2026-11-${day.toString().padLeft(2, '0')}T12:00:00',
+          createdAt: DateTime.utc(2026, 11, day, 18),
+          mood: 3,
+        ),
+    ];
+
+    // When
+    final summary = journalingPanelSummary(
+      goal: goal,
+      now: DateTime(2026, 11, 15, 12),
+      entries: entries,
+    );
+
+    // Then
+    expect(summary.setting, 'Journal 20 times per month');
+    expect(summary.entryCount, 15);
+    expect(summary.targetCount, 20);
+    expect(summary.unit, 'this month');
+  });
 }

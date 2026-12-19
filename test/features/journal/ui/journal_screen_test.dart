@@ -3059,6 +3059,103 @@ void main() {
   );
 
   testWidgets(
+    'Given a monthly-to-daily change, when the phone Goal tab is opened, then the marker and interrupted row show',
+    (tester) async {
+      final goal = JournalingGoal.restore(
+        count: 1,
+        period: 'day',
+        startDate: '2026-11-01',
+        changes: [
+          {'count': 20, 'period': 'month', 'effectiveDate': '2026-11-01'},
+          {'count': 1, 'period': 'day', 'effectiveDate': '2026-11-15'},
+        ],
+      );
+      final repository = FakeJournalEntryRepository(
+        entries: [
+          for (var day = 1; day <= 12; day++)
+            _entry(
+              id: 'nov-$day',
+              subject: 'Day $day',
+              mood: 3,
+              text: 'Note $day.',
+              localDateTime:
+                  '2026-11-${day.toString().padLeft(2, '0')}T12:00:00',
+            ),
+        ],
+      );
+      await _pumpJournalScreen(
+        tester,
+        size: _phone,
+        repository: repository,
+        goal: goal,
+        clock: () => DateTime(2026, 11, 15, 12),
+      );
+      await tester.tap(find.byKey(const Key('journal-tab-goal')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Goal changed to once per day on Nov 15'),
+        findsOneWidget,
+      );
+      expect(find.text('Nov 1 – 14 (20 per month)'), findsOneWidget);
+      expect(find.text('Interrupted by change'), findsOneWidget);
+      expect(find.text('12 entries'), findsOneWidget);
+      expect(find.byIcon(Icons.swap_vert), findsOneWidget);
+      expect(find.byIcon(Icons.content_cut), findsOneWidget);
+      expect(find.text('Change goal'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'Given a monthly-to-daily change, when the desktop Goal tab is opened, then the interrupted row uses desktop copy',
+    (tester) async {
+      final goal = JournalingGoal.restore(
+        count: 1,
+        period: 'day',
+        startDate: '2026-11-01',
+        changes: [
+          {'count': 20, 'period': 'month', 'effectiveDate': '2026-11-01'},
+          {'count': 1, 'period': 'day', 'effectiveDate': '2026-11-15'},
+        ],
+      );
+      final repository = FakeJournalEntryRepository(
+        entries: [
+          for (var day = 1; day <= 12; day++)
+            _entry(
+              id: 'nov-$day',
+              subject: 'Day $day',
+              mood: 3,
+              text: 'Note $day.',
+              localDateTime:
+                  '2026-11-${day.toString().padLeft(2, '0')}T12:00:00',
+            ),
+        ],
+      );
+      await _pumpJournalScreen(
+        tester,
+        size: _desktop,
+        repository: repository,
+        goal: goal,
+        clock: () => DateTime(2026, 11, 15, 12),
+      );
+      await tester.tap(find.byKey(const Key('journal-tab-goal')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Goal changed to once per day on Nov 15'),
+        findsOneWidget,
+      );
+      expect(find.text('Nov 1 – Nov 14 (20 per month)'), findsOneWidget);
+      expect(
+        find.text('Interrupted by change · neither met nor missed'),
+        findsOneWidget,
+      );
+      expect(find.text('12 entries'), findsOneWidget);
+      expect(find.text('Change goal'), findsNothing);
+    },
+  );
+
+  testWidgets(
     'Given a desktop width just above the layout minimum, when the Goal tab is opened, then the goal page stacks',
     (tester) async {
       await _pumpJournalScreen(
