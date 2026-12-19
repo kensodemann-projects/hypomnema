@@ -4,6 +4,7 @@ import 'dart:ui' show CheckedState, SemanticsAction, Tristate;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hypomnema/core/constants/layout.dart';
 import 'package:hypomnema/core/theme/app_theme.dart';
+import 'package:hypomnema/features/goals/domain/journaling_goal.dart';
 import 'package:hypomnema/features/journal/domain/journal_entry.dart';
 import 'package:hypomnema/features/journal/domain/journal_list.dart';
 import 'package:hypomnema/features/journal/ui/journal_entry_detail.dart';
@@ -17,6 +18,7 @@ import '../../../helpers/viewport.dart';
 
 const _saveFailed = 'The entry could not be saved.';
 const _loadFailed = 'The entries could not be loaded.';
+const _goalFailed = 'The journaling goal could not be loaded.';
 const _emptyTitle = 'Start your journal';
 const _emptyAction = 'Write your first entry';
 const _emptyMessage =
@@ -30,6 +32,7 @@ const _subjectKey = Key('journal-subject');
 const _textKey = Key('journal-text');
 const _phone = Size(kDesktopLayoutMinWidth - 200, 800);
 const _desktop = Size(kDesktopLayoutMinWidth + 400, 800);
+const _desktopStacked = Size(kDesktopLayoutMinWidth + 1, 800);
 
 void _expectRole(TextStyle? style, TextStyle? role) {
   expect(style?.fontSize, role?.fontSize);
@@ -248,6 +251,25 @@ void _expectDetailMood(
   }
 }
 
+void _expectJournalTab(
+  WidgetTester tester, {
+  required Key tabKey,
+  required String label,
+  required Tristate selected,
+}) {
+  final tab = find.byKey(tabKey);
+  final node = tester.getSemantics(tab);
+  final data = node.getSemanticsData();
+  expect(data.label, label);
+  expect(data.flagsCollection.isButton, isTrue);
+  expect(data.flagsCollection.isSelected, selected);
+  expect(data.hasAction(SemanticsAction.tap), isTrue);
+  expect(
+    tester.getSemantics(find.descendant(of: tab, matching: find.text(label))),
+    same(node),
+  );
+}
+
 void _expectListRowButton(
   WidgetTester tester, {
   required String id,
@@ -305,6 +327,10 @@ void _expectPrivateListRow(
   );
 }
 
+final _goalNow = DateTime(2026, 11, 14, 12);
+
+JournalingGoal _dayGoal() => JournalingGoal.create(now: _goalNow);
+
 Future<FakeJournalEntryRepository> _pumpJournalScreen(
   WidgetTester tester, {
   required Size size,
@@ -312,6 +338,8 @@ Future<FakeJournalEntryRepository> _pumpJournalScreen(
   FakePromptRepository? prompts,
   ThemeData? theme,
   DateTime Function()? clock,
+  JournalingGoal? goal,
+  bool goalFailed = false,
   bool settle = true,
 }) async {
   final entries = repository ?? FakeJournalEntryRepository();
@@ -320,13 +348,13 @@ Future<FakeJournalEntryRepository> _pumpJournalScreen(
   await tester.pumpWidget(
     MaterialApp(
       theme: theme ?? AppTheme.light,
-      home: clock == null
-          ? JournalScreen(repository: entries, prompts: promptRepository)
-          : JournalScreen(
-              repository: entries,
-              prompts: promptRepository,
-              clock: clock,
-            ),
+      home: JournalScreen(
+        repository: entries,
+        prompts: promptRepository,
+        goal: goal,
+        goalFailed: goalFailed,
+        clock: clock ?? DateTime.now,
+      ),
     ),
   );
   if (settle) {
@@ -2271,6 +2299,812 @@ void main() {
               .widget<Text>(find.byKey(const Key('journal-prompt-text')))
               .data,
         ),
+      );
+    },
+  );
+
+  testWidgets(
+    'Given a phone journal with an unmet daily goal, when the screen builds, then the pill is unchecked and the tabs are Entries and Goal',
+    (tester) async {
+      await _pumpJournalScreen(
+        tester,
+        size: _phone,
+        goal: _dayGoal(),
+        clock: () => _goalNow,
+      );
+
+      final pill = find.byKey(const Key('journal-goal-pill'));
+      expect(pill, findsOneWidget);
+      expect(
+        find.descendant(of: pill, matching: find.text('0 of 1 today')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: pill,
+          matching: find.byIcon(Icons.radio_button_unchecked),
+        ),
+        findsOneWidget,
+      );
+      _expectTextRole(
+        tester,
+        find.descendant(of: pill, matching: find.text('0 of 1 today')),
+        Theme.of(tester.element(pill)).textTheme.labelLarge,
+      );
+      expect(find.text('Entries'), findsOneWidget);
+      expect(find.text('Goal'), findsOneWidget);
+      expect(find.text('Journaling Goal'), findsNothing);
+      expect(find.text('Mood'), findsNothing);
+      expect(find.text('Mood Trend'), findsNothing);
+      expect(find.text(_emptyTitle), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Given a desktop journal with a met daily goal, when the screen builds, then the pill is checked and the tabs are Entries and Journaling Goal',
+    (tester) async {
+      await _pumpJournalScreen(
+        tester,
+        size: _desktop,
+        repository: _seededJournal(),
+        goal: _dayGoal(),
+        clock: () => _goalNow,
+      );
+
+      final pill = find.byKey(const Key('journal-goal-pill'));
+      expect(pill, findsOneWidget);
+      expect(
+        find.descendant(of: pill, matching: find.text('1 of 1 today')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: pill, matching: find.byIcon(Icons.check_circle)),
+        findsOneWidget,
+      );
+      final colors = Theme.of(tester.element(pill)).extension<AppColors>()!;
+      final label = tester.widget<Text>(
+        find.descendant(of: pill, matching: find.text('1 of 1 today')),
+      );
+      expect(label.style?.color, colors.success);
+      expect(find.text('Entries'), findsOneWidget);
+      expect(find.text('Journaling Goal'), findsOneWidget);
+      expect(find.text('Goal'), findsNothing);
+      expect(find.text('Mood Trend'), findsNothing);
+      expect(find.text('Early run'), findsWidgets);
+      expect(find.byKey(_writeKey), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Given a weekly goal with three entries this week, when the journal builds, then the pill matches the dashboard count and unit',
+    (tester) async {
+      final goal = JournalingGoal.restore(
+        count: 4,
+        period: 'week',
+        startDate: '2026-11-01',
+      );
+      final repository = FakeJournalEntryRepository(
+        entries: [
+          _entry(
+            id: 'fri',
+            subject: 'Friday',
+            mood: 3,
+            text: 'Friday note.',
+            localDateTime: '2026-11-13T21:40:00',
+          ),
+          _entry(
+            id: 'thu',
+            subject: 'Thursday',
+            mood: 5,
+            text: 'Thursday note.',
+            localDateTime: '2026-11-12T10:00:00',
+          ),
+          _entry(
+            id: 'tue',
+            subject: 'Tuesday',
+            mood: 2,
+            text: 'Tuesday note.',
+            localDateTime: '2026-11-10T09:00:00',
+          ),
+        ],
+      );
+      await _pumpJournalScreen(
+        tester,
+        size: _phone,
+        repository: repository,
+        goal: goal,
+        clock: () => _goalNow,
+      );
+
+      expect(find.text('3 of 4 this week'), findsOneWidget);
+      expect(find.byIcon(Icons.radio_button_unchecked), findsOneWidget);
+    },
+  );
+
+  for (final desktop in [false, true]) {
+    final form = desktop ? 'desktop' : 'phone';
+    final size = desktop ? _desktop : _phone;
+    final goalLabel = desktop ? 'Journaling Goal' : 'Goal';
+
+    testWidgets(
+      'Given the $form journal pill, when it is tapped, then the Goal tab reports selected',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        await _pumpJournalScreen(
+          tester,
+          size: size,
+          repository: _seededJournal(),
+          goal: _dayGoal(),
+          clock: () => _goalNow,
+        );
+
+        _expectJournalTab(
+          tester,
+          tabKey: const Key('journal-tab-entries'),
+          label: 'Entries',
+          selected: Tristate.isTrue,
+        );
+        _expectJournalTab(
+          tester,
+          tabKey: const Key('journal-tab-goal'),
+          label: goalLabel,
+          selected: Tristate.isFalse,
+        );
+
+        await tester.tap(find.byKey(const Key('journal-goal-pill')));
+        await tester.pumpAndSettle();
+
+        _expectJournalTab(
+          tester,
+          tabKey: const Key('journal-tab-goal'),
+          label: goalLabel,
+          selected: Tristate.isTrue,
+        );
+        _expectJournalTab(
+          tester,
+          tabKey: const Key('journal-tab-entries'),
+          label: 'Entries',
+          selected: Tristate.isFalse,
+        );
+
+        handle.dispose();
+      },
+    );
+  }
+
+  testWidgets(
+    'Given the phone journal pill, when it is tapped, then the Goal tab is selected and Entries returns the list',
+    (tester) async {
+      await _pumpJournalScreen(
+        tester,
+        size: _phone,
+        repository: _seededJournal(),
+        goal: _dayGoal(),
+        clock: () => _goalNow,
+      );
+
+      expect(find.text('Early run'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('journal-goal-pill')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('journal-goal-page')), findsOneWidget);
+      expect(find.text('Early run'), findsNothing);
+      expect(find.byKey(const Key('journal-list')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('journal-tab-entries')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('journal-goal-page')), findsNothing);
+      expect(find.text('Early run'), findsOneWidget);
+      expect(find.byKey(const Key('journal-list')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Given the desktop journal pill, when it is tapped, then the Journaling Goal tab is selected and Entries still lists entries',
+    (tester) async {
+      await _pumpJournalScreen(
+        tester,
+        size: _desktop,
+        repository: _seededJournal(),
+        goal: _dayGoal(),
+        clock: () => _goalNow,
+      );
+
+      await tester.tap(find.byKey(const Key('journal-goal-pill')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('journal-goal-page')), findsOneWidget);
+      expect(find.byKey(const Key('journal-list')), findsNothing);
+      expect(find.byKey(_writeKey), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('journal-tab-entries')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Early run'), findsWidgets);
+      expect(find.byKey(const Key('journal-list')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Given no journaling goal, when the journal builds, then the pill is hidden and the tabs still show',
+    (tester) async {
+      await _pumpJournalScreen(tester, size: _phone, clock: () => _goalNow);
+
+      expect(find.byKey(const Key('journal-goal-pill')), findsNothing);
+      expect(find.text('Entries'), findsOneWidget);
+      expect(find.text('Goal'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Given a failed journaling goal, when the journal builds, then the pill is hidden',
+    (tester) async {
+      await _pumpJournalScreen(
+        tester,
+        size: _desktop,
+        goal: _dayGoal(),
+        goalFailed: true,
+        clock: () => _goalNow,
+      );
+
+      expect(find.byKey(const Key('journal-goal-pill')), findsNothing);
+      expect(find.text('Journaling Goal'), findsOneWidget);
+      expect(find.byKey(_writeKey), findsOneWidget);
+    },
+  );
+
+  for (final desktop in [false, true]) {
+    final form = desktop ? 'desktop' : 'phone';
+    final size = desktop ? _desktop : _phone;
+
+    testWidgets(
+      'Given a failed journaling goal, when the $form Goal tab is opened, then the failure snackbar is shown',
+      (tester) async {
+        await _pumpJournalScreen(
+          tester,
+          size: size,
+          goal: _dayGoal(),
+          goalFailed: true,
+          clock: () => _goalNow,
+        );
+
+        expect(find.text(_goalFailed), findsOneWidget);
+        expect(find.byKey(const Key('journal-goal-pill')), findsNothing);
+
+        await tester.tap(find.byKey(const Key('journal-tab-goal')));
+        await tester.pumpAndSettle();
+
+        expect(find.text(_goalFailed), findsOneWidget);
+        expect(find.byKey(const Key('journal-goal-page')), findsNothing);
+        expect(find.byKey(const Key('journal-goal-loading')), findsNothing);
+        expect(find.text('History'), findsNothing);
+      },
+    );
+  }
+
+  testWidgets(
+    'Given a phone journal with no entry today, when the Goal tab is opened, then the current goal, streaks, and in-progress history show',
+    (tester) async {
+      await _pumpJournalScreen(
+        tester,
+        size: _phone,
+        goal: _dayGoal(),
+        clock: () => _goalNow,
+      );
+      await tester.tap(find.byKey(const Key('journal-tab-goal')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('journal-goal-page')), findsOneWidget);
+      expect(find.text('Once per day'), findsOneWidget);
+      _expectTextRole(
+        tester,
+        find.descendant(
+          of: find.byKey(const Key('journal-goal-current')),
+          matching: find.text('Once per day'),
+        ),
+        Theme.of(tester.element(find.byKey(const Key('journal-goal-current'))))
+            .textTheme
+            .titleLarge,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('journal-goal-current')),
+          matching: find.text('0 of 1'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('journal-goal-current')),
+          matching: find.text('Today'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('0 days'), findsNWidgets(2));
+      expect(find.byKey(const Key('journal-goal-today')), findsNothing);
+      expect(find.byKey(const Key('journal-goal-mood')), findsNothing);
+      expect(find.text('Today, Nov 14'), findsOneWidget);
+      expect(find.text('In progress'), findsOneWidget);
+      expect(find.text('Change goal'), findsNothing);
+      expect(find.text('Show older periods'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'Given a phone journal with an entry today, when the Goal tab is opened, then Today, latest mood, and met history show',
+    (tester) async {
+      await _pumpJournalScreen(
+        tester,
+        size: _phone,
+        repository: _seededJournal(),
+        goal: _dayGoal(),
+        clock: () => _goalNow,
+      );
+      await tester.tap(find.byKey(const Key('journal-tab-goal')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('journal-goal-today')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('journal-goal-current')),
+          matching: find.text('Today'),
+        ),
+        findsWidgets,
+      );
+      expect(find.text('1 of 1'), findsWidgets);
+      expect(
+        tester
+            .widget<MoodSwatch>(find.byKey(const Key('journal-goal-mood')))
+            .mood,
+        4,
+      );
+      expect(find.text('Met · in progress'), findsOneWidget);
+      expect(find.text('1 day'), findsNWidgets(2));
+    },
+  );
+
+  testWidgets(
+    'Given a weekly goal, when the phone Goal tab is opened, then progress is labeled this week',
+    (tester) async {
+      final goal = JournalingGoal.restore(
+        count: 4,
+        period: 'week',
+        startDate: '2026-11-01',
+      );
+      final repository = FakeJournalEntryRepository(
+        entries: [
+          _entry(
+            id: 'fri',
+            subject: 'Friday',
+            mood: 3,
+            text: 'Friday note.',
+            localDateTime: '2026-11-13T21:40:00',
+          ),
+          _entry(
+            id: 'thu',
+            subject: 'Thursday',
+            mood: 5,
+            text: 'Thursday note.',
+            localDateTime: '2026-11-12T10:00:00',
+          ),
+          _entry(
+            id: 'tue',
+            subject: 'Tuesday',
+            mood: 2,
+            text: 'Tuesday note.',
+            localDateTime: '2026-11-10T09:00:00',
+          ),
+        ],
+      );
+      await _pumpJournalScreen(
+        tester,
+        size: _phone,
+        repository: repository,
+        goal: goal,
+        clock: () => _goalNow,
+      );
+      await tester.tap(find.byKey(const Key('journal-tab-goal')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('4 times per week'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('journal-goal-current')),
+          matching: find.text('3 of 4'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('journal-goal-current')),
+          matching: find.text('This week'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('journal-goal-current')),
+          matching: find.text('Today'),
+        ),
+        findsNothing,
+      );
+    },
+  );
+
+  testWidgets(
+    'Given a desktop journal with an entry today, when the Journaling Goal tab is opened, then the current goal card shows streaks and latest mood',
+    (tester) async {
+      await _pumpJournalScreen(
+        tester,
+        size: _desktop,
+        repository: _seededJournal(),
+        goal: _dayGoal(),
+        clock: () => _goalNow,
+      );
+      await tester.tap(find.byKey(const Key('journal-tab-goal')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Current goal'), findsOneWidget);
+      expect(find.text('Once per day'), findsOneWidget);
+      _expectTextRole(
+        tester,
+        find.descendant(
+          of: find.byKey(const Key('journal-goal-current')),
+          matching: find.text('Once per day'),
+        ),
+        Theme.of(tester.element(find.byKey(const Key('journal-goal-current'))))
+            .textTheme
+            .titleLarge,
+      );
+      expect(find.text('today'), findsWidgets);
+      expect(find.text('Current streak'), findsOneWidget);
+      expect(find.text('Longest streak'), findsOneWidget);
+      expect(find.text('Latest mood'), findsOneWidget);
+      expect(find.byKey(const Key('journal-goal-today')), findsOneWidget);
+      expect(
+        tester
+            .widget<MoodSwatch>(find.byKey(const Key('journal-goal-mood')))
+            .mood,
+        4,
+      );
+      expect(find.text('Change goal'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'Given daily history with a missed day, when the Goal tab is opened, then rows are newest first',
+    (tester) async {
+      final goal = JournalingGoal.restore(
+        count: 1,
+        period: 'day',
+        startDate: '2026-11-12',
+      );
+      final repository = FakeJournalEntryRepository(
+        entries: [
+          _entry(
+            id: 'today',
+            subject: 'Today note',
+            mood: 4,
+            text: 'Today.',
+            localDateTime: '2026-11-14T08:00:00',
+          ),
+          _entry(
+            id: 'wed',
+            subject: 'Wednesday note',
+            mood: 3,
+            text: 'Wednesday.',
+            localDateTime: '2026-11-12T09:00:00',
+          ),
+        ],
+      );
+      await _pumpJournalScreen(
+        tester,
+        size: _phone,
+        repository: repository,
+        goal: goal,
+        clock: () => _goalNow,
+      );
+      await tester.tap(find.byKey(const Key('journal-tab-goal')));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<Text>(
+          find.descendant(
+            of: find.byKey(const Key('journal-history-0')),
+            matching: find.text('Today, Nov 14'),
+          ),
+        ),
+        isNotNull,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('journal-history-1')),
+          matching: find.text('Fri, Nov 13'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('journal-history-1')),
+          matching: find.text('Missed'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('journal-history-2')),
+          matching: find.text('Thu, Nov 12'),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'Given 29 daily periods, when Show older periods is tapped, then history grows by 14 and the control hides at the end',
+    (tester) async {
+      final goal = JournalingGoal.restore(
+        count: 1,
+        period: 'day',
+        startDate: '2026-11-16',
+      );
+      await _pumpJournalScreen(
+        tester,
+        size: _phone,
+        goal: goal,
+        clock: () => DateTime(2026, 12, 14, 12),
+      );
+      await tester.tap(find.byKey(const Key('journal-tab-goal')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('journal-history-13')), findsOneWidget);
+      expect(find.byKey(const Key('journal-history-14')), findsNothing);
+      expect(find.text('Today, Dec 14'), findsOneWidget);
+      expect(find.text('Tue, Dec 1'), findsOneWidget);
+      expect(find.text('Mon, Nov 16'), findsNothing);
+
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('journal-goal-show-older')),
+        300,
+        scrollable: find.descendant(
+          of: find.byKey(const Key('journal-goal-page')),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      await tester.tap(find.byKey(const Key('journal-goal-show-older')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('journal-history-27')), findsOneWidget);
+      expect(find.byKey(const Key('journal-history-28')), findsNothing);
+      expect(find.text('Mon, Nov 30'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('journal-goal-show-older')),
+        300,
+        scrollable: find.descendant(
+          of: find.byKey(const Key('journal-goal-page')),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      await tester.tap(find.byKey(const Key('journal-goal-show-older')));
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text('Mon, Nov 16'),
+        300,
+        scrollable: find.descendant(
+          of: find.byKey(const Key('journal-goal-page')),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      expect(find.byKey(const Key('journal-history-28')), findsOneWidget);
+      expect(find.text('Mon, Nov 16'), findsOneWidget);
+      expect(find.text('Show older periods'), findsNothing);
+    },
+  );
+
+  for (final theme in [AppTheme.light, AppTheme.dark]) {
+    for (final desktop in [false, true]) {
+      final form = desktop ? 'desktop' : 'phone';
+      final size = desktop ? _desktop : _phone;
+      final goalTab = desktop ? 'Journaling Goal' : 'Goal';
+
+      testWidgets(
+        'Given a ${theme.brightness.name} $form journal, when the pill, tabs, and goal page are shown, then they use the scheme colors',
+        (tester) async {
+          await _pumpJournalScreen(
+            tester,
+            size: size,
+            theme: theme,
+            repository: _seededJournal(),
+            goal: _dayGoal(),
+            clock: () => _goalNow,
+          );
+
+          final scheme = theme.colorScheme;
+          final colors = theme.extension<AppColors>()!;
+          final pill = find.byKey(const Key('journal-goal-pill'));
+          expect(pill, findsOneWidget);
+          expect(
+            find.descendant(of: pill, matching: find.text('1 of 1 today')),
+            findsOneWidget,
+          );
+          expect(
+            tester
+                .widget<Text>(
+                  find.descendant(
+                    of: pill,
+                    matching: find.text('1 of 1 today'),
+                  ),
+                )
+                .style
+                ?.color,
+            colors.success,
+          );
+          expect(find.text('Entries'), findsOneWidget);
+          expect(find.text(goalTab), findsOneWidget);
+
+          await tester.tap(find.byKey(const Key('journal-tab-goal')));
+          await tester.pumpAndSettle();
+
+          expect(find.byKey(const Key('journal-goal-page')), findsOneWidget);
+          final current = tester.widget<DecoratedBox>(
+            find.byKey(const Key('journal-goal-current')),
+          );
+          final currentDecoration = current.decoration as BoxDecoration;
+          expect(currentDecoration.color, scheme.surface);
+          expect(
+            currentDecoration.border,
+            Border.all(
+              color: scheme.outlineVariant,
+              width: theme.extension<AppMetrics>()!.borderWidth,
+            ),
+          );
+          expect(
+            tester.widget<Text>(find.text('Once per day')).style?.color,
+            scheme.onSurface,
+          );
+          final history = tester.widget<DecoratedBox>(
+            find.byKey(const Key('journal-goal-history')),
+          );
+          expect((history.decoration as BoxDecoration).color, scheme.surface);
+        },
+      );
+    }
+  }
+
+  testWidgets(
+    'Given no journaling goal yet, when the Goal tab is opened, then the loading indicator is shown',
+    (tester) async {
+      await _pumpJournalScreen(
+        tester,
+        size: _phone,
+        clock: () => _goalNow,
+        settle: false,
+      );
+      await tester.pump();
+
+      expect(find.byKey(const Key('journal-goal-pill')), findsNothing);
+      await tester.tap(find.byKey(const Key('journal-tab-goal')));
+      await tester.pump();
+
+      expect(find.byKey(const Key('journal-goal-loading')), findsOneWidget);
+      expect(find.byKey(const Key('journal-goal-page')), findsNothing);
+      expect(find.text(_goalFailed), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'Given 29 daily periods, when Show older periods is tapped on desktop, then history grows by 14 and the control hides at the end',
+    (tester) async {
+      final goal = JournalingGoal.restore(
+        count: 1,
+        period: 'day',
+        startDate: '2026-11-16',
+      );
+      await _pumpJournalScreen(
+        tester,
+        size: _desktop,
+        goal: goal,
+        clock: () => DateTime(2026, 12, 14, 12),
+      );
+      await tester.tap(find.byKey(const Key('journal-tab-goal')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('journal-history-13')), findsOneWidget);
+      expect(find.byKey(const Key('journal-history-14')), findsNothing);
+      expect(find.text('Today, Dec 14'), findsOneWidget);
+      expect(find.text('Tue, Dec 1'), findsOneWidget);
+      expect(find.text('Mon, Nov 16'), findsNothing);
+
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('journal-goal-show-older')),
+        300,
+        scrollable: find.descendant(
+          of: find.byKey(const Key('journal-goal-page')),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      await tester.tap(find.byKey(const Key('journal-goal-show-older')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('journal-history-27')), findsOneWidget);
+      expect(find.byKey(const Key('journal-history-28')), findsNothing);
+      expect(find.text('Mon, Nov 30'), findsOneWidget);
+
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('journal-goal-show-older')),
+        300,
+        scrollable: find.descendant(
+          of: find.byKey(const Key('journal-goal-page')),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      await tester.tap(find.byKey(const Key('journal-goal-show-older')));
+      await tester.pumpAndSettle();
+
+      await tester.scrollUntilVisible(
+        find.text('Mon, Nov 16'),
+        300,
+        scrollable: find.descendant(
+          of: find.byKey(const Key('journal-goal-page')),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      expect(find.byKey(const Key('journal-history-28')), findsOneWidget);
+      expect(find.text('Mon, Nov 16'), findsOneWidget);
+      expect(find.text('Show older periods'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'Given a desktop width just above the layout minimum, when the Goal tab is opened, then the goal page stacks',
+    (tester) async {
+      await _pumpJournalScreen(
+        tester,
+        size: _desktopStacked,
+        goal: _dayGoal(),
+        clock: () => _goalNow,
+      );
+      await tester.tap(find.byKey(const Key('journal-tab-goal')));
+      await tester.pumpAndSettle();
+
+      final current = tester.getRect(
+        find.byKey(const Key('journal-goal-current')),
+      );
+      final history = tester.getRect(
+        find.byKey(const Key('journal-goal-history')),
+      );
+      expect(history.top, greaterThanOrEqualTo(current.bottom));
+      expect(history.left, current.left);
+    },
+  );
+
+  testWidgets(
+    'Given a desktop width wide enough for two columns, when the Goal tab is opened, then current goal and history sit side by side',
+    (tester) async {
+      await _pumpJournalScreen(
+        tester,
+        size: _desktop,
+        repository: _seededJournal(),
+        goal: _dayGoal(),
+        clock: () => _goalNow,
+      );
+      await tester.tap(find.byKey(const Key('journal-tab-goal')));
+      await tester.pumpAndSettle();
+
+      final current = tester.getRect(
+        find.byKey(const Key('journal-goal-current')),
+      );
+      final history = tester.getRect(
+        find.byKey(const Key('journal-goal-history')),
+      );
+      expect(history.left, greaterThanOrEqualTo(current.right));
+      expect(history.top, current.top);
+      expect(
+        history.right - current.left,
+        lessThanOrEqualTo(kDesktopGoalMaxWidth),
       );
     },
   );

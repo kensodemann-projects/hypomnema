@@ -108,6 +108,9 @@ class _ShellState extends State<Shell> {
         build: (context) => JournalScreen(
           repository: widget.journalEntries,
           prompts: widget.prompts,
+          goal: widget.goal,
+          goalFailed: widget.goalFailed,
+          clock: widget.clock,
         ),
       ),
       _NavDestination(
