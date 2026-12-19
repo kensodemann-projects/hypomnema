@@ -116,6 +116,8 @@ Add a widget test that the Goal tab reports selected after a pill tap, on phone 
 
 [BLK-001]
 
+**Status:** complete
+
 **Issue:** The phone current-goal card always labels the first stat **Today**, including when the goal is weekly or monthly. `_phoneCurrentGoal` uses `_todayLabel` beside `'${view.entryCount} of ${view.targetCount}'`. A weekly goal whose pill correctly reads `3 of 4 this week` then shows **Today** / `3 of 4` on the Goal tab. Desktop uses `view.unit` (`today`, `this week`, `this month`) next to the same count, matching Dashboard.
 
 **Suggestion:** Drive the phone stat from the same unit the pill already uses, or from a period-specific label that is not the word Today unless the period is a day.

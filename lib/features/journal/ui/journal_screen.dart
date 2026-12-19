@@ -33,6 +33,13 @@ const _currentGoalLabel = 'Current goal';
 const _historyLabel = 'History';
 const _showOlderPeriods = 'Show older periods';
 
+String _capitalizeFirstWord(String value) {
+  if (value.isEmpty) {
+    return value;
+  }
+  return '${value[0].toUpperCase()}${value.substring(1)}';
+}
+
 class JournalScreen extends StatefulWidget {
   const JournalScreen({
     required this.repository,
@@ -578,7 +585,7 @@ class _JournalScreenState extends State<JournalScreen> {
               Expanded(
                 child: _stat(
                   context,
-                  label: _todayLabel,
+                  label: _capitalizeFirstWord(view.unit),
                   value: '${view.entryCount} of ${view.targetCount}',
                 ),
               ),

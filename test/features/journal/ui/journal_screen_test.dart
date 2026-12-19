@@ -2613,6 +2613,13 @@ void main() {
         ),
         findsOneWidget,
       );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('journal-goal-current')),
+          matching: find.text('Today'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('0 days'), findsNWidgets(2));
       expect(find.byKey(const Key('journal-goal-today')), findsNothing);
       expect(find.byKey(const Key('journal-goal-mood')), findsNothing);
@@ -2637,6 +2644,13 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('journal-goal-today')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('journal-goal-current')),
+          matching: find.text('Today'),
+        ),
+        findsWidgets,
+      );
       expect(find.text('1 of 1'), findsWidgets);
       expect(
         tester
@@ -2646,6 +2660,74 @@ void main() {
       );
       expect(find.text('Met · in progress'), findsOneWidget);
       expect(find.text('1 day'), findsNWidgets(2));
+    },
+  );
+
+  testWidgets(
+    'Given a weekly goal, when the phone Goal tab is opened, then progress is labeled this week',
+    (tester) async {
+      final goal = JournalingGoal.restore(
+        count: 4,
+        period: 'week',
+        startDate: '2026-11-01',
+      );
+      final repository = FakeJournalEntryRepository(
+        entries: [
+          _entry(
+            id: 'fri',
+            subject: 'Friday',
+            mood: 3,
+            text: 'Friday note.',
+            localDateTime: '2026-11-13T21:40:00',
+          ),
+          _entry(
+            id: 'thu',
+            subject: 'Thursday',
+            mood: 5,
+            text: 'Thursday note.',
+            localDateTime: '2026-11-12T10:00:00',
+          ),
+          _entry(
+            id: 'tue',
+            subject: 'Tuesday',
+            mood: 2,
+            text: 'Tuesday note.',
+            localDateTime: '2026-11-10T09:00:00',
+          ),
+        ],
+      );
+      await _pumpJournalScreen(
+        tester,
+        size: _phone,
+        repository: repository,
+        goal: goal,
+        clock: () => _goalNow,
+      );
+      await tester.tap(find.byKey(const Key('journal-tab-goal')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('4 times per week'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('journal-goal-current')),
+          matching: find.text('3 of 4'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('journal-goal-current')),
+          matching: find.text('This week'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('journal-goal-current')),
+          matching: find.text('Today'),
+        ),
+        findsNothing,
+      );
     },
   );
 
