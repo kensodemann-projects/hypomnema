@@ -856,32 +856,7 @@ class _JournalScreenState extends State<JournalScreen> {
               Expanded(
                 child: LabeledField(
                   label: _perLabel,
-                  child: SegmentedButton<JournalingPeriod>(
-                    key: const Key('journal-goal-period'),
-                    segments: const [
-                      ButtonSegment(
-                        value: JournalingPeriod.day,
-                        label: Text('Day'),
-                      ),
-                      ButtonSegment(
-                        value: JournalingPeriod.week,
-                        label: Text('Week'),
-                      ),
-                      ButtonSegment(
-                        value: JournalingPeriod.month,
-                        label: Text('Month'),
-                      ),
-                    ],
-                    selected: {_draftPeriod},
-                    showSelectedIcon: false,
-                    style: const ButtonStyle(
-                      visualDensity: VisualDensity.compact,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    onSelectionChanged: (selected) {
-                      setState(() => _draftPeriod = selected.single);
-                    },
-                  ),
+                  child: _periodButtons(desktop: desktop),
                 ),
               ),
             ],
@@ -934,6 +909,27 @@ class _JournalScreenState extends State<JournalScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _periodButtons({required bool desktop}) {
+    return SegmentedButton<JournalingPeriod>(
+      key: const Key('journal-goal-period'),
+      segments: const [
+        ButtonSegment(value: JournalingPeriod.day, label: Text('Day')),
+        ButtonSegment(value: JournalingPeriod.week, label: Text('Week')),
+        ButtonSegment(value: JournalingPeriod.month, label: Text('Month')),
+      ],
+      selected: {_draftPeriod},
+      showSelectedIcon: false,
+      expandedInsets: desktop ? null : EdgeInsets.zero,
+      style: const ButtonStyle(
+        visualDensity: VisualDensity.compact,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+      onSelectionChanged: (selected) {
+        setState(() => _draftPeriod = selected.single);
+      },
     );
   }
 
@@ -1926,12 +1922,12 @@ String _newPeriodLabel(JournalingPeriod period, DateTime today) {
   return switch (period) {
     JournalingPeriod.day => 'Today',
     JournalingPeriod.week =>
-      'the week of ${_previewMonthDay(_previewDate(calendarWeekStart(today)), today.year)}',
+      'the week of ${_previewMonthDay(_previewDate(_calendarWeekStart(today)), today.year)}',
     JournalingPeriod.month => _monthName(today.month),
   };
 }
 
-DateTime calendarWeekStart(DateTime today) {
+DateTime _calendarWeekStart(DateTime today) {
   final period = calendarPeriodContaining(
     date: _previewDate(today),
     period: JournalingPeriod.week,

@@ -3259,6 +3259,15 @@ void main() {
       expect(find.text('Add Goal'), findsNothing);
       expect(find.text('Archive goal'), findsNothing);
       expect(find.text('Delete'), findsNothing);
+      final times = tester.getRect(find.byKey(const Key('journal-goal-times')));
+      final period = tester.getRect(
+        find.byKey(const Key('journal-goal-period')),
+      );
+      final change = tester.getRect(
+        find.byKey(const Key('journal-goal-change')),
+      );
+      expect(period.left, greaterThan(times.right));
+      expect(period.right, closeTo(change.right - 20, 1));
     },
   );
 
@@ -3520,23 +3529,28 @@ void main() {
     },
   );
 
-  testWidgets(
-    'Given a dark phone Goal tab, when the change form is shown, then Change goal is visible',
-    (tester) async {
-      await _pumpJournalScreen(
-        tester,
-        size: _phone,
-        theme: AppTheme.dark,
-        goal: _dayGoal(),
-        clock: () => _goalNow,
-      );
-      await tester.tap(find.byKey(const Key('journal-tab-goal')));
-      await tester.pumpAndSettle();
+  for (final theme in [AppTheme.light, AppTheme.dark]) {
+    for (final desktop in [false, true]) {
+      final size = desktop ? _desktop : _phone;
+      testWidgets(
+        'Given a ${theme == AppTheme.dark ? 'dark' : 'light'} ${desktop ? 'desktop' : 'phone'} Goal tab, when the change form is shown, then Change goal is visible',
+        (tester) async {
+          await _pumpJournalScreen(
+            tester,
+            size: size,
+            theme: theme,
+            goal: _dayGoal(),
+            clock: () => _goalNow,
+          );
+          await tester.tap(find.byKey(const Key('journal-tab-goal')));
+          await tester.pumpAndSettle();
 
-      expect(find.text('Change goal'), findsOneWidget);
-      expect(find.text('Save change'), findsOneWidget);
-    },
-  );
+          expect(find.text('Change goal'), findsOneWidget);
+          expect(find.text('Save change'), findsOneWidget);
+        },
+      );
+    }
+  }
 
   testWidgets(
     'Given a light desktop Goal tab, when the change form is shown, then Change goal sits under the current goal',
@@ -3559,6 +3573,34 @@ void main() {
       );
       expect(change.top, greaterThanOrEqualTo(current.bottom));
       expect(find.text('Change goal'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Given a stacked desktop Goal tab, when the change form is shown, then Change goal sits between current progress and history',
+    (tester) async {
+      await _pumpJournalScreen(
+        tester,
+        size: _desktopStacked,
+        theme: AppTheme.light,
+        goal: _dayGoal(),
+        clock: () => _goalNow,
+      );
+      await tester.tap(find.byKey(const Key('journal-tab-goal')));
+      await tester.pumpAndSettle();
+
+      final current = tester.getRect(
+        find.byKey(const Key('journal-goal-current')),
+      );
+      final change = tester.getRect(
+        find.byKey(const Key('journal-goal-change')),
+      );
+      final history = tester.getRect(
+        find.byKey(const Key('journal-goal-history')),
+      );
+      expect(change.top, greaterThanOrEqualTo(current.bottom));
+      expect(history.top, greaterThanOrEqualTo(change.bottom));
+      expect(change.left, current.left);
     },
   );
 }
