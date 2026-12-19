@@ -23,6 +23,8 @@ Reviewed the `main` diff for [#88](https://github.com/kensodemann-projects/hypom
 
 [CLN-001]
 
+**Status:** complete
+
 **Issue:** The current setting title uses a different `textTheme` role on each form factor. Phone `_phoneCurrentGoal` paints `view.settingTitle` with `titleLarge`. Desktop `_desktopCurrentGoal` paints the same string with `headlineSmall`. The phone progress count is a `titleLarge` stat value; the desktop count is `headlineMedium`.
 
 **Suggestion:** Pick one role per kind of text and use it on both form factors, without changing size, weight, height, or letter spacing.
