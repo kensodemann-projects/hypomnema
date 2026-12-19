@@ -69,7 +69,7 @@ Other previews, phone (`your` omitted) and desktop (`your history`, and the desk
 | 1     | [STEP-001] | complete | `lib/features/goals/domain/journaling_goal.dart`, then `lib/features/goals/domain/journaling_goal_history.dart`, then `test/features/goals/domain/journaling_goal_test.dart`, then `test/features/goals/domain/journaling_goal_history_test.dart` |
 | 2     | [STEP-002] | complete | `lib/features/goals/domain/journaling_goal_view.dart`, then `lib/app/dashboard_summary.dart`, then `lib/features/journal/ui/journal_screen.dart`, then `test/features/goals/domain/journaling_goal_view_test.dart`, then `test/app/dashboard_summary_test.dart`, then `test/features/journal/ui/journal_screen_test.dart` |
 | 3     | [STEP-003] | complete | `lib/features/goals/data/goal_repository.dart`, then `test/helpers/fake_goal_repository.dart`, then `test/app/app_test.dart`, then `test/features/goals/data/goal_repository_test.dart` |
-| 4     | [STEP-004] |        | `lib/features/journal/ui/journal_screen.dart`, then `lib/app/shell.dart`, then `lib/app/app.dart`, then `test/helpers/fake_goal_repository.dart`, then `test/features/journal/ui/journal_screen_test.dart`, then `test/app/shell_test.dart`, then `test/app/app_test.dart`, then `test/app/dashboard_screen_test.dart` |
+| 4     | [STEP-004] | complete | `lib/features/journal/ui/journal_screen.dart`, then `lib/app/shell.dart`, then `lib/app/app.dart`, then `test/helpers/fake_goal_repository.dart`, then `test/features/journal/ui/journal_screen_test.dart`, then `test/app/shell_test.dart`, then `test/app/app_test.dart`, then `test/app/dashboard_screen_test.dart` |
 
 **Commit gate**
 
@@ -174,7 +174,7 @@ flutter test test/features/goals/data/goal_repository_test.dart test/app/app_tes
 
 ## [STEP-004] Add the change form, preview, and save
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** The Goal page shows the change form from `journaling-goal.html` on phone and desktop, in light and dark themes. The count is a whole number of at least 1. The period is day, week, or month. A valid different setting shows the preview. Reset restores the form. Save updates the goal, history, pill, and dashboard. The page has no control that creates, archives, or deletes this goal.
 
