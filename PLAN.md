@@ -66,7 +66,7 @@ Other previews, phone (`your` omitted) and desktop (`your history`, and the desk
 
 | Order | Step       | Status | Files                   |
 | ----- | ---------- | ------ | ----------------------- |
-| 1     | [STEP-001] |        | `lib/features/goals/domain/journaling_goal.dart`, then `lib/features/goals/domain/journaling_goal_history.dart`, then `test/features/goals/domain/journaling_goal_test.dart`, then `test/features/goals/domain/journaling_goal_history_test.dart` |
+| 1     | [STEP-001] | complete | `lib/features/goals/domain/journaling_goal.dart`, then `lib/features/goals/domain/journaling_goal_history.dart`, then `test/features/goals/domain/journaling_goal_test.dart`, then `test/features/goals/domain/journaling_goal_history_test.dart` |
 | 2     | [STEP-002] |        | `lib/features/goals/domain/journaling_goal_view.dart`, then `lib/app/dashboard_summary.dart`, then `lib/features/journal/ui/journal_screen.dart`, then `test/features/goals/domain/journaling_goal_view_test.dart`, then `test/app/dashboard_summary_test.dart`, then `test/features/journal/ui/journal_screen_test.dart` |
 | 3     | [STEP-003] |        | `lib/features/goals/data/goal_repository.dart`, then `test/helpers/fake_goal_repository.dart`, then `test/app/app_test.dart`, then `test/features/goals/data/goal_repository_test.dart` |
 | 4     | [STEP-004] |        | `lib/features/journal/ui/journal_screen.dart`, then `lib/app/shell.dart`, then `lib/app/app.dart`, then `test/helpers/fake_goal_repository.dart`, then `test/features/journal/ui/journal_screen_test.dart`, then `test/app/shell_test.dart`, then `test/app/app_test.dart`, then `test/app/dashboard_screen_test.dart` |
@@ -82,7 +82,7 @@ Every commit-gate command must succeed with no warning or error before the agent
 
 ## [STEP-001] Reconstruct history across setting changes
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** `JournalingGoal` carries setting changes. Domain judgment applies §6.5, including the two worked examples, the weekly leftover, count-only changes, larger-to-smaller mid-week counting, and a same-day replacement. Existing restore call sites still compile. The Goal page still shows current-setting history only.
 
