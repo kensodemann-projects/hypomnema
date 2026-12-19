@@ -85,6 +85,8 @@ Add a widget test that the Goal tab reports selected after a pill tap, on phone 
 
 [CLN-005]
 
+**Status:** complete
+
 **Issue:** Widget coverage for the new Journal UI stays on the light daily path. New goal-page tests pump `AppTheme.light` only, while older journal cases loop light and dark. The Goal tab is never opened for a weekly or monthly goal, so the phone **Today** label in [BLK-001] is untested. `goalFailed: true` only asserts that the pill is hidden. Opening the Goal tab with a failed goal, or with `goal` still null, is untested. Desktop history paging is untested. The desktop journal tests use `kDesktopLayoutMinWidth + 400`, which never exercises the stacked desktop goal layout under 720.
 
 **Suggestion:** Add cases that:
