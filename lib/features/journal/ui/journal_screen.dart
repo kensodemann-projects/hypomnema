@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:hypomnema/core/constants/layout.dart';
 import 'package:hypomnema/core/theme/app_theme.dart';
+import 'package:hypomnema/features/goals/domain/calendar_period.dart';
 import 'package:hypomnema/features/goals/domain/journaling_goal.dart';
 import 'package:hypomnema/features/goals/domain/journaling_goal_view.dart';
 import 'package:hypomnema/features/journal/data/journal_entry_repository.dart';
@@ -11,6 +12,7 @@ import 'package:hypomnema/features/journal/domain/journal_list.dart';
 import 'package:hypomnema/features/journal/ui/journal_editor.dart';
 import 'package:hypomnema/features/journal/ui/journal_entry_detail.dart';
 import 'package:hypomnema/features/journal/ui/journal_entry_list.dart';
+import 'package:hypomnema/features/journal/ui/mood_swatch.dart';
 import 'package:hypomnema/shared/ui/empty_state.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,6 +22,16 @@ const _emptyMessage =
 const _emptyAction = 'Write your first entry';
 const _loadFailed = 'The entries could not be loaded.';
 const _privacyFailed = 'The entry could not be updated.';
+const _todayLabel = 'Today';
+const _streakLabel = 'Streak';
+const _longestLabel = 'Longest';
+const _currentStreakLabel = 'Current streak';
+const _longestStreakLabel = 'Longest streak';
+const _latestMoodLabel = 'Latest mood';
+const _currentGoalLabel = 'Current goal';
+const _historyLabel = 'History';
+const _showOlderPeriods = 'Show older periods';
+const _desktopGoalTwoColumnMinWidth = 720.0;
 
 class JournalScreen extends StatefulWidget {
   const JournalScreen({
@@ -50,6 +62,7 @@ class _JournalScreenState extends State<JournalScreen> {
   var _reportedWatchError = false;
   String? _selectedId;
   var _goalTabSelected = false;
+  var _historyPages = 1;
   var _contentRevealed = false;
   String? _revealEntryId;
   var _revealEntryPrivate = false;
@@ -72,6 +85,7 @@ class _JournalScreenState extends State<JournalScreen> {
       _contentRevealed = false;
       _revealEntryId = null;
       _revealEntryPrivate = false;
+      _historyPages = 1;
       _listenEntries();
     }
   }
@@ -429,17 +443,475 @@ class _JournalScreenState extends State<JournalScreen> {
     required bool desktop,
   }) {
     if (_goalTabSelected) {
-      return desktop ? _desktopGoalPane() : _phoneGoalPane();
+      return desktop
+          ? _desktopGoalPane(context, scheme)
+          : _phoneGoalPane(context, scheme);
     }
     return _entriesBody(context, scheme, desktop: desktop);
   }
 
-  Widget _phoneGoalPane() {
-    return const SizedBox.expand(key: Key('journal-goal-placeholder'));
+  Widget _phoneGoalPane(BuildContext context, ColorScheme scheme) {
+    return _goalPane(context, scheme, desktop: false);
   }
 
-  Widget _desktopGoalPane() {
-    return const SizedBox.expand(key: Key('journal-goal-placeholder'));
+  Widget _desktopGoalPane(BuildContext context, ColorScheme scheme) {
+    return _goalPane(context, scheme, desktop: true);
+  }
+
+  Widget _goalPane(
+    BuildContext context,
+    ColorScheme scheme, {
+    required bool desktop,
+  }) {
+    if (widget.goalFailed || _watchFailed) {
+      return const SizedBox.shrink();
+    }
+    final view = _pillView();
+    if (view == null) {
+      return const Center(
+        child: CircularProgressIndicator(key: Key('journal-goal-loading')),
+      );
+    }
+    final slice = journalingHistorySlice(view.history, pages: _historyPages);
+    final current = desktop
+        ? _desktopCurrentGoal(context, view)
+        : _phoneCurrentGoal(context, view);
+    final history = _historyCard(context, slice);
+    return SingleChildScrollView(
+      key: const Key('journal-goal-page'),
+      padding: desktop
+          ? const EdgeInsets.fromLTRB(28, 24, 28, 40)
+          : const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      child: desktop
+          ? LayoutBuilder(
+              builder: (context, constraints) {
+                if (constraints.maxWidth < _desktopGoalTwoColumnMinWidth) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 16,
+                    children: [current, history],
+                  );
+                }
+                return Align(
+                  alignment: Alignment.topCenter,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1180),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(width: 400, child: current),
+                        const SizedBox(width: 20),
+                        Expanded(child: history),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 16,
+              children: [current, history],
+            ),
+    );
+  }
+
+  Widget _phoneCurrentGoal(BuildContext context, JournalingGoalView view) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final colors = theme.extension<AppColors>()!;
+    return _goalCard(
+      context,
+      key: const Key('journal-goal-current'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  view.settingTitle,
+                  style: theme.textTheme.titleLarge,
+                ),
+              ),
+              if (view.loggedToday) _todayChip(theme, colors),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _progressTrack(context, view),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _stat(
+                  context,
+                  label: _todayLabel,
+                  value: '${view.entryCount} of ${view.targetCount}',
+                ),
+              ),
+              Expanded(
+                child: _stat(
+                  context,
+                  label: _streakLabel,
+                  value: view.currentStreakLabel,
+                ),
+              ),
+              Expanded(
+                child: _stat(
+                  context,
+                  label: _longestLabel,
+                  value: view.longestStreakLabel,
+                ),
+              ),
+            ],
+          ),
+          if (view.latestMood != null) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Text(
+                  _latestMoodLabel,
+                  style: theme.textTheme.labelMedium!.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                MoodSwatch(
+                  key: const Key('journal-goal-mood'),
+                  mood: view.latestMood!,
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _desktopCurrentGoal(BuildContext context, JournalingGoalView view) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final colors = theme.extension<AppColors>()!;
+    return _goalCard(
+      context,
+      key: const Key('journal-goal-current'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.edit_note, size: 20, color: scheme.primary),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  _currentGoalLabel,
+                  style: theme.textTheme.titleSmall,
+                ),
+              ),
+              if (view.loggedToday) _todayChip(theme, colors),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(view.settingTitle, style: theme.textTheme.headlineSmall),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                '${view.entryCount} of ${view.targetCount}',
+                style: theme.textTheme.headlineMedium,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                view.unit,
+                style: theme.textTheme.bodyMedium!.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          _progressTrack(context, view),
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 28,
+            runSpacing: 12,
+            crossAxisAlignment: WrapCrossAlignment.end,
+            children: [
+              _stat(
+                context,
+                label: _currentStreakLabel,
+                value: view.currentStreakLabel,
+              ),
+              _stat(
+                context,
+                label: _longestStreakLabel,
+                value: view.longestStreakLabel,
+              ),
+              if (view.latestMood != null)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      _latestMoodLabel,
+                      style: theme.textTheme.labelMedium!.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    MoodSwatch(
+                      key: const Key('journal-goal-mood'),
+                      mood: view.latestMood!,
+                    ),
+                  ],
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _historyCard(BuildContext context, JournalingHistorySlice slice) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final metrics = theme.extension<AppMetrics>()!;
+    return DecoratedBox(
+      key: const Key('journal-goal-history'),
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        border: Border.all(
+          color: scheme.outlineVariant,
+          width: metrics.borderWidth,
+        ),
+        borderRadius: BorderRadius.circular(metrics.cardRadius),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 10),
+            child: Row(
+              children: [
+                Icon(Icons.history, size: 20, color: scheme.primary),
+                const SizedBox(width: 10),
+                Text(_historyLabel, style: theme.textTheme.titleSmall),
+              ],
+            ),
+          ),
+          for (var i = 0; i < slice.rows.length; i++)
+            _historyRow(context, slice.rows[i], index: i),
+          if (slice.hasOlder)
+            DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border(
+                  top: BorderSide(
+                    color: scheme.outlineVariant,
+                    width: metrics.borderWidth,
+                  ),
+                ),
+              ),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
+                  child: TextButton(
+                    key: const Key('journal-goal-show-older'),
+                    onPressed: () => setState(() => _historyPages += 1),
+                    child: const Text(_showOlderPeriods),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _historyRow(
+    BuildContext context,
+    JournalingHistoryRow row, {
+    required int index,
+  }) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final metrics = theme.extension<AppMetrics>()!;
+    return DecoratedBox(
+      key: Key('journal-history-$index'),
+      decoration: BoxDecoration(
+        border: Border(
+          top: BorderSide(
+            color: scheme.outlineVariant,
+            width: metrics.borderWidth,
+          ),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
+        child: Row(
+          children: [
+            _resultIcon(context, row.verdict),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(row.primary, style: theme.textTheme.titleSmall),
+                  Text(
+                    row.secondary,
+                    style: theme.textTheme.bodySmall!.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Text(
+              row.trailing,
+              style: theme.textTheme.bodySmall!.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _resultIcon(BuildContext context, PeriodVerdict verdict) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final colors = theme.extension<AppColors>()!;
+    final (background, foreground, icon) = switch (verdict) {
+      PeriodVerdict.met => (
+        colors.successContainer,
+        colors.success,
+        Icons.check,
+      ),
+      PeriodVerdict.missed => (
+        scheme.errorContainer,
+        scheme.error,
+        Icons.close,
+      ),
+      PeriodVerdict.inProgress => (
+        colors.infoContainer,
+        colors.info,
+        Icons.pending,
+      ),
+      PeriodVerdict.partial || PeriodVerdict.interrupted => (
+        scheme.surfaceContainerHigh,
+        scheme.onSurfaceVariant,
+        Icons.content_cut,
+      ),
+    };
+    return DecoratedBox(
+      decoration: BoxDecoration(color: background, shape: BoxShape.circle),
+      child: SizedBox(
+        width: 28,
+        height: 28,
+        child: Icon(icon, size: 18, color: foreground),
+      ),
+    );
+  }
+
+  Widget _goalCard(
+    BuildContext context, {
+    required Key key,
+    required Widget child,
+  }) {
+    final scheme = Theme.of(context).colorScheme;
+    final metrics = Theme.of(context).extension<AppMetrics>()!;
+    return DecoratedBox(
+      key: key,
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        border: Border.all(
+          color: scheme.outlineVariant,
+          width: metrics.borderWidth,
+        ),
+        borderRadius: BorderRadius.circular(metrics.cardRadius),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+        child: child,
+      ),
+    );
+  }
+
+  Widget _stat(
+    BuildContext context, {
+    required String label,
+    required String value,
+  }) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: theme.textTheme.labelMedium!.copyWith(
+            color: scheme.onSurfaceVariant,
+          ),
+        ),
+        Text(value, style: theme.textTheme.titleLarge),
+      ],
+    );
+  }
+
+  Widget _todayChip(ThemeData theme, AppColors colors) {
+    return DecoratedBox(
+      key: const Key('journal-goal-today'),
+      decoration: BoxDecoration(
+        color: colors.successContainer,
+        borderRadius: BorderRadius.circular(100),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.check_circle, size: 15, color: colors.success),
+            const SizedBox(width: 4),
+            Text(
+              _todayLabel,
+              style: theme.textTheme.labelMedium!.copyWith(
+                color: colors.success,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _progressTrack(BuildContext context, JournalingGoalView view) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final colors = theme.extension<AppColors>()!;
+    final fraction = view.targetCount == 0
+        ? 0.0
+        : (view.entryCount / view.targetCount).clamp(0.0, 1.0);
+    return SizedBox(
+      key: const Key('journal-goal-progress'),
+      height: 8,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(4),
+        child: ColoredBox(
+          color: scheme.surfaceContainerHigh,
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: FractionallySizedBox(
+              widthFactor: fraction,
+              child: ColoredBox(
+                color: view.met ? colors.success : scheme.primary,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   JournalingGoalView? _pillView() {

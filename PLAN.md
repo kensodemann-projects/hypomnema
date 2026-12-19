@@ -33,7 +33,7 @@ Issue: [#76](https://github.com/kensodemann-projects/hypomnema/issues/76) (OPEN)
 | ----- | ---------- | ------ | ----------------------- |
 | 1     | [STEP-001] | complete | `lib/features/goals/domain/journaling_goal_view.dart`, then `test/features/goals/domain/journaling_goal_view_test.dart` |
 | 2     | [STEP-002] | complete | `lib/features/journal/ui/journal_screen.dart`, then `lib/app/shell.dart`, then `test/features/journal/ui/journal_screen_test.dart`, then `test/app/shell_test.dart` |
-| 3     | [STEP-003] |        | `lib/features/journal/ui/journal_screen.dart` (goal tab body), then `test/features/journal/ui/journal_screen_test.dart` |
+| 3     | [STEP-003] | complete | `lib/features/journal/ui/journal_screen.dart` (goal tab body), then `test/features/journal/ui/journal_screen_test.dart` |
 
 ## Commit gate
 
@@ -98,7 +98,7 @@ Keep responsive shells balanced (`_phoneLayout` / `_desktopLayout`). Widgets fro
 
 ## [STEP-003] Build the Journaling Goal page
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** Goal tab shows current setting and progress, current/longest streaks, latest mood, Today when an entry is dated today, and history newest first with Show older periods (+14); phone and desktop match the pill/tabs/current goal/history regions of `journaling-goal.html` (no change form).
 
