@@ -49,6 +49,8 @@ If the mock’s larger desktop title must stay, still use that same role on phon
 
 [CLN-003]
 
+**Status:** complete
+
 **Issue:** Private helpers are not ordered shells, then dispatch, then panes. After `_phoneLayout` and `_desktopLayout` the file builds headers and tabs, and `_journalBody` (the dispatch between Entries and the goal page) sits in the middle of the pane builders. `_entriesBody` is still further down, after the goal widgets.
 
 **Suggestion:** Keep the two shells first. Put `_journalBody` immediately after them. Then list header, tab, goal, and entries pane helpers. Both form factors already have symmetric pairs (`_phoneHeader` / `_desktopHeader`, `_phoneGoalPane` / `_desktopGoalPane`); keep that pairing.

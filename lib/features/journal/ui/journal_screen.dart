@@ -267,6 +267,19 @@ class _JournalScreenState extends State<JournalScreen> {
     );
   }
 
+  Widget _journalBody(
+    BuildContext context,
+    ColorScheme scheme, {
+    required bool desktop,
+  }) {
+    if (_goalTabSelected) {
+      return desktop
+          ? _desktopGoalPane(context, scheme)
+          : _phoneGoalPane(context, scheme);
+    }
+    return _entriesBody(context, scheme, desktop: desktop);
+  }
+
   Widget _phoneHeader(BuildContext context, ColorScheme scheme) {
     final theme = Theme.of(context);
     final metrics = theme.extension<AppMetrics>()!;
@@ -333,6 +346,63 @@ class _JournalScreenState extends State<JournalScreen> {
                 onPressed: () => _openEditor(context),
                 icon: const Icon(Icons.edit),
                 label: const Text('Write'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  JournalingGoalView? _pillView() {
+    final goal = widget.goal;
+    final entries = _cachedEntries;
+    if (widget.goalFailed || goal == null || entries == null || _watchFailed) {
+      return null;
+    }
+    return journalingGoalView(
+      goal: goal,
+      now: widget.clock(),
+      entries: [
+        for (final entry in entries)
+          JournalingGoalEntry(
+            localDateTime: entry.localDateTime,
+            createdAt: entry.createdAt,
+            mood: entry.mood,
+          ),
+      ],
+    );
+  }
+
+  Widget _goalPill(BuildContext context, JournalingGoalView view) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final colors = theme.extension<AppColors>()!;
+    final foreground = view.met ? colors.success : scheme.onSurfaceVariant;
+    final background = view.met
+        ? colors.successContainer
+        : scheme.surfaceContainerHigh;
+    return Material(
+      color: background,
+      borderRadius: BorderRadius.circular(100),
+      child: InkWell(
+        key: const Key('journal-goal-pill'),
+        borderRadius: BorderRadius.circular(100),
+        onTap: () => setState(() => _goalTabSelected = true),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                view.met ? Icons.check_circle : Icons.radio_button_unchecked,
+                size: 16,
+                color: foreground,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                view.pillLabel,
+                style: theme.textTheme.labelLarge!.copyWith(color: foreground),
               ),
             ],
           ),
@@ -473,19 +543,6 @@ class _JournalScreenState extends State<JournalScreen> {
         ),
       ),
     );
-  }
-
-  Widget _journalBody(
-    BuildContext context,
-    ColorScheme scheme, {
-    required bool desktop,
-  }) {
-    if (_goalTabSelected) {
-      return desktop
-          ? _desktopGoalPane(context, scheme)
-          : _phoneGoalPane(context, scheme);
-    }
-    return _entriesBody(context, scheme, desktop: desktop);
   }
 
   Widget _phoneGoalPane(BuildContext context, ColorScheme scheme) {
@@ -954,63 +1011,6 @@ class _JournalScreenState extends State<JournalScreen> {
     );
   }
 
-  JournalingGoalView? _pillView() {
-    final goal = widget.goal;
-    final entries = _cachedEntries;
-    if (widget.goalFailed || goal == null || entries == null || _watchFailed) {
-      return null;
-    }
-    return journalingGoalView(
-      goal: goal,
-      now: widget.clock(),
-      entries: [
-        for (final entry in entries)
-          JournalingGoalEntry(
-            localDateTime: entry.localDateTime,
-            createdAt: entry.createdAt,
-            mood: entry.mood,
-          ),
-      ],
-    );
-  }
-
-  Widget _goalPill(BuildContext context, JournalingGoalView view) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final colors = theme.extension<AppColors>()!;
-    final foreground = view.met ? colors.success : scheme.onSurfaceVariant;
-    final background = view.met
-        ? colors.successContainer
-        : scheme.surfaceContainerHigh;
-    return Material(
-      color: background,
-      borderRadius: BorderRadius.circular(100),
-      child: InkWell(
-        key: const Key('journal-goal-pill'),
-        borderRadius: BorderRadius.circular(100),
-        onTap: () => setState(() => _goalTabSelected = true),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                view.met ? Icons.check_circle : Icons.radio_button_unchecked,
-                size: 16,
-                color: foreground,
-              ),
-              const SizedBox(width: 6),
-              Text(
-                view.pillLabel,
-                style: theme.textTheme.labelLarge!.copyWith(color: foreground),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _entriesBody(
     BuildContext context,
     ColorScheme scheme, {
@@ -1137,6 +1137,38 @@ class _JournalScreenState extends State<JournalScreen> {
     );
   }
 
+  Widget _desktopDetailPane(BuildContext context, List<JournalEntry> entries) {
+    final metrics = Theme.of(context).extension<AppMetrics>()!;
+    return Padding(
+      key: const Key('journal-detail-pane'),
+      padding: const EdgeInsets.fromLTRB(32, 24, 32, 48),
+      child: entries.isEmpty
+          ? CustomScrollView(
+              slivers: [
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: metrics.paneWidth),
+                      child: EmptyState(
+                        key: const Key('journal-empty'),
+                        icon: Icons.edit_note,
+                        iconSize: 48,
+                        title: _emptyTitle,
+                        message: _emptyMessage,
+                        actionLabel: _emptyAction,
+                        actionIcon: Icons.edit,
+                        onAction: () => _openEditor(context),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            )
+          : _selectedDetail(context, entries),
+    );
+  }
+
   Widget _selectedDetail(BuildContext context, List<JournalEntry> entries) {
     final entry = entries.firstWhere((entry) => entry.id == _selectedId);
     final note = journalEditableUntilNote(
@@ -1186,38 +1218,6 @@ class _JournalScreenState extends State<JournalScreen> {
     );
     _revealEntryId = entry?.id;
     _revealEntryPrivate = entry?.private ?? false;
-  }
-
-  Widget _desktopDetailPane(BuildContext context, List<JournalEntry> entries) {
-    final metrics = Theme.of(context).extension<AppMetrics>()!;
-    return Padding(
-      key: const Key('journal-detail-pane'),
-      padding: const EdgeInsets.fromLTRB(32, 24, 32, 48),
-      child: entries.isEmpty
-          ? CustomScrollView(
-              slivers: [
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(maxWidth: metrics.paneWidth),
-                      child: EmptyState(
-                        key: const Key('journal-empty'),
-                        icon: Icons.edit_note,
-                        iconSize: 48,
-                        title: _emptyTitle,
-                        message: _emptyMessage,
-                        actionLabel: _emptyAction,
-                        actionIcon: Icons.edit,
-                        onAction: () => _openEditor(context),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            )
-          : _selectedDetail(context, entries),
-    );
   }
 
   @override
