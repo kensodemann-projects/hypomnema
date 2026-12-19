@@ -2,17 +2,37 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hypomnema/app/dashboard_screen.dart';
+import 'package:hypomnema/app/shell.dart';
 import 'package:hypomnema/core/constants/layout.dart';
 import 'package:hypomnema/core/theme/app_theme.dart';
+import 'package:hypomnema/features/auth/data/auth_service.dart';
 import 'package:hypomnema/features/goals/domain/journaling_goal.dart';
 import 'package:hypomnema/features/journal/domain/journal_entry.dart';
 import 'package:hypomnema/features/journal/ui/journal_editor.dart';
 import 'package:hypomnema/features/journal/ui/mood_swatch.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../helpers/fake_goal_repository.dart';
 import '../helpers/fake_journal_entry_repository.dart';
 import '../helpers/fake_prompt_repository.dart';
 import '../helpers/viewport.dart';
+
+class _FakeAuthService implements AuthService {
+  @override
+  Stream<bool> get signedIn => const Stream.empty();
+
+  @override
+  Future<void> signInWithEmailAndPassword({
+    required String email,
+    required String password,
+  }) async {}
+
+  @override
+  Future<void> sendPasswordResetEmail({required String email}) async {}
+
+  @override
+  Future<void> signOut() async {}
+}
 
 final _saturday = DateTime(2026, 11, 14, 12);
 final _phone = Size(kDesktopLayoutMinWidth - 200, 800);
@@ -324,6 +344,80 @@ void main() {
       hold.complete();
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('journaling-panel')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Given a saved journaling goal change, when Dashboard is shown, then the panel uses the new setting and count',
+    (tester) async {
+      var goal = JournalingGoal.restore(
+        count: 1,
+        period: 'day',
+        startDate: '2026-11-01',
+      );
+      final goals = FakeGoalRepository(clock: () => _saturday)
+        ..savedGoal = goal;
+      final entries = FakeJournalEntryRepository(
+        entries: [
+          for (var day = 1; day <= 14; day++)
+            JournalEntry.restore(
+              id: 'nov-$day',
+              subject: 'Day $day',
+              mood: 3,
+              text: 'Note',
+              private: false,
+              localDateTime:
+                  '2026-11-${day.toString().padLeft(2, '0')}T12:00:00',
+              createdAt: DateTime.utc(2026, 11, day, 18),
+            ),
+        ],
+      );
+      setLogicalViewportSize(tester, _phone);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: StatefulBuilder(
+            builder: (context, setState) {
+              return Shell(
+                authService: _FakeAuthService(),
+                journalEntries: entries,
+                prompts: FakePromptRepository(),
+                goal: goal,
+                goalFailed: false,
+                goals: goals,
+                clock: () => _saturday,
+                onGoalChanged: (saved) => setState(() => goal = saved),
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Journal'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('journal-tab-goal')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('journal-goal-times')), '20');
+      await tester.tap(find.text('Month'));
+      await tester.pump();
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('journal-goal-save-change')),
+        300,
+        scrollable: find
+            .descendant(
+              of: find.byKey(const Key('journal-goal-page')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.tap(find.byKey(const Key('journal-goal-save-change')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Dashboard'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Journal 20 times per month'), findsOneWidget);
+      expect(find.text('14 of 20'), findsOneWidget);
+      expect(find.text('this month'), findsOneWidget);
     },
   );
 }

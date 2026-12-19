@@ -148,6 +148,13 @@ class _SignedInShellState extends State<_SignedInShell> {
       prompts: widget.prompts,
       goal: _goal,
       goalFailed: _goalFailed,
+      goals: widget.goals,
+      onGoalChanged: (goal) {
+        setState(() {
+          _goal = goal;
+          _goalFailed = false;
+        });
+      },
     );
   }
 }

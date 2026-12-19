@@ -1,6 +1,7 @@
 import 'package:hypomnema/app/dashboard_screen.dart';
 import 'package:hypomnema/core/constants/layout.dart';
 import 'package:hypomnema/features/auth/data/auth_service.dart';
+import 'package:hypomnema/features/goals/data/goal_repository.dart';
 import 'package:hypomnema/features/goals/domain/journaling_goal.dart';
 import 'package:hypomnema/features/journal/data/journal_entry_repository.dart';
 import 'package:hypomnema/features/journal/data/prompt_repository.dart';
@@ -27,6 +28,8 @@ class Shell extends StatefulWidget {
     required this.prompts,
     required this.goal,
     required this.goalFailed,
+    required this.goals,
+    this.onGoalChanged,
     this.clock = _currentTime,
     super.key,
   });
@@ -36,6 +39,8 @@ class Shell extends StatefulWidget {
   final PromptRepository prompts;
   final JournalingGoal? goal;
   final bool goalFailed;
+  final GoalRepository goals;
+  final ValueChanged<JournalingGoal>? onGoalChanged;
   final DateTime Function() clock;
 
   static DateTime _currentTime() => DateTime.now();
@@ -110,6 +115,8 @@ class _ShellState extends State<Shell> {
           prompts: widget.prompts,
           goal: widget.goal,
           goalFailed: widget.goalFailed,
+          goals: widget.goals,
+          onGoalChanged: widget.onGoalChanged,
           clock: widget.clock,
         ),
       ),

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:hypomnema/core/constants/layout.dart';
 import 'package:hypomnema/core/theme/app_theme.dart';
+import 'package:hypomnema/features/goals/data/goal_repository.dart';
 import 'package:hypomnema/features/goals/domain/calendar_period.dart';
 import 'package:hypomnema/features/goals/domain/journaling_goal.dart';
 import 'package:hypomnema/features/goals/domain/journaling_goal_view.dart';
@@ -14,6 +15,7 @@ import 'package:hypomnema/features/journal/ui/journal_entry_detail.dart';
 import 'package:hypomnema/features/journal/ui/journal_entry_list.dart';
 import 'package:hypomnema/features/journal/ui/mood_swatch.dart';
 import 'package:hypomnema/shared/ui/empty_state.dart';
+import 'package:hypomnema/shared/ui/form_fields.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _emptyTitle = 'Start your journal';
@@ -32,6 +34,12 @@ const _latestMoodLabel = 'Latest mood';
 const _currentGoalLabel = 'Current goal';
 const _historyLabel = 'History';
 const _showOlderPeriods = 'Show older periods';
+const _changeGoalLabel = 'Change goal';
+const _timesLabel = 'Times';
+const _perLabel = 'Per';
+const _resetLabel = 'Reset';
+const _saveChangeLabel = 'Save change';
+const _goalSaveFailed = 'The journaling goal could not be saved.';
 
 String _capitalizeFirstWord(String value) {
   if (value.isEmpty) {
@@ -46,6 +54,8 @@ class JournalScreen extends StatefulWidget {
     required this.prompts,
     this.goal,
     this.goalFailed = false,
+    this.goals,
+    this.onGoalChanged,
     this.clock = _currentTime,
     super.key,
   });
@@ -54,6 +64,8 @@ class JournalScreen extends StatefulWidget {
   final PromptRepository prompts;
   final JournalingGoal? goal;
   final bool goalFailed;
+  final GoalRepository? goals;
+  final ValueChanged<JournalingGoal>? onGoalChanged;
   final DateTime Function() clock;
 
   static DateTime _currentTime() => DateTime.now();
@@ -75,10 +87,17 @@ class _JournalScreenState extends State<JournalScreen> {
   String? _revealEntryId;
   var _revealEntryPrivate = false;
   var _privacyUpdating = false;
+  late final TextEditingController _timesController;
+  late JournalingPeriod _draftPeriod;
+  var _savingGoal = false;
 
   @override
   void initState() {
     super.initState();
+    _timesController = TextEditingController(
+      text: widget.goal?.count.toString() ?? '',
+    );
+    _draftPeriod = widget.goal?.period ?? JournalingPeriod.day;
     _listenEntries();
     _reportGoalError();
   }
@@ -101,12 +120,22 @@ class _JournalScreenState extends State<JournalScreen> {
       _reportedGoalError = false;
       _reportGoalError();
     }
+    if (widget.goal != oldWidget.goal) {
+      _syncFormFromGoal();
+    }
   }
 
   @override
   void dispose() {
     _subscription?.cancel();
+    _timesController.dispose();
     super.dispose();
+  }
+
+  void _syncFormFromGoal() {
+    final goal = widget.goal;
+    _timesController.text = goal?.count.toString() ?? '';
+    _draftPeriod = goal?.period ?? JournalingPeriod.day;
   }
 
   void _listenEntries() {
@@ -354,7 +383,9 @@ class _JournalScreenState extends State<JournalScreen> {
     );
   }
 
-  JournalingGoalView? _pillView() {
+  JournalingGoalView? _pillView() => _goalView(desktop: false);
+
+  JournalingGoalView? _goalView({required bool desktop}) {
     final goal = widget.goal;
     final entries = _cachedEntries;
     if (widget.goalFailed || goal == null || entries == null || _watchFailed) {
@@ -363,6 +394,7 @@ class _JournalScreenState extends State<JournalScreen> {
     return journalingGoalView(
       goal: goal,
       now: widget.clock(),
+      desktop: desktop,
       entries: [
         for (final entry in entries)
           JournalingGoalEntry(
@@ -561,7 +593,7 @@ class _JournalScreenState extends State<JournalScreen> {
     if (widget.goalFailed || _watchFailed) {
       return const SizedBox.shrink();
     }
-    final view = _pillView();
+    final view = _goalView(desktop: desktop);
     if (view == null) {
       return const Center(
         child: CircularProgressIndicator(key: Key('journal-goal-loading')),
@@ -571,6 +603,9 @@ class _JournalScreenState extends State<JournalScreen> {
     final current = desktop
         ? _desktopCurrentGoal(context, view)
         : _phoneCurrentGoal(context, view);
+    final change = desktop
+        ? _desktopChangeGoal(context)
+        : _phoneChangeGoal(context);
     final history = _historyCard(context, slice);
     return SingleChildScrollView(
       key: const Key('journal-goal-page'),
@@ -584,7 +619,7 @@ class _JournalScreenState extends State<JournalScreen> {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: 16,
-                    children: [current, history],
+                    children: [current, change, history],
                   );
                 }
                 return Align(
@@ -596,7 +631,14 @@ class _JournalScreenState extends State<JournalScreen> {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        SizedBox(width: 400, child: current),
+                        SizedBox(
+                          width: 400,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: 16,
+                            children: [current, change],
+                          ),
+                        ),
                         const SizedBox(width: 20),
                         Expanded(child: history),
                       ],
@@ -608,7 +650,7 @@ class _JournalScreenState extends State<JournalScreen> {
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 16,
-              children: [current, history],
+              children: [current, change, history],
             ),
     );
   }
@@ -770,6 +812,205 @@ class _JournalScreenState extends State<JournalScreen> {
     );
   }
 
+  Widget _phoneChangeGoal(BuildContext context) {
+    return _changeGoalCard(context, desktop: false);
+  }
+
+  Widget _desktopChangeGoal(BuildContext context) {
+    return _changeGoalCard(context, desktop: true);
+  }
+
+  Widget _changeGoalCard(BuildContext context, {required bool desktop}) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final preview = _previewText(desktop: desktop);
+    final canSave = _canSave && widget.goals != null && !_savingGoal;
+    return _goalCard(
+      context,
+      key: const Key('journal-goal-change'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.tune, size: 20, color: scheme.primary),
+              const SizedBox(width: 10),
+              Text(_changeGoalLabel, style: theme.textTheme.titleSmall),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              SizedBox(
+                width: desktop ? 96 : 80,
+                child: OutlineTextField(
+                  label: _timesLabel,
+                  fieldKey: const Key('journal-goal-times'),
+                  controller: _timesController,
+                  keyboardType: TextInputType.number,
+                  onChanged: (_) => setState(() {}),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: LabeledField(
+                  label: _perLabel,
+                  child: _periodButtons(desktop: desktop),
+                ),
+              ),
+            ],
+          ),
+          if (preview != null) ...[
+            const SizedBox(height: 12),
+            DecoratedBox(
+              key: const Key('journal-goal-preview'),
+              decoration: BoxDecoration(
+                color: theme.extension<AppColors>()!.infoContainer,
+                borderRadius: BorderRadius.circular(
+                  theme.extension<AppMetrics>()!.cardRadius,
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.info,
+                      size: 20,
+                      color: theme.extension<AppColors>()!.info,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(preview, style: theme.textTheme.bodyMedium),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              TextButton(
+                key: const Key('journal-goal-reset'),
+                onPressed: _savingGoal ? null : _resetForm,
+                child: const Text(_resetLabel),
+              ),
+              const SizedBox(width: 8),
+              FilledButton(
+                key: const Key('journal-goal-save-change'),
+                onPressed: canSave ? _saveChange : null,
+                child: const Text(_saveChangeLabel),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _periodButtons({required bool desktop}) {
+    return SegmentedButton<JournalingPeriod>(
+      key: const Key('journal-goal-period'),
+      segments: const [
+        ButtonSegment(value: JournalingPeriod.day, label: Text('Day')),
+        ButtonSegment(value: JournalingPeriod.week, label: Text('Week')),
+        ButtonSegment(value: JournalingPeriod.month, label: Text('Month')),
+      ],
+      selected: {_draftPeriod},
+      showSelectedIcon: false,
+      expandedInsets: desktop ? null : EdgeInsets.zero,
+      style: const ButtonStyle(
+        visualDensity: VisualDensity.compact,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+      onSelectionChanged: (selected) {
+        setState(() => _draftPeriod = selected.single);
+      },
+    );
+  }
+
+  int? get _parsedCount {
+    final raw = _timesController.text.trim();
+    if (raw.isEmpty || raw.contains('.') || raw.contains(',')) {
+      return null;
+    }
+    final count = int.tryParse(raw);
+    if (count == null || count < 1) {
+      return null;
+    }
+    return count;
+  }
+
+  bool get _canSave {
+    final goal = widget.goal;
+    final count = _parsedCount;
+    if (goal == null || count == null) {
+      return false;
+    }
+    return count != goal.count || _draftPeriod != goal.period;
+  }
+
+  String? _previewText({required bool desktop}) {
+    final goal = widget.goal;
+    final entries = _cachedEntries;
+    final count = _parsedCount;
+    if (goal == null || entries == null || count == null || !_canSave) {
+      return null;
+    }
+    return _changePreview(
+      goal: goal,
+      count: count,
+      period: _draftPeriod,
+      now: widget.clock(),
+      entryDates: [
+        for (final entry in entries)
+          calendarDateFromDateTime(entry.localDateTime),
+      ],
+      desktop: desktop,
+    );
+  }
+
+  void _resetForm() {
+    setState(_syncFormFromGoal);
+  }
+
+  Future<void> _saveChange() async {
+    final goals = widget.goals;
+    final count = _parsedCount;
+    if (goals == null || count == null || !_canSave) {
+      return;
+    }
+    setState(() => _savingGoal = true);
+    try {
+      final saved = await goals.saveJournalingGoalChange(
+        count: count,
+        period: _draftPeriod,
+      );
+      if (!mounted) {
+        return;
+      }
+      widget.onGoalChanged?.call(saved);
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          behavior: SnackBarBehavior.floating,
+          content: Text(_goalSaveFailed),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _savingGoal = false);
+      }
+    }
+  }
+
   Widget _historyCard(BuildContext context, JournalingHistorySlice slice) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
@@ -846,32 +1087,51 @@ class _JournalScreenState extends State<JournalScreen> {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
-        child: Row(
-          children: [
-            _resultIcon(context, row.verdict),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        child: row.kind == JournalingHistoryRowKind.marker
+            ? Row(
                 children: [
-                  Text(row.primary, style: theme.textTheme.titleSmall),
+                  Icon(
+                    Icons.swap_vert,
+                    size: 20,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      row.primary,
+                      style: theme.textTheme.bodyMedium!.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ],
+              )
+            : Row(
+                children: [
+                  _resultIcon(context, row.verdict!),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(row.primary, style: theme.textTheme.titleSmall),
+                        Text(
+                          row.secondary,
+                          style: theme.textTheme.bodySmall!.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                   Text(
-                    row.secondary,
+                    row.trailing,
                     style: theme.textTheme.bodySmall!.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),
                   ),
                 ],
               ),
-            ),
-            Text(
-              row.trailing,
-              style: theme.textTheme.bodySmall!.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -1526,4 +1786,290 @@ String? _reconcileJournalSelection(
     return current;
   }
   return entries.first.id;
+}
+
+int _periodRank(JournalingPeriod period) {
+  return switch (period) {
+    JournalingPeriod.day => 0,
+    JournalingPeriod.week => 1,
+    JournalingPeriod.month => 2,
+  };
+}
+
+String _changePreview({
+  required JournalingGoal goal,
+  required int count,
+  required JournalingPeriod period,
+  required DateTime now,
+  required List<String> entryDates,
+  required bool desktop,
+}) {
+  final local = now.toLocal();
+  final today = _previewDate(local);
+  final yesterday = _previewDate(
+    DateTime(local.year, local.month, local.day - 1),
+  );
+  final setting = _previewSetting(count, period);
+  final historyWord = desktop ? 'your history' : 'history';
+  final sentences = <String>['Takes effect today.'];
+  if (period == goal.period) {
+    sentences.add(
+      _countOnlyPreview(period: period, today: local, setting: setting),
+    );
+    sentences.add(_earlierStay(period, historyWord));
+    return sentences.join(' ');
+  }
+  if (_periodRank(period) > _periodRank(goal.period)) {
+    final newPeriod = calendarPeriodContaining(date: today, period: period);
+    final since = newPeriod.startDate.compareTo(goal.startDate) < 0
+        ? goal.startDate
+        : newPeriod.startDate;
+    final counted = _countPreviewEntries(
+      entryDates: entryDates,
+      fromDate: since,
+      throughDate: today,
+    );
+    final newPeriodLabel = _newPeriodLabel(period, local);
+    final entryPhrase = counted == 1 ? '1 entry' : '$counted entries';
+    if (desktop) {
+      sentences.add(
+        '$newPeriodLabel will be judged against $setting, and the $entryPhrase you\'ve made since ${_previewMonthDay(since, local.year)} count toward it.',
+      );
+    } else {
+      sentences.add(
+        '$newPeriodLabel will be judged against $setting, counting the $entryPhrase since ${_previewMonthDay(since, local.year)}.',
+      );
+    }
+    final leftover = _leftoverRange(
+      goal: goal,
+      nextPeriod: period,
+      today: today,
+      nowYear: local.year,
+      desktop: desktop,
+    );
+    if (leftover != null) {
+      sentences.add(
+        '$leftover stays as an interrupted ${_periodWord(goal.period)}.',
+      );
+    }
+    sentences.add(
+      '${_oldPeriodResults(goal.period)} through ${_previewMonthDay(yesterday, local.year)} stay in $historyWord.',
+    );
+    return sentences.join(' ');
+  }
+
+  final currentLabel = _currentPeriodLabel(period, local);
+  sentences.add(
+    '$currentLabel will be judged against $setting, counting entries from ${_previewMonthDay(today, local.year)}.',
+  );
+  final interrupted = _interruptedRange(
+    goal: goal,
+    today: today,
+    nowYear: local.year,
+    desktop: desktop,
+  );
+  if (interrupted != null) {
+    sentences.add('$interrupted stays in history as interrupted.');
+  }
+  return sentences.join(' ');
+}
+
+String _countOnlyPreview({
+  required JournalingPeriod period,
+  required DateTime today,
+  required String setting,
+}) {
+  return switch (period) {
+    JournalingPeriod.day => 'Today will be judged against $setting.',
+    JournalingPeriod.week => 'This week will be judged against $setting.',
+    JournalingPeriod.month =>
+      '${_monthName(today.month)} will be judged against $setting.',
+  };
+}
+
+String _earlierStay(JournalingPeriod period, String historyWord) {
+  return switch (period) {
+    JournalingPeriod.day => 'Earlier days stay in $historyWord.',
+    JournalingPeriod.week => 'Earlier weeks stay in $historyWord.',
+    JournalingPeriod.month => 'Earlier months stay in $historyWord.',
+  };
+}
+
+String _previewSetting(int count, JournalingPeriod period) {
+  if (count == 1) {
+    return 'once per ${_periodWord(period)}';
+  }
+  return '$count per ${_periodWord(period)}';
+}
+
+String _periodWord(JournalingPeriod period) {
+  return switch (period) {
+    JournalingPeriod.day => 'day',
+    JournalingPeriod.week => 'week',
+    JournalingPeriod.month => 'month',
+  };
+}
+
+String _oldPeriodResults(JournalingPeriod period) {
+  return switch (period) {
+    JournalingPeriod.day => 'Daily results',
+    JournalingPeriod.week => 'Weekly results',
+    JournalingPeriod.month => 'Monthly results',
+  };
+}
+
+String _newPeriodLabel(JournalingPeriod period, DateTime today) {
+  return switch (period) {
+    JournalingPeriod.day => 'Today',
+    JournalingPeriod.week =>
+      'the week of ${_previewMonthDay(_previewDate(_calendarWeekStart(today)), today.year)}',
+    JournalingPeriod.month => _monthName(today.month),
+  };
+}
+
+DateTime _calendarWeekStart(DateTime today) {
+  final period = calendarPeriodContaining(
+    date: _previewDate(today),
+    period: JournalingPeriod.week,
+  );
+  return DateTime(
+    int.parse(period.startDate.substring(0, 4)),
+    int.parse(period.startDate.substring(5, 7)),
+    int.parse(period.startDate.substring(8, 10)),
+  );
+}
+
+String _currentPeriodLabel(JournalingPeriod period, DateTime today) {
+  return switch (period) {
+    JournalingPeriod.day => 'Today',
+    JournalingPeriod.week => 'This week',
+    JournalingPeriod.month => _monthName(today.month),
+  };
+}
+
+String? _leftoverRange({
+  required JournalingGoal goal,
+  required JournalingPeriod nextPeriod,
+  required String today,
+  required int nowYear,
+  required bool desktop,
+}) {
+  final oldPeriod = calendarPeriodContaining(date: today, period: goal.period);
+  final newPeriod = calendarPeriodContaining(date: today, period: nextPeriod);
+  final leftoverEnd = _previewDate(
+    DateTime(
+      int.parse(newPeriod.startDate.substring(0, 4)),
+      int.parse(newPeriod.startDate.substring(5, 7)),
+      int.parse(newPeriod.startDate.substring(8, 10)) - 1,
+    ),
+  );
+  final leftoverStart = oldPeriod.startDate.compareTo(goal.startDate) < 0
+      ? goal.startDate
+      : oldPeriod.startDate;
+  if (leftoverStart.compareTo(leftoverEnd) > 0) {
+    return null;
+  }
+  return _rangeLabel(leftoverStart, leftoverEnd, nowYear, desktop);
+}
+
+String? _interruptedRange({
+  required JournalingGoal goal,
+  required String today,
+  required int nowYear,
+  required bool desktop,
+}) {
+  final oldPeriod = calendarPeriodContaining(date: today, period: goal.period);
+  final end = _previewDate(
+    DateTime(
+      int.parse(today.substring(0, 4)),
+      int.parse(today.substring(5, 7)),
+      int.parse(today.substring(8, 10)) - 1,
+    ),
+  );
+  final start = oldPeriod.startDate.compareTo(goal.startDate) < 0
+      ? goal.startDate
+      : oldPeriod.startDate;
+  if (start.compareTo(end) > 0) {
+    return null;
+  }
+  return _rangeLabel(start, end, nowYear, desktop);
+}
+
+String _rangeLabel(
+  String startDate,
+  String endDate,
+  int nowYear,
+  bool desktop,
+) {
+  if (startDate == endDate) {
+    return _previewMonthDay(startDate, nowYear);
+  }
+  final start = _previewMonthDay(startDate, nowYear);
+  final end = _previewMonthDay(endDate, nowYear);
+  final sameMonth = startDate.substring(0, 7) == endDate.substring(0, 7);
+  if (sameMonth && !desktop) {
+    return '$start – ${int.parse(endDate.substring(8, 10))}';
+  }
+  return '$start – $end';
+}
+
+int _countPreviewEntries({
+  required List<String> entryDates,
+  required String fromDate,
+  required String throughDate,
+}) {
+  var count = 0;
+  for (final date in entryDates) {
+    if (date.compareTo(fromDate) >= 0 && date.compareTo(throughDate) <= 0) {
+      count += 1;
+    }
+  }
+  return count;
+}
+
+String _previewDate(DateTime local) {
+  String two(int value) => value.toString().padLeft(2, '0');
+  return '${local.year.toString().padLeft(4, '0')}-${two(local.month)}-${two(local.day)}';
+}
+
+String _previewMonthDay(String date, int nowYear) {
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+  final year = int.parse(date.substring(0, 4));
+  final month = int.parse(date.substring(5, 7));
+  final day = int.parse(date.substring(8, 10));
+  if (year == nowYear) {
+    return '${months[month - 1]} $day';
+  }
+  return '${months[month - 1]} $day, $year';
+}
+
+String _monthName(int month) {
+  const months = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
+  return months[month - 1];
 }

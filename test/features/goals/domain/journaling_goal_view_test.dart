@@ -760,6 +760,126 @@ void main() {
     expect(view.history[1].verdict, PeriodVerdict.partial);
   });
 
+  test('Given daily journaling through Nov 15, when the view is built after a monthly change, then November is current and earlier days keep daily titles', () {
+    // Given
+    final goal = JournalingGoal.restore(
+      count: 20,
+      period: 'month',
+      startDate: '2026-11-01',
+      changes: [
+        {'count': 1, 'period': 'day', 'effectiveDate': '2026-11-01'},
+        {'count': 20, 'period': 'month', 'effectiveDate': '2026-11-15'},
+      ],
+    );
+    final entries = [
+      for (var day = 1; day <= 15; day++)
+        _dated('2026-11-${day.toString().padLeft(2, '0')}'),
+    ];
+
+    // When
+    final view = journalingGoalView(
+      goal: goal,
+      now: DateTime(2026, 11, 15, 12),
+      entries: entries,
+    );
+
+    // Then
+    expect(view.pillLabel, '15 of 20 this month');
+    expect(view.settingTitle, '20 times per month');
+    expect(view.currentStreakLabel, '0 months');
+    expect(view.longestStreakLabel, '0 months');
+    expect(view.history.first.primary, 'November');
+    expect(view.history.first.secondary, 'In progress');
+    expect(view.history.first.trailing, '15 of 20');
+    expect(view.history[1].kind, JournalingHistoryRowKind.marker);
+    expect(
+      view.history[1].primary,
+      'Goal changed to 20 times per month on Nov 15',
+    );
+    expect(view.history[2].primary, 'Sat, Nov 14 (1/day)');
+    expect(view.history[2].trailing, '1 of 1');
+  });
+
+  test('Given a monthly-to-daily change on Nov 15, when the view is built, then phone and desktop interrupted copy match the contract', () {
+    // Given
+    final goal = JournalingGoal.restore(
+      count: 1,
+      period: 'day',
+      startDate: '2026-11-01',
+      changes: [
+        {'count': 20, 'period': 'month', 'effectiveDate': '2026-11-01'},
+        {'count': 1, 'period': 'day', 'effectiveDate': '2026-11-15'},
+      ],
+    );
+    final entries = [
+      for (var day = 1; day <= 12; day++)
+        _dated('2026-11-${day.toString().padLeft(2, '0')}'),
+    ];
+    final now = DateTime(2026, 11, 15, 12);
+
+    // When
+    final phone = journalingGoalView(goal: goal, now: now, entries: entries);
+    final desktop = journalingGoalView(
+      goal: goal,
+      now: now,
+      entries: entries,
+      desktop: true,
+    );
+
+    // Then
+    expect(phone.pillLabel, '0 of 1 today');
+    expect(phone.currentStreakLabel, '0 days');
+    expect(phone.history.first.primary, 'Today, Nov 15');
+    expect(phone.history[1].kind, JournalingHistoryRowKind.marker);
+    expect(phone.history[1].primary, 'Goal changed to once per day on Nov 15');
+    expect(phone.history[2].primary, 'Nov 1 – 14 (20 per month)');
+    expect(phone.history[2].secondary, 'Interrupted by change');
+    expect(phone.history[2].trailing, '12 entries');
+    expect(phone.history[2].verdict, PeriodVerdict.interrupted);
+    expect(desktop.history[2].primary, 'Nov 1 – Nov 14 (20 per month)');
+    expect(
+      desktop.history[2].secondary,
+      'Interrupted by change · neither met nor missed',
+    );
+    expect(desktop.history[2].trailing, '12 entries');
+  });
+
+  test('Given a weekly-to-daily change, when the phone view is built, then earlier weeks use the short setting suffix', () {
+    // Given
+    final goal = JournalingGoal.restore(
+      count: 1,
+      period: 'day',
+      startDate: '2026-10-11',
+      changes: [
+        {'count': 3, 'period': 'week', 'effectiveDate': '2026-10-11'},
+        {'count': 1, 'period': 'day', 'effectiveDate': '2026-11-04'},
+      ],
+    );
+
+    // When
+    final view = journalingGoalView(
+      goal: goal,
+      now: DateTime(2026, 11, 14, 12),
+      entries: [
+        _dated('2026-10-11'),
+        _dated('2026-10-12'),
+        _dated('2026-10-13'),
+        _dated('2026-11-01'),
+        _dated('2026-11-02'),
+      ],
+    );
+
+    // Then
+    expect(
+      view.history.any((row) => row.primary == 'Week of Oct 25 (3/wk)'),
+      isTrue,
+    );
+    expect(
+      view.history.any((row) => row.primary == 'Nov 1 – 3 (3 per week)'),
+      isTrue,
+    );
+  });
+
   test('Given history remains, when pages is below 1, then the slice is empty and older periods still remain', () {
     // Given
     final goal = JournalingGoal.create(now: saturday);

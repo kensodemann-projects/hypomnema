@@ -98,6 +98,14 @@ class ThrowingGoalRepository implements GoalRepository {
   Future<JournalingGoal> ensureJournalingGoal() {
     throw const GoalRepositoryException();
   }
+
+  @override
+  Future<JournalingGoal> saveJournalingGoalChange({
+    required int count,
+    required JournalingPeriod period,
+  }) {
+    throw const GoalRepositoryException();
+  }
 }
 
 class _FakeAuthService implements AuthService {

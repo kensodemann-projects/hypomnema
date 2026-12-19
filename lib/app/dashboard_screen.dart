@@ -416,17 +416,21 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          Text(
-                            '${summary.entryCount} of ${summary.targetCount}',
-                            style: theme.textTheme.headlineMedium!.copyWith(
-                              color: scheme.onSurface,
+                          Flexible(
+                            child: Text(
+                              '${summary.entryCount} of ${summary.targetCount}',
+                              style: theme.textTheme.headlineMedium!.copyWith(
+                                color: scheme.onSurface,
+                              ),
                             ),
                           ),
                           const SizedBox(width: 8),
-                          Text(
-                            summary.unit,
-                            style: theme.textTheme.bodyMedium!.copyWith(
-                              color: scheme.onSurfaceVariant,
+                          Flexible(
+                            child: Text(
+                              summary.unit,
+                              style: theme.textTheme.bodyMedium!.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
                             ),
                           ),
                           if (!desktop && summary.latestMood != null) ...[

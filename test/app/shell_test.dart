@@ -13,6 +13,7 @@ import 'package:hypomnema/features/journal/domain/journal_entry.dart';
 import 'package:hypomnema/features/journal/ui/journal_editor.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../helpers/fake_goal_repository.dart';
 import '../helpers/fake_journal_entry_repository.dart';
 import '../helpers/fake_prompt_repository.dart';
 import '../helpers/viewport.dart';
@@ -129,6 +130,8 @@ Future<void> pumpShell(
   JournalEntryRepository? journalEntries,
   JournalingGoal? goal,
   bool goalFailed = false,
+  FakeGoalRepository? goals,
+  ValueChanged<JournalingGoal>? onGoalChanged,
   DateTime Function()? clock,
 }) async {
   setLogicalViewportSize(tester, size);
@@ -141,6 +144,9 @@ Future<void> pumpShell(
         prompts: FakePromptRepository(),
         goal: goal ?? JournalingGoal.create(now: _dashboardClock),
         goalFailed: goalFailed,
+        goals:
+            goals ?? FakeGoalRepository(clock: clock ?? () => _dashboardClock),
+        onGoalChanged: onGoalChanged,
         clock: clock ?? () => _dashboardClock,
       ),
     ),
@@ -826,6 +832,63 @@ void main() {
       expect(find.byKey(const Key('journal-goal-pill')), findsNothing);
       expect(find.text('Goal'), findsOneWidget);
       expectJournalEmpty(tester);
+    },
+  );
+
+  testWidgets(
+    'Given a saved journaling goal change, when Journal is shown, then the pill uses the new setting',
+    (tester) async {
+      var goal = JournalingGoal.create(now: _dashboardClock);
+      final goals = FakeGoalRepository(clock: () => _dashboardClock)
+        ..savedGoal = goal;
+      setLogicalViewportSize(
+        tester,
+        const Size(kDesktopLayoutMinWidth - 200, 800),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: StatefulBuilder(
+            builder: (context, setState) {
+              return Shell(
+                authService: _FakeAuthService(),
+                journalEntries: FakeJournalEntryRepository(),
+                prompts: FakePromptRepository(),
+                goal: goal,
+                goalFailed: false,
+                goals: goals,
+                clock: () => _dashboardClock,
+                onGoalChanged: (saved) => setState(() => goal = saved),
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(
+        chromeLabel(const Key('shell-navigation-bar'), 'Journal'),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('journal-tab-goal')));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byKey(const Key('journal-goal-times')), '20');
+      await tester.tap(find.text('Month'));
+      await tester.pump();
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('journal-goal-save-change')),
+        300,
+        scrollable: find
+            .descendant(
+              of: find.byKey(const Key('journal-goal-page')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      await tester.tap(find.byKey(const Key('journal-goal-save-change')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('0 of 20 this month'), findsOneWidget);
     },
   );
 }
