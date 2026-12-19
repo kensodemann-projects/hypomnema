@@ -7,6 +7,8 @@ class FakeGoalRepository implements GoalRepository {
 
   final DateTime Function() _clock;
   var ensureCalls = 0;
+  var saveCalls = 0;
+  var saveShouldFail = false;
   JournalingGoal? savedGoal;
 
   @override
@@ -20,6 +22,10 @@ class FakeGoalRepository implements GoalRepository {
     required int count,
     required JournalingPeriod period,
   }) async {
+    saveCalls += 1;
+    if (saveShouldFail) {
+      throw Exception('save failed');
+    }
     if (count < 1) {
       throw const InvalidJournalingGoalException();
     }
