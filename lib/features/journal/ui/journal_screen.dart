@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:hypomnema/core/constants/layout.dart';
 import 'package:hypomnema/core/theme/app_theme.dart';
+import 'package:hypomnema/features/goals/domain/journaling_goal.dart';
+import 'package:hypomnema/features/goals/domain/journaling_goal_view.dart';
 import 'package:hypomnema/features/journal/data/journal_entry_repository.dart';
 import 'package:hypomnema/features/journal/data/prompt_repository.dart';
 import 'package:hypomnema/features/journal/domain/journal_entry.dart';
@@ -23,12 +25,16 @@ class JournalScreen extends StatefulWidget {
   const JournalScreen({
     required this.repository,
     required this.prompts,
+    this.goal,
+    this.goalFailed = false,
     this.clock = _currentTime,
     super.key,
   });
 
   final JournalEntryRepository repository;
   final PromptRepository prompts;
+  final JournalingGoal? goal;
+  final bool goalFailed;
   final DateTime Function() clock;
 
   static DateTime _currentTime() => DateTime.now();
@@ -43,6 +49,7 @@ class _JournalScreenState extends State<JournalScreen> {
   var _watchFailed = false;
   var _reportedWatchError = false;
   String? _selectedId;
+  var _goalTabSelected = false;
   var _contentRevealed = false;
   String? _revealEntryId;
   var _revealEntryPrivate = false;
@@ -196,74 +203,299 @@ class _JournalScreenState extends State<JournalScreen> {
   }
 
   Widget _phoneLayout(BuildContext context, ColorScheme scheme) {
-    final theme = Theme.of(context);
-    final metrics = theme.extension<AppMetrics>()!;
     return Column(
       children: [
-        ColoredBox(
-          color: scheme.surface,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: metrics.barHeight),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Padding(
-                padding: const EdgeInsets.only(left: 16),
+        _phoneHeader(context, scheme),
+        _phoneTabs(context, scheme),
+        Expanded(child: _journalBody(context, scheme, desktop: false)),
+      ],
+    );
+  }
+
+  Widget _desktopLayout(BuildContext context, ColorScheme scheme) {
+    return Column(
+      children: [
+        _desktopHeader(context, scheme),
+        _desktopTabs(context, scheme),
+        Expanded(child: _journalBody(context, scheme, desktop: true)),
+      ],
+    );
+  }
+
+  Widget _phoneHeader(BuildContext context, ColorScheme scheme) {
+    final theme = Theme.of(context);
+    final metrics = theme.extension<AppMetrics>()!;
+    final pill = _pillView();
+    return ColoredBox(
+      color: scheme.surface,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: metrics.barHeight),
+        child: Padding(
+          padding: const EdgeInsets.only(left: 16, right: 12),
+          child: Row(
+            children: [
+              Expanded(
                 child: Text(
                   'Journal',
                   key: const Key('journal-title'),
                   style: theme.textTheme.titleLarge,
                 ),
               ),
-            ),
+              if (pill != null) _goalPill(context, pill),
+            ],
           ),
         ),
-        Expanded(child: _entriesBody(context, scheme, desktop: false)),
+      ),
+    );
+  }
+
+  Widget _desktopHeader(BuildContext context, ColorScheme scheme) {
+    final theme = Theme.of(context);
+    final metrics = theme.extension<AppMetrics>()!;
+    final pill = _pillView();
+    return DecoratedBox(
+      key: const Key('journal-header'),
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        border: Border(
+          bottom: BorderSide(
+            color: scheme.outlineVariant,
+            width: metrics.borderWidth,
+          ),
+        ),
+      ),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: metrics.headerHeight),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(28, 18, 28, 14),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Journal',
+                  key: const Key('journal-title'),
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleLarge,
+                ),
+              ),
+              if (pill != null) ...[
+                const SizedBox(width: 16),
+                _goalPill(context, pill),
+              ],
+              const SizedBox(width: 16),
+              FilledButton.icon(
+                key: const Key('journal-write'),
+                onPressed: () => _openEditor(context),
+                icon: const Icon(Icons.edit),
+                label: const Text('Write'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _phoneTabs(BuildContext context, ColorScheme scheme) {
+    return _tabBar(
+      context,
+      scheme,
+      children: [
+        Expanded(
+          child: _journalTab(
+            context,
+            tabKey: const Key('journal-tab-entries'),
+            icon: Icons.list,
+            label: 'Entries',
+            selected: !_goalTabSelected,
+            expand: true,
+            onTap: () => setState(() => _goalTabSelected = false),
+          ),
+        ),
+        Expanded(
+          child: _journalTab(
+            context,
+            tabKey: const Key('journal-tab-goal'),
+            icon: Icons.flag,
+            label: 'Goal',
+            selected: _goalTabSelected,
+            expand: true,
+            onTap: () => setState(() => _goalTabSelected = true),
+          ),
+        ),
       ],
     );
   }
 
-  Widget _desktopLayout(BuildContext context, ColorScheme scheme) {
-    final theme = Theme.of(context);
-    final metrics = theme.extension<AppMetrics>()!;
-    return Column(
+  Widget _desktopTabs(BuildContext context, ColorScheme scheme) {
+    return _tabBar(
+      context,
+      scheme,
+      padding: const EdgeInsets.symmetric(horizontal: 20),
       children: [
-        DecoratedBox(
-          key: const Key('journal-header'),
-          decoration: BoxDecoration(
-            color: scheme.surface,
-            border: Border(
-              bottom: BorderSide(
-                color: scheme.outlineVariant,
-                width: metrics.borderWidth,
-              ),
-            ),
+        _journalTab(
+          context,
+          tabKey: const Key('journal-tab-entries'),
+          icon: Icons.list,
+          label: 'Entries',
+          selected: !_goalTabSelected,
+          onTap: () => setState(() => _goalTabSelected = false),
+        ),
+        _journalTab(
+          context,
+          tabKey: const Key('journal-tab-goal'),
+          icon: Icons.flag,
+          label: 'Journaling Goal',
+          selected: _goalTabSelected,
+          onTap: () => setState(() => _goalTabSelected = true),
+        ),
+      ],
+    );
+  }
+
+  Widget _tabBar(
+    BuildContext context,
+    ColorScheme scheme, {
+    required List<Widget> children,
+    EdgeInsetsGeometry padding = EdgeInsets.zero,
+  }) {
+    final metrics = Theme.of(context).extension<AppMetrics>()!;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.surface,
+        border: Border(
+          bottom: BorderSide(
+            color: scheme.outlineVariant,
+            width: metrics.borderWidth,
           ),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: metrics.headerHeight),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(28, 18, 28, 14),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Journal',
-                      key: const Key('journal-title'),
-                      style: theme.textTheme.titleLarge,
-                    ),
-                  ),
-                  FilledButton.icon(
-                    key: const Key('journal-write'),
-                    onPressed: () => _openEditor(context),
-                    icon: const Icon(Icons.edit),
-                    label: const Text('Write'),
-                  ),
-                ],
-              ),
+        ),
+      ),
+      child: Padding(
+        padding: padding,
+        child: Row(children: children),
+      ),
+    );
+  }
+
+  Widget _journalTab(
+    BuildContext context, {
+    required Key tabKey,
+    required IconData icon,
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
+    bool expand = false,
+  }) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final color = selected ? scheme.primary : scheme.onSurfaceVariant;
+    return InkWell(
+      key: tabKey,
+      onTap: onTap,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: selected ? scheme.primary : Colors.transparent,
+              width: 3,
             ),
           ),
         ),
-        Expanded(child: _entriesBody(context, scheme, desktop: true)),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+              children: [
+                Icon(icon, size: 18, color: color),
+                const SizedBox(width: 8),
+                Text(
+                  label,
+                  style: theme.textTheme.labelLarge!.copyWith(color: color),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _journalBody(
+    BuildContext context,
+    ColorScheme scheme, {
+    required bool desktop,
+  }) {
+    if (_goalTabSelected) {
+      return desktop ? _desktopGoalPane() : _phoneGoalPane();
+    }
+    return _entriesBody(context, scheme, desktop: desktop);
+  }
+
+  Widget _phoneGoalPane() {
+    return const SizedBox.expand(key: Key('journal-goal-placeholder'));
+  }
+
+  Widget _desktopGoalPane() {
+    return const SizedBox.expand(key: Key('journal-goal-placeholder'));
+  }
+
+  JournalingGoalView? _pillView() {
+    final goal = widget.goal;
+    final entries = _cachedEntries;
+    if (widget.goalFailed || goal == null || entries == null || _watchFailed) {
+      return null;
+    }
+    return journalingGoalView(
+      goal: goal,
+      now: widget.clock(),
+      entries: [
+        for (final entry in entries)
+          JournalingGoalEntry(
+            localDateTime: entry.localDateTime,
+            createdAt: entry.createdAt,
+            mood: entry.mood,
+          ),
       ],
+    );
+  }
+
+  Widget _goalPill(BuildContext context, JournalingGoalView view) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final colors = theme.extension<AppColors>()!;
+    final foreground = view.met ? colors.success : scheme.onSurfaceVariant;
+    final background = view.met
+        ? colors.successContainer
+        : scheme.surfaceContainerHigh;
+    return Material(
+      color: background,
+      borderRadius: BorderRadius.circular(100),
+      child: InkWell(
+        key: const Key('journal-goal-pill'),
+        borderRadius: BorderRadius.circular(100),
+        onTap: () => setState(() => _goalTabSelected = true),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                view.met ? Icons.check_circle : Icons.radio_button_unchecked,
+                size: 16,
+                color: foreground,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                view.pillLabel,
+                style: theme.textTheme.labelLarge!.copyWith(color: foreground),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 

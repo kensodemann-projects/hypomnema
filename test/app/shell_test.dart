@@ -8,6 +8,8 @@ import 'package:hypomnema/core/constants/layout.dart';
 import 'package:hypomnema/core/theme/app_theme.dart';
 import 'package:hypomnema/features/auth/data/auth_service.dart';
 import 'package:hypomnema/features/goals/domain/journaling_goal.dart';
+import 'package:hypomnema/features/journal/data/journal_entry_repository.dart';
+import 'package:hypomnema/features/journal/domain/journal_entry.dart';
 import 'package:hypomnema/features/journal/ui/journal_editor.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -124,7 +126,9 @@ Future<void> pumpShell(
   WidgetTester tester, {
   required Size size,
   AuthService? authService,
+  JournalEntryRepository? journalEntries,
   JournalingGoal? goal,
+  bool goalFailed = false,
   DateTime Function()? clock,
 }) async {
   setLogicalViewportSize(tester, size);
@@ -133,10 +137,10 @@ Future<void> pumpShell(
       theme: AppTheme.light,
       home: Shell(
         authService: authService ?? _FakeAuthService(),
-        journalEntries: FakeJournalEntryRepository(),
+        journalEntries: journalEntries ?? FakeJournalEntryRepository(),
         prompts: FakePromptRepository(),
         goal: goal ?? JournalingGoal.create(now: _dashboardClock),
-        goalFailed: false,
+        goalFailed: goalFailed,
         clock: clock ?? () => _dashboardClock,
       ),
     ),
@@ -750,6 +754,78 @@ void main() {
       expect(find.text('New journal entry'), findsOneWidget);
       expect(shellSelectedIndex(tester), 0);
       expect(find.byKey(const Key('journaling-panel')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Given a journal entry dated on the shell clock, when Journal is opened, then the pill uses that clock and the goal',
+    (tester) async {
+      final entries = FakeJournalEntryRepository(
+        entries: [
+          JournalEntry.restore(
+            id: 'today',
+            subject: 'Early run',
+            mood: 4,
+            text: 'Moved early.',
+            private: false,
+            localDateTime: '2026-11-14T08:02:00',
+            createdAt: DateTime.utc(2026, 11, 14, 14, 2),
+          ),
+        ],
+      );
+      await pumpShell(
+        tester,
+        size: const Size(kDesktopLayoutMinWidth - 200, 800),
+        journalEntries: entries,
+      );
+
+      await tester.tap(
+        chromeLabel(const Key('shell-navigation-bar'), 'Journal'),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('1 of 1 today'), findsOneWidget);
+      expect(find.text('Goal'), findsOneWidget);
+      expect(find.text('Journaling Goal'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'Given the desktop shell, when Journal is opened, then the pill and Journaling Goal tab are shown',
+    (tester) async {
+      await pumpShell(
+        tester,
+        size: const Size(kDesktopLayoutMinWidth + 1, 800),
+      );
+
+      await tester.tap(
+        chromeLabel(const Key('shell-navigation-rail'), 'Journal'),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('0 of 1 today'), findsOneWidget);
+      expect(find.text('Journaling Goal'), findsOneWidget);
+      expectJournalWrite(tester);
+    },
+  );
+
+  testWidgets(
+    'Given the journaling goal failed, when Journal is opened, then the pill is hidden',
+    (tester) async {
+      await pumpShell(
+        tester,
+        size: const Size(kDesktopLayoutMinWidth - 200, 800),
+        goalFailed: true,
+      );
+
+      await tester.tap(
+        chromeLabel(const Key('shell-navigation-bar'), 'Journal'),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('journal-goal-pill')), findsNothing);
+      expect(find.text('Goal'), findsOneWidget);
+      expectJournalEmpty(tester);
     },
   );
 }

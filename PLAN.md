@@ -32,7 +32,7 @@ Issue: [#76](https://github.com/kensodemann-projects/hypomnema/issues/76) (OPEN)
 | Order | Step       | Status | Files                   |
 | ----- | ---------- | ------ | ----------------------- |
 | 1     | [STEP-001] | complete | `lib/features/goals/domain/journaling_goal_view.dart`, then `test/features/goals/domain/journaling_goal_view_test.dart` |
-| 2     | [STEP-002] |        | `lib/features/journal/ui/journal_screen.dart`, then `lib/app/shell.dart`, then `test/features/journal/ui/journal_screen_test.dart`, then `test/app/shell_test.dart` |
+| 2     | [STEP-002] | complete | `lib/features/journal/ui/journal_screen.dart`, then `lib/app/shell.dart`, then `test/features/journal/ui/journal_screen_test.dart`, then `test/app/shell_test.dart` |
 | 3     | [STEP-003] |        | `lib/features/journal/ui/journal_screen.dart` (goal tab body), then `test/features/journal/ui/journal_screen_test.dart` |
 
 ## Commit gate
@@ -71,7 +71,7 @@ Implement view models/strings only (no widgets). Reuse the same current-period c
 
 ## [STEP-002] Add Journal pill and tabs
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** Journal headers show the goal pill with dashboard-aligned progress; tabs are Entries and Goal / Journaling Goal (no Mood Trend); pill selects the goal tab; Entries tab still lists entries as today; Shell passes `goal`, `goalFailed`, and `clock` into `JournalScreen`.
 
