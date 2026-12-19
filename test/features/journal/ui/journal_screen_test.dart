@@ -2496,6 +2496,16 @@ void main() {
 
       expect(find.byKey(const Key('journal-goal-page')), findsOneWidget);
       expect(find.text('Once per day'), findsOneWidget);
+      _expectTextRole(
+        tester,
+        find.descendant(
+          of: find.byKey(const Key('journal-goal-current')),
+          matching: find.text('Once per day'),
+        ),
+        Theme.of(tester.element(find.byKey(const Key('journal-goal-current'))))
+            .textTheme
+            .titleLarge,
+      );
       expect(
         find.descendant(
           of: find.byKey(const Key('journal-goal-current')),
@@ -2554,6 +2564,16 @@ void main() {
 
       expect(find.text('Current goal'), findsOneWidget);
       expect(find.text('Once per day'), findsOneWidget);
+      _expectTextRole(
+        tester,
+        find.descendant(
+          of: find.byKey(const Key('journal-goal-current')),
+          matching: find.text('Once per day'),
+        ),
+        Theme.of(tester.element(find.byKey(const Key('journal-goal-current'))))
+            .textTheme
+            .titleLarge,
+      );
       expect(find.text('today'), findsWidgets);
       expect(find.text('Current streak'), findsOneWidget);
       expect(find.text('Longest streak'), findsOneWidget);

@@ -612,7 +612,7 @@ class _JournalScreenState extends State<JournalScreen> {
             ],
           ),
           const SizedBox(height: 8),
-          Text(view.settingTitle, style: theme.textTheme.headlineSmall),
+          Text(view.settingTitle, style: theme.textTheme.titleLarge),
           const SizedBox(height: 12),
           Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
