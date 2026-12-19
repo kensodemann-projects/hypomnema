@@ -249,6 +249,25 @@ void _expectDetailMood(
   }
 }
 
+void _expectJournalTab(
+  WidgetTester tester, {
+  required Key tabKey,
+  required String label,
+  required Tristate selected,
+}) {
+  final tab = find.byKey(tabKey);
+  final node = tester.getSemantics(tab);
+  final data = node.getSemanticsData();
+  expect(data.label, label);
+  expect(data.flagsCollection.isButton, isTrue);
+  expect(data.flagsCollection.isSelected, selected);
+  expect(data.hasAction(SemanticsAction.tap), isTrue);
+  expect(
+    tester.getSemantics(find.descendant(of: tab, matching: find.text(label))),
+    same(node),
+  );
+}
+
 void _expectListRowButton(
   WidgetTester tester, {
   required String id,
@@ -2399,6 +2418,57 @@ void main() {
       expect(find.byIcon(Icons.radio_button_unchecked), findsOneWidget);
     },
   );
+
+  for (final desktop in [false, true]) {
+    final form = desktop ? 'desktop' : 'phone';
+    final size = desktop ? _desktop : _phone;
+    final goalLabel = desktop ? 'Journaling Goal' : 'Goal';
+
+    testWidgets(
+      'Given the $form journal pill, when it is tapped, then the Goal tab reports selected',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        await _pumpJournalScreen(
+          tester,
+          size: size,
+          repository: _seededJournal(),
+          goal: _dayGoal(),
+          clock: () => _goalNow,
+        );
+
+        _expectJournalTab(
+          tester,
+          tabKey: const Key('journal-tab-entries'),
+          label: 'Entries',
+          selected: Tristate.isTrue,
+        );
+        _expectJournalTab(
+          tester,
+          tabKey: const Key('journal-tab-goal'),
+          label: goalLabel,
+          selected: Tristate.isFalse,
+        );
+
+        await tester.tap(find.byKey(const Key('journal-goal-pill')));
+        await tester.pumpAndSettle();
+
+        _expectJournalTab(
+          tester,
+          tabKey: const Key('journal-tab-goal'),
+          label: goalLabel,
+          selected: Tristate.isTrue,
+        );
+        _expectJournalTab(
+          tester,
+          tabKey: const Key('journal-tab-entries'),
+          label: 'Entries',
+          selected: Tristate.isFalse,
+        );
+
+        handle.dispose();
+      },
+    );
+  }
 
   testWidgets(
     'Given the phone journal pill, when it is tapped, then the Goal tab is selected and Entries returns the list',

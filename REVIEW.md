@@ -57,6 +57,8 @@ If the mock’s larger desktop title must stay, still use that same role on phon
 
 [CLN-004]
 
+**Status:** complete
+
 **Issue:** Journal tabs are an `InkWell` with a selected underline and no `Semantics`. Journal list rows in the same feature already expose `button: true` and `selected`. Screen readers hear the tab label and can tap it, but they are not told which tab is selected.
 
 **Suggestion:** Wrap `_journalTab` the way `JournalEntryList` wraps a row:
