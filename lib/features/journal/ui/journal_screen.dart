@@ -21,6 +21,7 @@ const _emptyMessage =
     "Write about anything: how today went, something on your mind, or one good thing. If you're not sure where to start, I'm Stuck gives you a prompt.";
 const _emptyAction = 'Write your first entry';
 const _loadFailed = 'The entries could not be loaded.';
+const _goalFailed = 'The journaling goal could not be loaded.';
 const _privacyFailed = 'The entry could not be updated.';
 const _todayLabel = 'Today';
 const _streakLabel = 'Streak';
@@ -59,6 +60,7 @@ class _JournalScreenState extends State<JournalScreen> {
   List<JournalEntry>? _cachedEntries;
   var _watchFailed = false;
   var _reportedWatchError = false;
+  var _reportedGoalError = false;
   String? _selectedId;
   var _goalTabSelected = false;
   var _historyPages = 1;
@@ -71,6 +73,7 @@ class _JournalScreenState extends State<JournalScreen> {
   void initState() {
     super.initState();
     _listenEntries();
+    _reportGoalError();
   }
 
   @override
@@ -86,6 +89,10 @@ class _JournalScreenState extends State<JournalScreen> {
       _revealEntryPrivate = false;
       _historyPages = 1;
       _listenEntries();
+    }
+    if (widget.goalFailed && !oldWidget.goalFailed) {
+      _reportedGoalError = false;
+      _reportGoalError();
     }
   }
 
@@ -195,6 +202,24 @@ class _JournalScreenState extends State<JournalScreen> {
         ),
       ),
     );
+  }
+
+  void _reportGoalError() {
+    if (!widget.goalFailed || _reportedGoalError) {
+      return;
+    }
+    _reportedGoalError = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !widget.goalFailed) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          behavior: SnackBarBehavior.floating,
+          content: Text(_goalFailed),
+        ),
+      );
+    });
   }
 
   void _reportWatchError() {

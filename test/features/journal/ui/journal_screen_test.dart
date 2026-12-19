@@ -18,6 +18,7 @@ import '../../../helpers/viewport.dart';
 
 const _saveFailed = 'The entry could not be saved.';
 const _loadFailed = 'The entries could not be loaded.';
+const _goalFailed = 'The journaling goal could not be loaded.';
 const _emptyTitle = 'Start your journal';
 const _emptyAction = 'Write your first entry';
 const _emptyMessage =
@@ -2551,6 +2552,35 @@ void main() {
       expect(find.byKey(_writeKey), findsOneWidget);
     },
   );
+
+  for (final desktop in [false, true]) {
+    final form = desktop ? 'desktop' : 'phone';
+    final size = desktop ? _desktop : _phone;
+
+    testWidgets(
+      'Given a failed journaling goal, when the $form Goal tab is opened, then the failure snackbar is shown',
+      (tester) async {
+        await _pumpJournalScreen(
+          tester,
+          size: size,
+          goal: _dayGoal(),
+          goalFailed: true,
+          clock: () => _goalNow,
+        );
+
+        expect(find.text(_goalFailed), findsOneWidget);
+        expect(find.byKey(const Key('journal-goal-pill')), findsNothing);
+
+        await tester.tap(find.byKey(const Key('journal-tab-goal')));
+        await tester.pumpAndSettle();
+
+        expect(find.text(_goalFailed), findsOneWidget);
+        expect(find.byKey(const Key('journal-goal-page')), findsNothing);
+        expect(find.byKey(const Key('journal-goal-loading')), findsNothing);
+        expect(find.text('History'), findsNothing);
+      },
+    );
+  }
 
   testWidgets(
     'Given a phone journal with no entry today, when the Goal tab is opened, then the current goal, streaks, and in-progress history show',

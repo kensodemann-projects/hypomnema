@@ -134,6 +134,8 @@ Cover it with a phone Goal-tab test for `JournalingGoal.restore(count: 4, period
 
 [BLK-002]
 
+**Status:** complete
+
 **Issue:** When `goalFailed` is true, the Goal tab body is `SizedBox.shrink()` and Journal never reports the failure. Dashboard shrinks its panel and shows the snackbar `The journaling goal could not be loaded.` Journal hides the pill, which is right, but the Goal tab stays on screen. Opening it paints an empty page. While `goal` is still null and `goalFailed` is false, that tab shows a spinner, so a permanent failure is the path that goes blank.
 
 **Suggestion:** Follow Dashboard: report the goal failure once, and keep the Goal tab from looking like a successful empty history.
