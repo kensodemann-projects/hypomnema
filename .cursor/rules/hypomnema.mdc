@@ -22,6 +22,13 @@ Keep the same abstraction level on both form factors and one layer of decision i
 - In tests, import the same constant and derive viewport widths from it (`kDesktopLayoutMinWidth`, `kDesktopLayoutMinWidth + 1`, `kDesktopLayoutMinWidth - 200`, and so on). When a loop exercises multiple widths, every value should be an expression on that constant, not a lone magic number beside it.
 - Do not leave one branch fully extracted and the other inlined in `build`. Do not grow a single method with unrelated phone and desktop trees; split shells and panes instead.
 
+## Dialog widths
+
+Each family currently has one owner. Keep the widths local until a second member appears.
+
+- Editor modals: the desktop journal editor is `720` in `lib/features/journal/ui/journal_editor.dart`. That `720` is the wide-dialog width. It is not `kDesktopGoalTwoColumnMinWidth`. When a second editor modal is added, move the editor width into `lib/core/constants/` and use that name from every editor modal.
+- Utility dialogs: the confirmation dialog desktop width is `440` in `lib/shared/ui/confirmation_dialog.dart`. When a second utility dialog is added (generic alert, and so on), move the utility-dialog width into `lib/core/constants/` and use that name from every utility dialog.
+
 ## Text roles
 
 Choose the `textTheme` role that names the kind of text, and use that role as Material defines it.

@@ -31,7 +31,6 @@ const _latestMoodLabel = 'Latest mood';
 const _currentGoalLabel = 'Current goal';
 const _historyLabel = 'History';
 const _showOlderPeriods = 'Show older periods';
-const _desktopGoalTwoColumnMinWidth = 720.0;
 
 class JournalScreen extends StatefulWidget {
   const JournalScreen({
@@ -485,7 +484,7 @@ class _JournalScreenState extends State<JournalScreen> {
       child: desktop
           ? LayoutBuilder(
               builder: (context, constraints) {
-                if (constraints.maxWidth < _desktopGoalTwoColumnMinWidth) {
+                if (!desktopGoalTwoColumnForWidth(constraints.maxWidth)) {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: 16,
@@ -495,7 +494,9 @@ class _JournalScreenState extends State<JournalScreen> {
                 return Align(
                   alignment: Alignment.topCenter,
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 1180),
+                    constraints: const BoxConstraints(
+                      maxWidth: kDesktopGoalMaxWidth,
+                    ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [

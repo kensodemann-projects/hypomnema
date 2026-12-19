@@ -39,6 +39,8 @@ If the mock’s larger desktop title must stay, still use that same role on phon
 
 [CLN-002]
 
+**Status:** complete
+
 **Issue:** The desktop goal page introduces two layout numbers in `journal_screen.dart`: `_desktopGoalTwoColumnMinWidth = 720.0` and `maxWidth: 1180`. Application code is supposed to take cross-screen layout numbers from `lib/core/constants/` and not scatter literal breakpoints.
 
 **Suggestion:** Move the two-column minimum and the 1180 content cap into `lib/core/constants/layout.dart` (or another product constant file there) and read those names from the goal pane. Keep test widths as expressions on existing constants such as `kDesktopLayoutMinWidth`.
