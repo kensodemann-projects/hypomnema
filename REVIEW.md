@@ -12,12 +12,12 @@ Reviewed the resulting diff of PR #90 against `main` (issue #77): the Journaling
 | ------------------------------------------ | ----: |
 | 🔒 Security concerns (immediate attention) |     0 |
 | ⚡ Performance issues/optimizations        |     0 |
-| 🧹 Code cleanup and maintainability        |     3 |
+| 🧹 Code cleanup and maintainability        |     4 |
 | 📚 Documentation gaps                      |     0 |
 | ✅ Positive feedback                       |     3 |
 | 🚨 Critical blockers                       |     2 |
 | 💭 Questions for discussion                |     1 |
-| **Total**                                  |     9 |
+| **Total**                                  |    10 |
 
 ## Findings
 
@@ -51,6 +51,29 @@ Reviewed the resulting diff of PR #90 against `main` (issue #77): the Journaling
 **Suggestion:** Add a repository test: save a change, save the previous setting the same day, then expect `changes` to be absent and `ensureJournalingGoal` to restore an empty change list.
 
 **Why:** `FieldValue.delete()` is the persistence path that returns a document to the pre-change shape. A failed delete would leave a one-item `changes` list, which restore rejects.
+
+[CLN-004]
+
+**Issue:** `JournalingGoalChange.restore` and `JournalingGoal.restore` are named for the load-from-storage workflow. Neither method reads Firestore or any other store. `JournalingGoalChange.restore` type-checks three given values and builds a change. `JournalingGoal.restore` validates given `count`, `period`, `startDate`, and optional `changes`, then builds a goal. In `lib/`, the only caller of `JournalingGoal.restore` is `GoalRepository._goalFromSnapshot`, after a document has already been read. Domain and widget tests call `JournalingGoal.restore` with literal values and never touch a store. `JournalingGoalChange.restore` is called only from `_changesFromStored`.
+
+**Suggestion:** Name each factory for the work it does on the values it receives, such as `parse`. Keep storage reads in the repository.
+
+```dart
+static JournalingGoalChange parse({
+  required Object? count,
+  required Object? period,
+  required Object? effectiveDate,
+}) { ... }
+
+static JournalingGoal parse({
+  required int count,
+  required String period,
+  required String startDate,
+  List<Object?>? changes,
+}) { ... }
+```
+
+**Why:** A name that describes the current caller hides the method's contract. These factories accept values from a snapshot or from a test, and they succeed or throw based on those values alone.
 
 [POS-001]
 
