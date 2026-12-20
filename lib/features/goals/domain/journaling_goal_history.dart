@@ -87,6 +87,7 @@ JournalingGoalHistory judgeJournalingGoalHistory({
       currentPeriods = _currentSpanPeriods(
         goal: goal,
         span: span,
+        spanIndex: i,
         today: today,
         now: local,
         entryDates: dates,
@@ -101,6 +102,7 @@ JournalingGoalHistory judgeJournalingGoalHistory({
       _pastSpanPeriods(
         goal: goal,
         span: span,
+        spanIndex: i,
         next: next,
         entryDates: dates,
         eligibleFrom: eligibleFrom,
@@ -235,6 +237,7 @@ String _eligibleFromAfterChange({
 List<JournalingHistoryItem> _pastSpanPeriods({
   required JournalingGoal goal,
   required _Span span,
+  required int spanIndex,
   required _Span next,
   required List<String> entryDates,
   required String eligibleFrom,
@@ -246,6 +249,7 @@ List<JournalingHistoryItem> _pastSpanPeriods({
     return _countOnlyPastPeriods(
       goal: goal,
       span: span,
+      spanIndex: spanIndex,
       changeDate: changeDate,
       entryDates: entryDates,
       eligibleFrom: eligibleFrom,
@@ -255,6 +259,7 @@ List<JournalingHistoryItem> _pastSpanPeriods({
     return _smallerToLargerPastPeriods(
       goal: goal,
       span: span,
+      spanIndex: spanIndex,
       next: next,
       entryDates: entryDates,
       eligibleFrom: eligibleFrom,
@@ -263,6 +268,7 @@ List<JournalingHistoryItem> _pastSpanPeriods({
   return _largerToSmallerPastPeriods(
     goal: goal,
     span: span,
+    spanIndex: spanIndex,
     changeDate: changeDate,
     entryDates: entryDates,
     eligibleFrom: eligibleFrom,
@@ -272,6 +278,7 @@ List<JournalingHistoryItem> _pastSpanPeriods({
 List<JournalingHistoryItem> _countOnlyPastPeriods({
   required JournalingGoal goal,
   required _Span span,
+  required int spanIndex,
   required String changeDate,
   required List<String> entryDates,
   required String eligibleFrom,
@@ -288,6 +295,7 @@ List<JournalingHistoryItem> _countOnlyPastPeriods({
   return _judgedSpanPeriods(
     goal: goal,
     span: span,
+    spanIndex: spanIndex,
     fromDate: span.from,
     throughDate: lastDay,
     entryDates: entryDates,
@@ -299,6 +307,7 @@ List<JournalingHistoryItem> _countOnlyPastPeriods({
 List<JournalingHistoryItem> _smallerToLargerPastPeriods({
   required JournalingGoal goal,
   required _Span span,
+  required int spanIndex,
   required _Span next,
   required List<String> entryDates,
   required String eligibleFrom,
@@ -312,6 +321,7 @@ List<JournalingHistoryItem> _smallerToLargerPastPeriods({
       _judgedSpanPeriods(
         goal: goal,
         span: span,
+        spanIndex: spanIndex,
         fromDate: span.from,
         throughDate: completedThrough,
         entryDates: entryDates,
@@ -356,6 +366,7 @@ List<JournalingHistoryItem> _smallerToLargerPastPeriods({
 List<JournalingHistoryItem> _largerToSmallerPastPeriods({
   required JournalingGoal goal,
   required _Span span,
+  required int spanIndex,
   required String changeDate,
   required List<String> entryDates,
   required String eligibleFrom,
@@ -373,6 +384,7 @@ List<JournalingHistoryItem> _largerToSmallerPastPeriods({
       _judgedSpanPeriods(
         goal: goal,
         span: span,
+        spanIndex: spanIndex,
         fromDate: span.from,
         throughDate: completedThrough,
         entryDates: entryDates,
@@ -405,6 +417,7 @@ List<JournalingHistoryItem> _largerToSmallerPastPeriods({
 List<JournalingHistoryItem> _currentSpanPeriods({
   required JournalingGoal goal,
   required _Span span,
+  required int spanIndex,
   required String today,
   required DateTime now,
   required List<String> entryDates,
@@ -413,6 +426,7 @@ List<JournalingHistoryItem> _currentSpanPeriods({
   return _judgedSpanPeriods(
     goal: goal,
     span: span,
+    spanIndex: spanIndex,
     fromDate: span.from,
     throughDate: today,
     now: now,
@@ -425,6 +439,7 @@ List<JournalingHistoryItem> _currentSpanPeriods({
 List<JournalingHistoryItem> _judgedSpanPeriods({
   required JournalingGoal goal,
   required _Span span,
+  required int spanIndex,
   required String fromDate,
   required String throughDate,
   DateTime? now,
@@ -437,7 +452,7 @@ List<JournalingHistoryItem> _judgedSpanPeriods({
     period: span.period,
   );
   final engineStart = _engineStartDate(
-    goalStartDate: goal.startDate,
+    goalStartDate: _judgmentStartDate(goal: goal, spanIndex: spanIndex),
     firstPeriodStart: firstPeriod.startDate,
   );
   final eligibleDates = [
@@ -498,6 +513,21 @@ JournalingHistoryItem _interruptedItem({
     count: count,
     period: period,
   );
+}
+
+String _judgmentStartDate({
+  required JournalingGoal goal,
+  required int spanIndex,
+}) {
+  if (spanIndex == 0) {
+    return goal.startDate;
+  }
+  final span = goal.changes[spanIndex];
+  final previous = goal.changes[spanIndex - 1];
+  if (_periodRank(span.period) < _periodRank(previous.period)) {
+    return _laterDate(goal.startDate, span.effectiveDate);
+  }
+  return goal.startDate;
 }
 
 String _engineStartDate({

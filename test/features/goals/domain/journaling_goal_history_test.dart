@@ -303,6 +303,66 @@ void main() {
     expect(interrupted.entryCount, 3);
   });
 
+  test('Given a monthly goal changed to weekly mid-week, when that first week ends unmet, then the week is partial', () {
+    // Given
+    final goal = JournalingGoal.restore(
+      count: 3,
+      period: 'week',
+      startDate: '2026-11-01',
+      changes: [
+        {'count': 20, 'period': 'month', 'effectiveDate': '2026-11-01'},
+        {'count': 3, 'period': 'week', 'effectiveDate': '2026-11-11'},
+      ],
+    );
+
+    // When
+    final history = judgeJournalingGoalHistory(
+      goal: goal,
+      now: DateTime(2026, 11, 15, 12),
+      entryDates: ['2026-11-11', '2026-11-12'],
+    );
+
+    // Then
+    final firstWeek = _periods(history).firstWhere(
+      (item) =>
+          item.period == JournalingPeriod.week &&
+          item.startDate == '2026-11-08',
+    );
+    expect(firstWeek.endDate, '2026-11-14');
+    expect(firstWeek.entryCount, 2);
+    expect(firstWeek.verdict, PeriodVerdict.partial);
+    expect(firstWeek.current, isFalse);
+    expect(history.currentStreak, 0);
+    expect(history.longestStreak, 0);
+  });
+
+  test('Given a weekly goal, when only the count changes mid-week, then the containing week is judged in full', () {
+    // Given
+    final goal = JournalingGoal.restore(
+      count: 3,
+      period: 'week',
+      startDate: '2026-11-01',
+      changes: [
+        {'count': 2, 'period': 'week', 'effectiveDate': '2026-11-01'},
+        {'count': 3, 'period': 'week', 'effectiveDate': '2026-11-11'},
+      ],
+    );
+
+    // When
+    final history = judgeJournalingGoalHistory(
+      goal: goal,
+      now: DateTime(2026, 11, 15, 12),
+      entryDates: ['2026-11-08', '2026-11-11', '2026-11-12'],
+    );
+
+    // Then
+    final firstWeek = _periods(history)
+        .firstWhere((item) => item.startDate == '2026-11-08');
+    expect(firstWeek.entryCount, 3);
+    expect(firstWeek.count, 3);
+    expect(firstWeek.verdict, PeriodVerdict.met);
+  });
+
   test('Given met daily periods, when the goal changes to monthly, then streaks use only the current monthly setting', () {
     // Given
     final goal = JournalingGoal.restore(
