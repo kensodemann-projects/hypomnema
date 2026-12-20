@@ -118,6 +118,8 @@ Use that later start only for a period-changing span. A count-only span still ne
 
 [BLK-002]
 
+**Status:** complete
+
 **Issue:** Preview leftover and interrupted ranges clamp to `goal.startDate` and ignore the current setting's effective date. History reconstruction clamps to `span.from`. After monthly → weekly on November 11, a November 12 preview of weekly → daily says November 8–11 stays interrupted. Saving that change records November 11 only. A weekly setting that starts December 2 can likewise preview November 29–30 as an interrupted leftover when changing to monthly, while history omits that leftover.
 
 **Suggestion:** Clamp preview range starts to the current setting's start: the last change's `effectiveDate`, or `startDate` when `changes` is empty. Reuse the same leftover/interrupted bounds as `journaling_goal_history.dart`.

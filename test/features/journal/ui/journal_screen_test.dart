@@ -3399,6 +3399,71 @@ void main() {
   );
 
   testWidgets(
+    'Given a monthly goal changed to weekly on Nov 11, when weekly-to-daily is previewed on Nov 12, then the interrupted range starts on the change day',
+    (tester) async {
+      await _pumpJournalScreen(
+        tester,
+        size: _phone,
+        goal: JournalingGoal.restore(
+          count: 3,
+          period: 'week',
+          startDate: '2026-11-01',
+          changes: [
+            {'count': 20, 'period': 'month', 'effectiveDate': '2026-11-01'},
+            {'count': 3, 'period': 'week', 'effectiveDate': '2026-11-11'},
+          ],
+        ),
+        clock: () => DateTime(2026, 11, 12, 12),
+      );
+      await tester.tap(find.byKey(const Key('journal-tab-goal')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Day'));
+      await tester.pump();
+
+      expect(
+        find.text(
+          'Takes effect today. Today will be judged against 3 per day, counting entries from Nov 12. Nov 11 stays in history as interrupted.',
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'Given a weekly setting that starts Dec 2, when weekly-to-monthly is previewed that day, then Nov 29–30 is not leftover',
+    (tester) async {
+      await _pumpJournalScreen(
+        tester,
+        size: _phone,
+        goal: JournalingGoal.restore(
+          count: 3,
+          period: 'week',
+          startDate: '2026-11-01',
+          changes: [
+            {'count': 20, 'period': 'month', 'effectiveDate': '2026-11-01'},
+            {'count': 3, 'period': 'week', 'effectiveDate': '2026-12-02'},
+          ],
+        ),
+        clock: () => DateTime(2026, 12, 2, 12),
+      );
+      await tester.tap(find.byKey(const Key('journal-tab-goal')));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byKey(const Key('journal-goal-times')), '8');
+      await tester.tap(find.text('Month'));
+      await tester.pump();
+
+      expect(
+        find.text(
+          'Takes effect today. December will be judged against 8 per month, counting the 0 entries since Dec 1. Weekly results through Dec 1 stay in history.',
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
     'Given a valid new setting, when Save change succeeds, then history shows the new marker',
     (tester) async {
       var goal = JournalingGoal.restore(

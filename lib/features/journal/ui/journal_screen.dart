@@ -1963,9 +1963,10 @@ String? _leftoverRange({
       int.parse(newPeriod.startDate.substring(8, 10)) - 1,
     ),
   );
-  final leftoverStart = oldPeriod.startDate.compareTo(goal.startDate) < 0
-      ? goal.startDate
-      : oldPeriod.startDate;
+  final leftoverStart = _laterDate(
+    oldPeriod.startDate,
+    _laterDate(goal.startDate, _currentSettingStart(goal)),
+  );
   if (leftoverStart.compareTo(leftoverEnd) > 0) {
     return null;
   }
@@ -1986,14 +1987,24 @@ String? _interruptedRange({
       int.parse(today.substring(8, 10)) - 1,
     ),
   );
-  final start = oldPeriod.startDate.compareTo(goal.startDate) < 0
-      ? goal.startDate
-      : oldPeriod.startDate;
+  final start = _laterDate(
+    oldPeriod.startDate,
+    _laterDate(goal.startDate, _currentSettingStart(goal)),
+  );
   if (start.compareTo(end) > 0) {
     return null;
   }
   return _rangeLabel(start, end, nowYear, desktop);
 }
+
+String _currentSettingStart(JournalingGoal goal) {
+  if (goal.changes.isEmpty) {
+    return goal.startDate;
+  }
+  return goal.changes.last.effectiveDate;
+}
+
+String _laterDate(String a, String b) => a.compareTo(b) >= 0 ? a : b;
 
 String _rangeLabel(
   String startDate,
