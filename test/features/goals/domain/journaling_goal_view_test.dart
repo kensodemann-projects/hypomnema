@@ -506,6 +506,63 @@ void main() {
     expect(partial.trailing, '2 of 3');
   });
 
+  test('Given a monthly goal changed to weekly mid-week, when the count later changes in that week, then the partial row still names the weekly start', () {
+    // Given
+    final goal = JournalingGoal.restore(
+      count: 4,
+      period: 'week',
+      startDate: '2026-11-01',
+      changes: [
+        {'count': 20, 'period': 'month', 'effectiveDate': '2026-11-01'},
+        {'count': 3, 'period': 'week', 'effectiveDate': '2026-11-11'},
+        {'count': 4, 'period': 'week', 'effectiveDate': '2026-11-13'},
+      ],
+    );
+
+    // When
+    final view = journalingGoalView(
+      goal: goal,
+      now: DateTime(2026, 11, 15, 12),
+      entries: [_dated('2026-11-11'), _dated('2026-11-12')],
+    );
+
+    // Then
+    final partial = view.history.firstWhere(
+      (row) => row.verdict == PeriodVerdict.partial,
+    );
+    expect(partial.primary, 'Week of Nov 8');
+    expect(partial.secondary, 'Partial · started Wed, Nov 11');
+    expect(partial.trailing, '2 of 4');
+  });
+
+  test('Given a weekly goal started mid-week, when only the count changes later in that week, then the partial row names the start day', () {
+    // Given
+    final goal = JournalingGoal.restore(
+      count: 4,
+      period: 'week',
+      startDate: '2026-11-11',
+      changes: [
+        {'count': 3, 'period': 'week', 'effectiveDate': '2026-11-11'},
+        {'count': 4, 'period': 'week', 'effectiveDate': '2026-11-13'},
+      ],
+    );
+
+    // When
+    final view = journalingGoalView(
+      goal: goal,
+      now: DateTime(2026, 11, 15, 12),
+      entries: [_dated('2026-11-11'), _dated('2026-11-12')],
+    );
+
+    // Then
+    final partial = view.history.firstWhere(
+      (row) => row.verdict == PeriodVerdict.partial,
+    );
+    expect(partial.primary, 'Week of Nov 8');
+    expect(partial.secondary, 'Partial · started Wed, Nov 11');
+    expect(partial.trailing, '2 of 4');
+  });
+
   test('Given a met first week and a met current week, when the view is built, then the current row is Met · in progress and the streak is 2 weeks', () {
     // Given
     final goal = JournalingGoal.restore(

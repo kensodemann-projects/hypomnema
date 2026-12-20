@@ -363,6 +363,42 @@ void main() {
     expect(firstWeek.verdict, PeriodVerdict.met);
   });
 
+  test('Given a monthly goal changed to weekly mid-week, when the count later changes in that week, then the first week stays partial', () {
+    // Given
+    final goal = JournalingGoal.restore(
+      count: 4,
+      period: 'week',
+      startDate: '2026-11-01',
+      changes: [
+        {'count': 20, 'period': 'month', 'effectiveDate': '2026-11-01'},
+        {'count': 3, 'period': 'week', 'effectiveDate': '2026-11-11'},
+        {'count': 4, 'period': 'week', 'effectiveDate': '2026-11-13'},
+      ],
+    );
+
+    // When
+    final history = judgeJournalingGoalHistory(
+      goal: goal,
+      now: DateTime(2026, 11, 15, 12),
+      entryDates: ['2026-11-11', '2026-11-12'],
+    );
+
+    // Then
+    final firstWeek = _periods(history).firstWhere(
+      (item) =>
+          item.period == JournalingPeriod.week &&
+          item.startDate == '2026-11-08',
+    );
+    expect(firstWeek.endDate, '2026-11-14');
+    expect(firstWeek.entryCount, 2);
+    expect(firstWeek.count, 4);
+    expect(firstWeek.verdict, PeriodVerdict.partial);
+    expect(firstWeek.settingStartDate, '2026-11-11');
+    expect(firstWeek.current, isFalse);
+    expect(history.currentStreak, 0);
+    expect(history.longestStreak, 0);
+  });
+
   test('Given met daily periods, when the goal changes to monthly, then streaks use only the current monthly setting', () {
     // Given
     final goal = JournalingGoal.restore(

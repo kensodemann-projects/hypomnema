@@ -274,7 +274,7 @@ List<JournalingHistoryRow> _history({
     );
     final secondary = _secondary(
       period: judged,
-      goalStartDate: _partialStartDate(goal, item),
+      goalStartDate: item.settingStartDate!,
       nowYear: now.year,
     );
     if (secondary == null) {
@@ -408,20 +408,6 @@ String? _secondary({
     PeriodVerdict.partial => _partialSecondary(goalStartDate, nowYear),
     PeriodVerdict.interrupted => null,
   };
-}
-
-String _partialStartDate(JournalingGoal goal, JournalingHistoryItem item) {
-  var startDate = goal.startDate;
-  for (final change in goal.changes) {
-    if (change.count != item.count || change.period != item.period) {
-      continue;
-    }
-    if (change.effectiveDate.compareTo(item.startDate!) > 0 &&
-        change.effectiveDate.compareTo(item.endDate!) <= 0) {
-      startDate = change.effectiveDate;
-    }
-  }
-  return startDate;
 }
 
 String _partialSecondary(String startDate, int nowYear) {

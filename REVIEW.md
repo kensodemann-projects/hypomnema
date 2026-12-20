@@ -96,6 +96,8 @@ Reviewed the resulting diff of PR #90 against `main` (issue #77): the Journaling
 
 [BLK-001]
 
+**Status:** complete
+
 **Issue:** After a larger-to-smaller change in the middle of the new period, the first new period is judged as a full period. `_judgedSpanPeriods` starts the calendar engine at the period start (or the original goal start), while entry eligibility starts on the change day. A monthly goal changed to 3 times per week on Wednesday, November 11, 2026, with entries on November 11 and 12, marks the week of November 8 as **Missed** once that week ends. A weekly goal that itself started on November 11 with the same entries marks that week **Partial**. Partial periods neither count toward nor break a streak; Missed periods break a streak.
 
 **Suggestion:** When the new setting's period is smaller and the change day falls after that period's first day, start judgment at the change day so an unmet first period is Partial. Keep count-only changes judging the containing period against the new count. Cover the completed week of November 8 in `journaling_goal_history_test.dart`.
