@@ -54,26 +54,21 @@ Reviewed the resulting diff of PR #90 against `main` (issue #77): the Journaling
 
 [CLN-004]
 
-**Issue:** `JournalingGoalChange.restore` and `JournalingGoal.restore` are named for the load-from-storage workflow. Neither method reads Firestore or any other store. `JournalingGoalChange.restore` type-checks three given values and builds a change. `JournalingGoal.restore` validates given `count`, `period`, `startDate`, and optional `changes`, then builds a goal. In `lib/`, the only caller of `JournalingGoal.restore` is `GoalRepository._goalFromSnapshot`, after a document has already been read. Domain and widget tests call `JournalingGoal.restore` with literal values and never touch a store. `JournalingGoalChange.restore` is called only from `_changesFromStored`.
+**Issue:** Several names in `journaling_goal.dart` describe the load-from-storage workflow. None of these functions reads Firestore or any other store. `JournalingGoalChange.restore` type-checks three given values and builds a change. `JournalingGoal.restore` validates given `count`, `period`, `startDate`, and optional `changes`, then builds a goal. `_changesFromStored` parses a change list and checks it against the current setting. `_periodFromStored` maps `"day"`, `"week"`, or `"month"` to a `JournalingPeriod`, or returns `null`. `_isStoredLocalDate` returns whether a string is a real `YYYY-MM-DD` day. In `lib/`, the only caller of `JournalingGoal.restore` is `GoalRepository._goalFromSnapshot`, after a document has already been read. Domain and widget tests call `JournalingGoal.restore` with literal values and never touch a store.
 
-**Suggestion:** Name each factory for the work it does on the values it receives, such as `parse`. Keep storage reads in the repository.
+**Suggestion:** Name each function for the work it does on the values it receives. Keep storage reads in the repository.
 
-```dart
-static JournalingGoalChange parse({
-  required Object? count,
-  required Object? period,
-  required Object? effectiveDate,
-}) { ... }
+| Current name | Suggested name |
+| --- | --- |
+| `JournalingGoalChange.restore` | `JournalingGoalChange.parse` |
+| `JournalingGoal.restore` | `JournalingGoal.parse` |
+| `_changesFromStored` | `_parseChanges` |
+| `_periodFromStored` | `_tryParsePeriod` |
+| `_isStoredLocalDate` | `_isCalendarDate` |
 
-static JournalingGoal parse({
-  required int count,
-  required String period,
-  required String startDate,
-  List<Object?>? changes,
-}) { ... }
-```
+`parse` fits the factories and `_parseChanges` because those throw on bad input. `_tryParsePeriod` fits the helper that returns `null`.
 
-**Why:** A name that describes the current caller hides the method's contract. These factories accept values from a snapshot or from a test, and they succeed or throw based on those values alone.
+**Why:** A name that describes the current caller hides the function's contract. These helpers accept values from a snapshot or from a test, and they succeed, return a miss, or throw based on those values alone.
 
 [POS-001]
 
