@@ -284,6 +284,52 @@ void main() {
     ]);
   });
 
+  test('Given a change already saved today, when the previous setting is saved the same day, then changes is deleted and ensure restores an empty list', () async {
+    // Given
+    final firestore = FakeFirebaseFirestore();
+    final reference = firestore
+        .collection('users')
+        .doc('user-1')
+        .collection('goals')
+        .doc(JournalingGoal.id);
+    await reference.set({
+      'count': 1,
+      'period': 'day',
+      'startDate': '2026-11-01',
+    });
+    final repository = FirestoreGoalRepository(
+      firestore: firestore,
+      firebaseAuth: _FakeFirebaseAuth(currentUser: _FakeUser('user-1')),
+      clock: () => DateTime(2026, 11, 15, 9),
+    );
+    await repository.saveJournalingGoalChange(
+      count: 20,
+      period: JournalingPeriod.month,
+    );
+
+    // When
+    final saved = await repository.saveJournalingGoalChange(
+      count: 1,
+      period: JournalingPeriod.day,
+    );
+    final restored = await repository.ensureJournalingGoal();
+
+    // Then
+    expect(saved.count, 1);
+    expect(saved.period, JournalingPeriod.day);
+    expect(saved.startDate, '2026-11-01');
+    expect(saved.changes, isEmpty);
+    final data = (await reference.get()).data()!;
+    expect(data.containsKey('changes'), isFalse);
+    expect(data['count'], 1);
+    expect(data['period'], 'day');
+    expect(data['startDate'], '2026-11-01');
+    expect(restored.count, 1);
+    expect(restored.period, JournalingPeriod.day);
+    expect(restored.startDate, '2026-11-01');
+    expect(restored.changes, isEmpty);
+  });
+
   test('Given a signed-out user, when a change is saved, then GoalRepositoryException is thrown and nothing is written', () async {
     // Given
     final firestore = FakeFirebaseFirestore();

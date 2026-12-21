@@ -50,6 +50,8 @@ Reviewed the resulting diff of PR #90 against `main` (issue #77): the Journaling
 
 [CLN-003]
 
+**Status:** complete
+
 **Issue:** Domain tests cover dropping today's change, including clearing `changes` when the original setting is restored. `FirestoreGoalRepository.saveJournalingGoalChange` deletes the `changes` field in that case, and `goal_repository_test.dart` never saves that restore.
 
 **Suggestion:** Add a repository test: save a change, save the previous setting the same day, then expect `changes` to be absent and `ensureJournalingGoal` to restore an empty change list.
