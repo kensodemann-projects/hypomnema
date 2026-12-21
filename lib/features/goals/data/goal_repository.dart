@@ -4,6 +4,11 @@ import 'package:hypomnema/features/goals/domain/journaling_goal.dart';
 
 abstract interface class GoalRepository {
   Future<JournalingGoal> ensureJournalingGoal();
+
+  Future<JournalingGoal> saveJournalingGoalChange({
+    required int count,
+    required JournalingPeriod period,
+  });
 }
 
 class GoalRepositoryException implements Exception {
@@ -45,19 +50,75 @@ class FirestoreGoalRepository implements GoalRepository {
         return goal;
       }
 
-      final data = snapshot.data();
-      final count = data?['count'];
-      final period = data?['period'];
-      final startDate = data?['startDate'];
-      if (count is! int || period is! String || startDate is! String) {
+      return _goalFromSnapshot(snapshot.data());
+    });
+  }
+
+  @override
+  Future<JournalingGoal> saveJournalingGoalChange({
+    required int count,
+    required JournalingPeriod period,
+  }) async {
+    if (count < 1) {
+      throw const InvalidJournalingGoalException();
+    }
+    final uid = _uid();
+    final reference = _firestore
+        .collection('users')
+        .doc(uid)
+        .collection('goals')
+        .doc(JournalingGoal.id);
+
+    return _firestore.runTransaction((transaction) async {
+      final snapshot = await transaction.get(reference);
+      if (!snapshot.exists) {
         throw const InvalidJournalingGoalException();
       }
-      return JournalingGoal.restore(
+      final current = _goalFromSnapshot(snapshot.data());
+      final updated = current.applyChange(
         count: count,
         period: period,
-        startDate: startDate,
+        now: _clock(),
       );
+      final data = <String, Object?>{
+        'count': updated.count,
+        'period': updated.period.name,
+        'startDate': updated.startDate,
+      };
+      if (updated.changes.isEmpty) {
+        data['changes'] = FieldValue.delete();
+      } else {
+        data['changes'] = [
+          for (final change in updated.changes)
+            {
+              'count': change.count,
+              'period': change.period.name,
+              'effectiveDate': change.effectiveDate,
+            },
+        ];
+      }
+      transaction.update(reference, data);
+      return updated;
     });
+  }
+
+  JournalingGoal _goalFromSnapshot(Map<String, dynamic>? data) {
+    final count = data?['count'];
+    final period = data?['period'];
+    final startDate = data?['startDate'];
+    final changes = data?['changes'];
+    if (count is! int || period is! String || startDate is! String) {
+      throw const InvalidJournalingGoalException();
+    }
+    if (changes != null && changes is! List) {
+      throw const InvalidJournalingGoalException();
+    }
+    return JournalingGoal.parse(
+      count: count,
+      period: period,
+      startDate: startDate,
+      changes: changes == null ? null : List<Object?>.from(changes as List),
+    );
   }
 
   String _uid() {

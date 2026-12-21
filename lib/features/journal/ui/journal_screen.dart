@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:hypomnema/core/constants/layout.dart';
 import 'package:hypomnema/core/theme/app_theme.dart';
+import 'package:hypomnema/features/goals/data/goal_repository.dart';
 import 'package:hypomnema/features/goals/domain/calendar_period.dart';
 import 'package:hypomnema/features/goals/domain/journaling_goal.dart';
+import 'package:hypomnema/features/goals/domain/journaling_goal_preview.dart';
 import 'package:hypomnema/features/goals/domain/journaling_goal_view.dart';
 import 'package:hypomnema/features/journal/data/journal_entry_repository.dart';
 import 'package:hypomnema/features/journal/data/prompt_repository.dart';
@@ -14,6 +16,7 @@ import 'package:hypomnema/features/journal/ui/journal_entry_detail.dart';
 import 'package:hypomnema/features/journal/ui/journal_entry_list.dart';
 import 'package:hypomnema/features/journal/ui/mood_swatch.dart';
 import 'package:hypomnema/shared/ui/empty_state.dart';
+import 'package:hypomnema/shared/ui/form_fields.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _emptyTitle = 'Start your journal';
@@ -32,6 +35,12 @@ const _latestMoodLabel = 'Latest mood';
 const _currentGoalLabel = 'Current goal';
 const _historyLabel = 'History';
 const _showOlderPeriods = 'Show older periods';
+const _changeGoalLabel = 'Change goal';
+const _timesLabel = 'Times';
+const _perLabel = 'Per';
+const _resetLabel = 'Reset';
+const _saveChangeLabel = 'Save change';
+const _goalSaveFailed = 'The journaling goal could not be saved.';
 
 String _capitalizeFirstWord(String value) {
   if (value.isEmpty) {
@@ -46,6 +55,8 @@ class JournalScreen extends StatefulWidget {
     required this.prompts,
     this.goal,
     this.goalFailed = false,
+    this.goals,
+    this.onGoalChanged,
     this.clock = _currentTime,
     super.key,
   });
@@ -54,6 +65,8 @@ class JournalScreen extends StatefulWidget {
   final PromptRepository prompts;
   final JournalingGoal? goal;
   final bool goalFailed;
+  final GoalRepository? goals;
+  final ValueChanged<JournalingGoal>? onGoalChanged;
   final DateTime Function() clock;
 
   static DateTime _currentTime() => DateTime.now();
@@ -75,10 +88,17 @@ class _JournalScreenState extends State<JournalScreen> {
   String? _revealEntryId;
   var _revealEntryPrivate = false;
   var _privacyUpdating = false;
+  late final TextEditingController _timesController;
+  late JournalingPeriod _draftPeriod;
+  var _savingGoal = false;
 
   @override
   void initState() {
     super.initState();
+    _timesController = TextEditingController(
+      text: widget.goal?.count.toString() ?? '',
+    );
+    _draftPeriod = widget.goal?.period ?? JournalingPeriod.day;
     _listenEntries();
     _reportGoalError();
   }
@@ -101,12 +121,22 @@ class _JournalScreenState extends State<JournalScreen> {
       _reportedGoalError = false;
       _reportGoalError();
     }
+    if (widget.goal != oldWidget.goal) {
+      _syncFormFromGoal();
+    }
   }
 
   @override
   void dispose() {
     _subscription?.cancel();
+    _timesController.dispose();
     super.dispose();
+  }
+
+  void _syncFormFromGoal() {
+    final goal = widget.goal;
+    _timesController.text = goal?.count.toString() ?? '';
+    _draftPeriod = goal?.period ?? JournalingPeriod.day;
   }
 
   void _listenEntries() {
@@ -354,7 +384,9 @@ class _JournalScreenState extends State<JournalScreen> {
     );
   }
 
-  JournalingGoalView? _pillView() {
+  JournalingGoalView? _pillView() => _goalView(desktop: false);
+
+  JournalingGoalView? _goalView({required bool desktop}) {
     final goal = widget.goal;
     final entries = _cachedEntries;
     if (widget.goalFailed || goal == null || entries == null || _watchFailed) {
@@ -363,6 +395,7 @@ class _JournalScreenState extends State<JournalScreen> {
     return journalingGoalView(
       goal: goal,
       now: widget.clock(),
+      desktop: desktop,
       entries: [
         for (final entry in entries)
           JournalingGoalEntry(
@@ -561,7 +594,7 @@ class _JournalScreenState extends State<JournalScreen> {
     if (widget.goalFailed || _watchFailed) {
       return const SizedBox.shrink();
     }
-    final view = _pillView();
+    final view = _goalView(desktop: desktop);
     if (view == null) {
       return const Center(
         child: CircularProgressIndicator(key: Key('journal-goal-loading')),
@@ -571,6 +604,9 @@ class _JournalScreenState extends State<JournalScreen> {
     final current = desktop
         ? _desktopCurrentGoal(context, view)
         : _phoneCurrentGoal(context, view);
+    final change = desktop
+        ? _desktopChangeGoal(context)
+        : _phoneChangeGoal(context);
     final history = _historyCard(context, slice);
     return SingleChildScrollView(
       key: const Key('journal-goal-page'),
@@ -584,7 +620,7 @@ class _JournalScreenState extends State<JournalScreen> {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: 16,
-                    children: [current, history],
+                    children: [current, change, history],
                   );
                 }
                 return Align(
@@ -596,7 +632,14 @@ class _JournalScreenState extends State<JournalScreen> {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        SizedBox(width: 400, child: current),
+                        SizedBox(
+                          width: 400,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: 16,
+                            children: [current, change],
+                          ),
+                        ),
                         const SizedBox(width: 20),
                         Expanded(child: history),
                       ],
@@ -608,7 +651,7 @@ class _JournalScreenState extends State<JournalScreen> {
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 16,
-              children: [current, history],
+              children: [current, change, history],
             ),
     );
   }
@@ -770,6 +813,205 @@ class _JournalScreenState extends State<JournalScreen> {
     );
   }
 
+  Widget _phoneChangeGoal(BuildContext context) {
+    return _changeGoalCard(context, desktop: false);
+  }
+
+  Widget _desktopChangeGoal(BuildContext context) {
+    return _changeGoalCard(context, desktop: true);
+  }
+
+  Widget _changeGoalCard(BuildContext context, {required bool desktop}) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final preview = _previewText(desktop: desktop);
+    final canSave = _canSave && widget.goals != null && !_savingGoal;
+    return _goalCard(
+      context,
+      key: const Key('journal-goal-change'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.tune, size: 20, color: scheme.primary),
+              const SizedBox(width: 10),
+              Text(_changeGoalLabel, style: theme.textTheme.titleSmall),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              SizedBox(
+                width: desktop ? 96 : 80,
+                child: OutlineTextField(
+                  label: _timesLabel,
+                  fieldKey: const Key('journal-goal-times'),
+                  controller: _timesController,
+                  keyboardType: TextInputType.number,
+                  onChanged: (_) => setState(() {}),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: LabeledField(
+                  label: _perLabel,
+                  child: _periodButtons(desktop: desktop),
+                ),
+              ),
+            ],
+          ),
+          if (preview != null) ...[
+            const SizedBox(height: 12),
+            DecoratedBox(
+              key: const Key('journal-goal-preview'),
+              decoration: BoxDecoration(
+                color: theme.extension<AppColors>()!.infoContainer,
+                borderRadius: BorderRadius.circular(
+                  theme.extension<AppMetrics>()!.cardRadius,
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.info,
+                      size: 20,
+                      color: theme.extension<AppColors>()!.info,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(preview, style: theme.textTheme.bodyMedium),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              TextButton(
+                key: const Key('journal-goal-reset'),
+                onPressed: _savingGoal ? null : _resetForm,
+                child: const Text(_resetLabel),
+              ),
+              const SizedBox(width: 8),
+              FilledButton(
+                key: const Key('journal-goal-save-change'),
+                onPressed: canSave ? _saveChange : null,
+                child: const Text(_saveChangeLabel),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _periodButtons({required bool desktop}) {
+    return SegmentedButton<JournalingPeriod>(
+      key: const Key('journal-goal-period'),
+      segments: const [
+        ButtonSegment(value: JournalingPeriod.day, label: Text('Day')),
+        ButtonSegment(value: JournalingPeriod.week, label: Text('Week')),
+        ButtonSegment(value: JournalingPeriod.month, label: Text('Month')),
+      ],
+      selected: {_draftPeriod},
+      showSelectedIcon: false,
+      expandedInsets: desktop ? null : EdgeInsets.zero,
+      style: const ButtonStyle(
+        visualDensity: VisualDensity.compact,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+      onSelectionChanged: (selected) {
+        setState(() => _draftPeriod = selected.single);
+      },
+    );
+  }
+
+  int? get _parsedCount {
+    final raw = _timesController.text.trim();
+    if (raw.isEmpty || raw.contains('.') || raw.contains(',')) {
+      return null;
+    }
+    final count = int.tryParse(raw);
+    if (count == null || count < 1) {
+      return null;
+    }
+    return count;
+  }
+
+  bool get _canSave {
+    final goal = widget.goal;
+    final count = _parsedCount;
+    if (goal == null || count == null) {
+      return false;
+    }
+    return count != goal.count || _draftPeriod != goal.period;
+  }
+
+  String? _previewText({required bool desktop}) {
+    final goal = widget.goal;
+    final entries = _cachedEntries;
+    final count = _parsedCount;
+    if (goal == null || entries == null || count == null || !_canSave) {
+      return null;
+    }
+    return journalingGoalChangePreview(
+      goal: goal,
+      count: count,
+      period: _draftPeriod,
+      now: widget.clock(),
+      entryDates: [
+        for (final entry in entries)
+          calendarDateFromDateTime(entry.localDateTime),
+      ],
+      desktop: desktop,
+    );
+  }
+
+  void _resetForm() {
+    setState(_syncFormFromGoal);
+  }
+
+  Future<void> _saveChange() async {
+    final goals = widget.goals;
+    final count = _parsedCount;
+    if (goals == null || count == null || !_canSave) {
+      return;
+    }
+    setState(() => _savingGoal = true);
+    try {
+      final saved = await goals.saveJournalingGoalChange(
+        count: count,
+        period: _draftPeriod,
+      );
+      if (!mounted) {
+        return;
+      }
+      widget.onGoalChanged?.call(saved);
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          behavior: SnackBarBehavior.floating,
+          content: Text(_goalSaveFailed),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _savingGoal = false);
+      }
+    }
+  }
+
   Widget _historyCard(BuildContext context, JournalingHistorySlice slice) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
@@ -846,32 +1088,51 @@ class _JournalScreenState extends State<JournalScreen> {
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 11),
-        child: Row(
-          children: [
-            _resultIcon(context, row.verdict),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+        child: row.kind == JournalingHistoryRowKind.marker
+            ? Row(
                 children: [
-                  Text(row.primary, style: theme.textTheme.titleSmall),
+                  Icon(
+                    Icons.swap_vert,
+                    size: 20,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      row.primary,
+                      style: theme.textTheme.bodyMedium!.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ],
+              )
+            : Row(
+                children: [
+                  _resultIcon(context, row.verdict!),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(row.primary, style: theme.textTheme.titleSmall),
+                        Text(
+                          row.secondary,
+                          style: theme.textTheme.bodySmall!.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                   Text(
-                    row.secondary,
+                    row.trailing,
                     style: theme.textTheme.bodySmall!.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),
                   ),
                 ],
               ),
-            ),
-            Text(
-              row.trailing,
-              style: theme.textTheme.bodySmall!.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

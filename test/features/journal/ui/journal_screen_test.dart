@@ -12,6 +12,7 @@ import 'package:hypomnema/features/journal/ui/journal_screen.dart';
 import 'package:hypomnema/features/journal/ui/mood_swatch.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../helpers/fake_goal_repository.dart';
 import '../../../helpers/fake_journal_entry_repository.dart';
 import '../../../helpers/fake_prompt_repository.dart';
 import '../../../helpers/viewport.dart';
@@ -340,6 +341,8 @@ Future<FakeJournalEntryRepository> _pumpJournalScreen(
   DateTime Function()? clock,
   JournalingGoal? goal,
   bool goalFailed = false,
+  FakeGoalRepository? goals,
+  ValueChanged<JournalingGoal>? onGoalChanged,
   bool settle = true,
 }) async {
   final entries = repository ?? FakeJournalEntryRepository();
@@ -353,6 +356,8 @@ Future<FakeJournalEntryRepository> _pumpJournalScreen(
         prompts: promptRepository,
         goal: goal,
         goalFailed: goalFailed,
+        goals: goals,
+        onGoalChanged: onGoalChanged,
         clock: clock ?? DateTime.now,
       ),
     ),
@@ -2378,7 +2383,7 @@ void main() {
   testWidgets(
     'Given a weekly goal with three entries this week, when the journal builds, then the pill matches the dashboard count and unit',
     (tester) async {
-      final goal = JournalingGoal.restore(
+      final goal = JournalingGoal.parse(
         count: 4,
         period: 'week',
         startDate: '2026-11-01',
@@ -2626,7 +2631,7 @@ void main() {
       expect(find.byKey(const Key('journal-goal-mood')), findsNothing);
       expect(find.text('Today, Nov 14'), findsOneWidget);
       expect(find.text('In progress'), findsOneWidget);
-      expect(find.text('Change goal'), findsNothing);
+      expect(find.text('Change goal'), findsOneWidget);
       expect(find.text('Show older periods'), findsNothing);
     },
   );
@@ -2667,7 +2672,7 @@ void main() {
   testWidgets(
     'Given a weekly goal, when the phone Goal tab is opened, then progress is labeled this week',
     (tester) async {
-      final goal = JournalingGoal.restore(
+      final goal = JournalingGoal.parse(
         count: 4,
         period: 'week',
         startDate: '2026-11-01',
@@ -2768,14 +2773,14 @@ void main() {
             .mood,
         4,
       );
-      expect(find.text('Change goal'), findsNothing);
+      expect(find.text('Change goal'), findsOneWidget);
     },
   );
 
   testWidgets(
     'Given daily history with a missed day, when the Goal tab is opened, then rows are newest first',
     (tester) async {
-      final goal = JournalingGoal.restore(
+      final goal = JournalingGoal.parse(
         count: 1,
         period: 'day',
         startDate: '2026-11-12',
@@ -2842,9 +2847,9 @@ void main() {
   );
 
   testWidgets(
-    'Given 29 daily periods, when Show older periods is tapped, then history grows by 14 and the control hides at the end',
+    'Given 29 daily periods, when Show older periods is tapped, then history grows by 14 rows and the control hides at the end',
     (tester) async {
-      final goal = JournalingGoal.restore(
+      final goal = JournalingGoal.parse(
         count: 1,
         period: 'day',
         startDate: '2026-11-16',
@@ -2867,10 +2872,12 @@ void main() {
       await tester.scrollUntilVisible(
         find.byKey(const Key('journal-goal-show-older')),
         300,
-        scrollable: find.descendant(
-          of: find.byKey(const Key('journal-goal-page')),
-          matching: find.byType(Scrollable),
-        ),
+        scrollable: find
+            .descendant(
+              of: find.byKey(const Key('journal-goal-page')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
       );
       await tester.tap(find.byKey(const Key('journal-goal-show-older')));
       await tester.pumpAndSettle();
@@ -2882,10 +2889,12 @@ void main() {
       await tester.scrollUntilVisible(
         find.byKey(const Key('journal-goal-show-older')),
         300,
-        scrollable: find.descendant(
-          of: find.byKey(const Key('journal-goal-page')),
-          matching: find.byType(Scrollable),
-        ),
+        scrollable: find
+            .descendant(
+              of: find.byKey(const Key('journal-goal-page')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
       );
       await tester.tap(find.byKey(const Key('journal-goal-show-older')));
       await tester.pumpAndSettle();
@@ -2893,10 +2902,12 @@ void main() {
       await tester.scrollUntilVisible(
         find.text('Mon, Nov 16'),
         300,
-        scrollable: find.descendant(
-          of: find.byKey(const Key('journal-goal-page')),
-          matching: find.byType(Scrollable),
-        ),
+        scrollable: find
+            .descendant(
+              of: find.byKey(const Key('journal-goal-page')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
       );
       expect(find.byKey(const Key('journal-history-28')), findsOneWidget);
       expect(find.text('Mon, Nov 16'), findsOneWidget);
@@ -2996,9 +3007,9 @@ void main() {
   );
 
   testWidgets(
-    'Given 29 daily periods, when Show older periods is tapped on desktop, then history grows by 14 and the control hides at the end',
+    'Given 29 daily periods, when Show older periods is tapped on desktop, then history grows by 14 rows and the control hides at the end',
     (tester) async {
-      final goal = JournalingGoal.restore(
+      final goal = JournalingGoal.parse(
         count: 1,
         period: 'day',
         startDate: '2026-11-16',
@@ -3021,10 +3032,12 @@ void main() {
       await tester.scrollUntilVisible(
         find.byKey(const Key('journal-goal-show-older')),
         300,
-        scrollable: find.descendant(
-          of: find.byKey(const Key('journal-goal-page')),
-          matching: find.byType(Scrollable),
-        ),
+        scrollable: find
+            .descendant(
+              of: find.byKey(const Key('journal-goal-page')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
       );
       await tester.tap(find.byKey(const Key('journal-goal-show-older')));
       await tester.pumpAndSettle();
@@ -3036,10 +3049,12 @@ void main() {
       await tester.scrollUntilVisible(
         find.byKey(const Key('journal-goal-show-older')),
         300,
-        scrollable: find.descendant(
-          of: find.byKey(const Key('journal-goal-page')),
-          matching: find.byType(Scrollable),
-        ),
+        scrollable: find
+            .descendant(
+              of: find.byKey(const Key('journal-goal-page')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
       );
       await tester.tap(find.byKey(const Key('journal-goal-show-older')));
       await tester.pumpAndSettle();
@@ -3047,14 +3062,113 @@ void main() {
       await tester.scrollUntilVisible(
         find.text('Mon, Nov 16'),
         300,
-        scrollable: find.descendant(
-          of: find.byKey(const Key('journal-goal-page')),
-          matching: find.byType(Scrollable),
-        ),
+        scrollable: find
+            .descendant(
+              of: find.byKey(const Key('journal-goal-page')),
+              matching: find.byType(Scrollable),
+            )
+            .first,
       );
       expect(find.byKey(const Key('journal-history-28')), findsOneWidget);
       expect(find.text('Mon, Nov 16'), findsOneWidget);
       expect(find.text('Show older periods'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'Given a monthly-to-daily change, when the phone Goal tab is opened, then the marker and interrupted row show',
+    (tester) async {
+      final goal = JournalingGoal.parse(
+        count: 1,
+        period: 'day',
+        startDate: '2026-11-01',
+        changes: [
+          {'count': 20, 'period': 'month', 'effectiveDate': '2026-11-01'},
+          {'count': 1, 'period': 'day', 'effectiveDate': '2026-11-15'},
+        ],
+      );
+      final repository = FakeJournalEntryRepository(
+        entries: [
+          for (var day = 1; day <= 12; day++)
+            _entry(
+              id: 'nov-$day',
+              subject: 'Day $day',
+              mood: 3,
+              text: 'Note $day.',
+              localDateTime:
+                  '2026-11-${day.toString().padLeft(2, '0')}T12:00:00',
+            ),
+        ],
+      );
+      await _pumpJournalScreen(
+        tester,
+        size: _phone,
+        repository: repository,
+        goal: goal,
+        clock: () => DateTime(2026, 11, 15, 12),
+      );
+      await tester.tap(find.byKey(const Key('journal-tab-goal')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Goal changed to once per day on Nov 15'),
+        findsOneWidget,
+      );
+      expect(find.text('Nov 1 – 14 (20 per month)'), findsOneWidget);
+      expect(find.text('Interrupted by change'), findsOneWidget);
+      expect(find.text('12 entries'), findsOneWidget);
+      expect(find.byIcon(Icons.swap_vert), findsOneWidget);
+      expect(find.byIcon(Icons.content_cut), findsOneWidget);
+      expect(find.text('Change goal'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Given a monthly-to-daily change, when the desktop Goal tab is opened, then the interrupted row uses desktop copy',
+    (tester) async {
+      final goal = JournalingGoal.parse(
+        count: 1,
+        period: 'day',
+        startDate: '2026-11-01',
+        changes: [
+          {'count': 20, 'period': 'month', 'effectiveDate': '2026-11-01'},
+          {'count': 1, 'period': 'day', 'effectiveDate': '2026-11-15'},
+        ],
+      );
+      final repository = FakeJournalEntryRepository(
+        entries: [
+          for (var day = 1; day <= 12; day++)
+            _entry(
+              id: 'nov-$day',
+              subject: 'Day $day',
+              mood: 3,
+              text: 'Note $day.',
+              localDateTime:
+                  '2026-11-${day.toString().padLeft(2, '0')}T12:00:00',
+            ),
+        ],
+      );
+      await _pumpJournalScreen(
+        tester,
+        size: _desktop,
+        repository: repository,
+        goal: goal,
+        clock: () => DateTime(2026, 11, 15, 12),
+      );
+      await tester.tap(find.byKey(const Key('journal-tab-goal')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Goal changed to once per day on Nov 15'),
+        findsOneWidget,
+      );
+      expect(find.text('Nov 1 – Nov 14 (20 per month)'), findsOneWidget);
+      expect(
+        find.text('Interrupted by change · neither met nor missed'),
+        findsOneWidget,
+      );
+      expect(find.text('12 entries'), findsOneWidget);
+      expect(find.text('Change goal'), findsOneWidget);
     },
   );
 
@@ -3106,6 +3220,452 @@ void main() {
         history.right - current.left,
         lessThanOrEqualTo(kDesktopGoalMaxWidth),
       );
+    },
+  );
+
+  testWidgets(
+    'Given the phone Goal tab, when it opens, then the change form starts on the saved setting with preview hidden',
+    (tester) async {
+      await _pumpJournalScreen(
+        tester,
+        size: _phone,
+        goal: _dayGoal(),
+        clock: () => _goalNow,
+      );
+      await tester.tap(find.byKey(const Key('journal-tab-goal')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Change goal'), findsOneWidget);
+      expect(find.text('Times'), findsOneWidget);
+      expect(find.text('Day'), findsOneWidget);
+      expect(find.text('Week'), findsOneWidget);
+      expect(find.text('Month'), findsOneWidget);
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('journal-goal-times')))
+            .controller
+            ?.text,
+        '1',
+      );
+      expect(find.byKey(const Key('journal-goal-preview')), findsNothing);
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.byKey(const Key('journal-goal-save-change')),
+            )
+            .onPressed,
+        isNull,
+      );
+      expect(find.text('Add Goal'), findsNothing);
+      expect(find.text('Archive goal'), findsNothing);
+      expect(find.text('Delete'), findsNothing);
+      final times = tester.getRect(find.byKey(const Key('journal-goal-times')));
+      final period = tester.getRect(
+        find.byKey(const Key('journal-goal-period')),
+      );
+      final change = tester.getRect(
+        find.byKey(const Key('journal-goal-change')),
+      );
+      expect(period.left, greaterThan(times.right));
+      expect(period.right, closeTo(change.right - 20, 1));
+    },
+  );
+
+  testWidgets(
+    'Given an invalid count, when the form is edited, then preview stays hidden and Save change stays disabled',
+    (tester) async {
+      await _pumpJournalScreen(
+        tester,
+        size: _phone,
+        goal: _dayGoal(),
+        clock: () => _goalNow,
+      );
+      await tester.tap(find.byKey(const Key('journal-tab-goal')));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byKey(const Key('journal-goal-times')), '0');
+      await tester.pump();
+      await tester.tap(find.text('Month'));
+      await tester.pump();
+
+      expect(find.byKey(const Key('journal-goal-preview')), findsNothing);
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.byKey(const Key('journal-goal-save-change')),
+            )
+            .onPressed,
+        isNull,
+      );
+    },
+  );
+
+  testWidgets(
+    'Given the mock-up daily-to-monthly change, when the phone form is filled, then the phone preview appears and Reset restores the form',
+    (tester) async {
+      final repository = FakeJournalEntryRepository(
+        entries: [
+          for (var day = 3; day <= 14; day++)
+            _entry(
+              id: 'nov-$day',
+              subject: 'Day $day',
+              mood: 3,
+              text: 'Note $day.',
+              localDateTime:
+                  '2026-11-${day.toString().padLeft(2, '0')}T12:00:00',
+            ),
+        ],
+      );
+      await _pumpJournalScreen(
+        tester,
+        size: _phone,
+        repository: repository,
+        goal: JournalingGoal.parse(
+          count: 1,
+          period: 'day',
+          startDate: '2026-11-01',
+        ),
+        clock: () => _goalNow,
+      );
+      await tester.tap(find.byKey(const Key('journal-tab-goal')));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byKey(const Key('journal-goal-times')), '20');
+      await tester.tap(find.text('Month'));
+      await tester.pump();
+
+      expect(
+        find.text(
+          'Takes effect today. November will be judged against 20 per month, counting the 12 entries since Nov 1. Daily results through Nov 13 stay in history.',
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const Key('journal-goal-reset')));
+      await tester.pump();
+
+      expect(find.byKey(const Key('journal-goal-preview')), findsNothing);
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('journal-goal-times')))
+            .controller
+            ?.text,
+        '1',
+      );
+    },
+  );
+
+  testWidgets(
+    'Given the mock-up daily-to-monthly change, when the desktop form is filled, then the desktop preview appears',
+    (tester) async {
+      final repository = FakeJournalEntryRepository(
+        entries: [
+          for (var day = 3; day <= 14; day++)
+            _entry(
+              id: 'nov-$day',
+              subject: 'Day $day',
+              mood: 3,
+              text: 'Note $day.',
+              localDateTime:
+                  '2026-11-${day.toString().padLeft(2, '0')}T12:00:00',
+            ),
+        ],
+      );
+      await _pumpJournalScreen(
+        tester,
+        size: _desktop,
+        repository: repository,
+        goal: JournalingGoal.parse(
+          count: 1,
+          period: 'day',
+          startDate: '2026-11-01',
+        ),
+        clock: () => _goalNow,
+      );
+      await tester.tap(find.byKey(const Key('journal-tab-goal')));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byKey(const Key('journal-goal-times')), '20');
+      await tester.tap(find.text('Month'));
+      await tester.pump();
+
+      expect(
+        find.text(
+          'Takes effect today. November will be judged against 20 per month, and the 12 entries you\'ve made since Nov 1 count toward it. Daily results through Nov 13 stay in your history.',
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'Given a monthly goal changed to weekly on Nov 11, when weekly-to-daily is previewed on Nov 12, then the interrupted range starts on the change day',
+    (tester) async {
+      await _pumpJournalScreen(
+        tester,
+        size: _phone,
+        goal: JournalingGoal.parse(
+          count: 3,
+          period: 'week',
+          startDate: '2026-11-01',
+          changes: [
+            {'count': 20, 'period': 'month', 'effectiveDate': '2026-11-01'},
+            {'count': 3, 'period': 'week', 'effectiveDate': '2026-11-11'},
+          ],
+        ),
+        clock: () => DateTime(2026, 11, 12, 12),
+      );
+      await tester.tap(find.byKey(const Key('journal-tab-goal')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Day'));
+      await tester.pump();
+
+      expect(
+        find.text(
+          'Takes effect today. Today will be judged against 3 per day, counting entries from Nov 12. Nov 11 stays in history as interrupted.',
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'Given a weekly setting that starts Dec 2, when weekly-to-monthly is previewed that day, then Nov 29–30 is not leftover',
+    (tester) async {
+      await _pumpJournalScreen(
+        tester,
+        size: _phone,
+        goal: JournalingGoal.parse(
+          count: 3,
+          period: 'week',
+          startDate: '2026-11-01',
+          changes: [
+            {'count': 20, 'period': 'month', 'effectiveDate': '2026-11-01'},
+            {'count': 3, 'period': 'week', 'effectiveDate': '2026-12-02'},
+          ],
+        ),
+        clock: () => DateTime(2026, 12, 2, 12),
+      );
+      await tester.tap(find.byKey(const Key('journal-tab-goal')));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byKey(const Key('journal-goal-times')), '8');
+      await tester.tap(find.text('Month'));
+      await tester.pump();
+
+      expect(
+        find.text(
+          'Takes effect today. December will be judged against 8 per month, counting the 0 entries since Dec 1. Weekly results through Dec 1 stay in history.',
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'Given a valid new setting, when Save change succeeds, then history shows the new marker',
+    (tester) async {
+      var goal = JournalingGoal.parse(
+        count: 1,
+        period: 'day',
+        startDate: '2026-11-01',
+      );
+      final goals = FakeGoalRepository(clock: () => _goalNow)..savedGoal = goal;
+      await tester.pumpWidget(const SizedBox.shrink());
+      setLogicalViewportSize(tester, _phone);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: StatefulBuilder(
+            builder: (context, setState) {
+              return JournalScreen(
+                repository: FakeJournalEntryRepository(),
+                prompts: FakePromptRepository(),
+                goal: goal,
+                goals: goals,
+                clock: () => _goalNow,
+                onGoalChanged: (saved) => setState(() => goal = saved),
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('journal-tab-goal')));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byKey(const Key('journal-goal-times')), '20');
+      await tester.tap(find.text('Month'));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('journal-goal-save-change')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('20 times per month'), findsOneWidget);
+      expect(
+        find.text('Goal changed to 20 times per month on Nov 14'),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'Given a save already made today, when another setting is saved the same day, then history keeps one marker',
+    (tester) async {
+      var goal = JournalingGoal.parse(
+        count: 1,
+        period: 'day',
+        startDate: '2026-11-01',
+      );
+      final goals = FakeGoalRepository(clock: () => _goalNow)..savedGoal = goal;
+      setLogicalViewportSize(tester, _phone);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: StatefulBuilder(
+            builder: (context, setState) {
+              return JournalScreen(
+                repository: FakeJournalEntryRepository(),
+                prompts: FakePromptRepository(),
+                goal: goal,
+                goals: goals,
+                clock: () => _goalNow,
+                onGoalChanged: (saved) => setState(() => goal = saved),
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('journal-tab-goal')));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byKey(const Key('journal-goal-times')), '20');
+      await tester.tap(find.text('Month'));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('journal-goal-save-change')));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byKey(const Key('journal-goal-times')), '3');
+      await tester.tap(find.text('Week'));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('journal-goal-save-change')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('3 times per week'), findsOneWidget);
+      expect(
+        find.text('Goal changed to 3 times per week on Nov 14'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('Goal changed to 20 times per month on Nov 14'),
+        findsNothing,
+      );
+    },
+  );
+
+  testWidgets(
+    'Given a failed save, when Save change is tapped, then the previous goal stays and the snackbar is shown',
+    (tester) async {
+      final goals = FakeGoalRepository(clock: () => _goalNow)
+        ..savedGoal = _dayGoal()
+        ..saveShouldFail = true;
+      await _pumpJournalScreen(
+        tester,
+        size: _phone,
+        goal: _dayGoal(),
+        goals: goals,
+        clock: () => _goalNow,
+      );
+      await tester.tap(find.byKey(const Key('journal-tab-goal')));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(find.byKey(const Key('journal-goal-times')), '20');
+      await tester.tap(find.text('Month'));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('journal-goal-save-change')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Once per day'), findsOneWidget);
+      expect(
+        find.text('The journaling goal could not be saved.'),
+        findsOneWidget,
+      );
+    },
+  );
+
+  for (final theme in [AppTheme.light, AppTheme.dark]) {
+    for (final desktop in [false, true]) {
+      final size = desktop ? _desktop : _phone;
+      testWidgets(
+        'Given a ${theme == AppTheme.dark ? 'dark' : 'light'} ${desktop ? 'desktop' : 'phone'} Goal tab, when the change form is shown, then Change goal is visible',
+        (tester) async {
+          await _pumpJournalScreen(
+            tester,
+            size: size,
+            theme: theme,
+            goal: _dayGoal(),
+            clock: () => _goalNow,
+          );
+          await tester.tap(find.byKey(const Key('journal-tab-goal')));
+          await tester.pumpAndSettle();
+
+          expect(find.text('Change goal'), findsOneWidget);
+          expect(find.text('Save change'), findsOneWidget);
+        },
+      );
+    }
+  }
+
+  testWidgets(
+    'Given a light desktop Goal tab, when the change form is shown, then Change goal sits under the current goal',
+    (tester) async {
+      await _pumpJournalScreen(
+        tester,
+        size: _desktop,
+        theme: AppTheme.light,
+        goal: _dayGoal(),
+        clock: () => _goalNow,
+      );
+      await tester.tap(find.byKey(const Key('journal-tab-goal')));
+      await tester.pumpAndSettle();
+
+      final current = tester.getRect(
+        find.byKey(const Key('journal-goal-current')),
+      );
+      final change = tester.getRect(
+        find.byKey(const Key('journal-goal-change')),
+      );
+      expect(change.top, greaterThanOrEqualTo(current.bottom));
+      expect(find.text('Change goal'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Given a stacked desktop Goal tab, when the change form is shown, then Change goal sits between current progress and history',
+    (tester) async {
+      await _pumpJournalScreen(
+        tester,
+        size: _desktopStacked,
+        theme: AppTheme.light,
+        goal: _dayGoal(),
+        clock: () => _goalNow,
+      );
+      await tester.tap(find.byKey(const Key('journal-tab-goal')));
+      await tester.pumpAndSettle();
+
+      final current = tester.getRect(
+        find.byKey(const Key('journal-goal-current')),
+      );
+      final change = tester.getRect(
+        find.byKey(const Key('journal-goal-change')),
+      );
+      final history = tester.getRect(
+        find.byKey(const Key('journal-goal-history')),
+      );
+      expect(change.top, greaterThanOrEqualTo(current.bottom));
+      expect(history.top, greaterThanOrEqualTo(change.bottom));
+      expect(change.left, current.left);
     },
   );
 }

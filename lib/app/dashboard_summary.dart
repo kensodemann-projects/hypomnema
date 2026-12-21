@@ -1,5 +1,6 @@
 import 'package:hypomnema/features/goals/domain/calendar_period.dart';
 import 'package:hypomnema/features/goals/domain/journaling_goal.dart';
+import 'package:hypomnema/features/goals/domain/journaling_goal_history.dart';
 
 class DashboardEntry {
   const DashboardEntry({
@@ -70,21 +71,12 @@ JournalingPanelSummary journalingPanelSummary({
   final entryDates = [
     for (final entry in entries) calendarDateFromDateTime(entry.localDateTime),
   ];
-  final judgment = judgeCalendarPeriods(
-    count: goal.count,
-    period: goal.period,
-    startDate: goal.startDate,
+  final history = judgeJournalingGoalHistory(
+    goal: goal,
     now: local,
     entryDates: entryDates,
   );
-  JudgedPeriod? current;
-  for (final period in judgment.periods) {
-    if (period.current) {
-      current = period;
-      break;
-    }
-  }
-  final entryCount = current?.entryCount ?? 0;
+  final entryCount = history.currentEntryCount;
   final loggedToday = entryDates.any((date) => date == today);
   return JournalingPanelSummary(
     setting: _setting(goal),
