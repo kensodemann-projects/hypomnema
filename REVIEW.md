@@ -33,6 +33,8 @@ Reviewed the resulting diff of PR #90 against `main` (issue #77): the Journaling
 
 [CLN-002]
 
+**Status:** complete
+
 **Issue:** In `journaling_goal_view.dart`, `_interruptedRange` uses the same phone label in both branches:
 
 ```dart

@@ -355,9 +355,6 @@ String _interruptedRange(
       return '${_monthDay(start, nowYear)} – ${_monthDay(end, nowYear)}';
     }
     final startLabel = _monthDay(start, nowYear);
-    if (start.year == nowYear) {
-      return '$startLabel – ${end.day}';
-    }
     return '$startLabel – ${end.day}';
   }
   return '${_monthDay(start, nowYear)} – ${_monthDay(end, nowYear)}';

@@ -929,6 +929,43 @@ void main() {
     expect(desktop.history[2].trailing, '12 entries');
   });
 
+  test('Given a previous-year interrupted range in one month, when the view is built, then the phone end date stays a day number', () {
+    // Given
+    final goal = JournalingGoal.restore(
+      count: 1,
+      period: 'day',
+      startDate: '2025-11-01',
+      changes: [
+        {'count': 20, 'period': 'month', 'effectiveDate': '2025-11-01'},
+        {'count': 1, 'period': 'day', 'effectiveDate': '2025-11-15'},
+      ],
+    );
+    final now = DateTime(2026, 1, 2, 12);
+
+    // When
+    final phone = journalingGoalView(goal: goal, now: now, entries: const []);
+    final desktop = journalingGoalView(
+      goal: goal,
+      now: now,
+      entries: const [],
+      desktop: true,
+    );
+
+    // Then
+    expect(
+      phone.history.any(
+        (row) => row.primary == 'Nov 1, 2025 – 14 (20 per month)',
+      ),
+      isTrue,
+    );
+    expect(
+      desktop.history.any(
+        (row) => row.primary == 'Nov 1, 2025 – Nov 14, 2025 (20 per month)',
+      ),
+      isTrue,
+    );
+  });
+
   test('Given a weekly-to-daily change, when the phone view is built, then earlier weeks use the short setting suffix', () {
     // Given
     final goal = JournalingGoal.restore(
