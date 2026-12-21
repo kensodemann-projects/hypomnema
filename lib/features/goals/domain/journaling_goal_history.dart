@@ -60,6 +60,83 @@ class JournalingGoalHistory {
   final int longestStreak;
 }
 
+/// Inclusive leftover or interrupted days named by history and the change preview.
+class JournalingGoalDateRange {
+  const JournalingGoalDateRange({
+    required this.startDate,
+    required this.endDate,
+  });
+
+  final String startDate;
+  final String endDate;
+}
+
+/// The local day the current setting took effect.
+String journalingGoalSettingStart(JournalingGoal goal) {
+  if (goal.changes.isEmpty) {
+    return goal.startDate;
+  }
+  return goal.changes.last.effectiveDate;
+}
+
+/// Old-period days before [newPeriodKind] begins, clamped to the setting start.
+JournalingGoalDateRange? journalingGoalLeftoverRange({
+  required String changeDate,
+  required JournalingPeriod oldPeriodKind,
+  required JournalingPeriod newPeriodKind,
+  required String goalStartDate,
+  required String settingStart,
+}) {
+  final oldPeriod = calendarPeriodContaining(
+    date: changeDate,
+    period: oldPeriodKind,
+  );
+  final newPeriod = calendarPeriodContaining(
+    date: changeDate,
+    period: newPeriodKind,
+  );
+  final leftoverEnd = _addDays(newPeriod.startDate, -1);
+  final leftoverStart = _laterDate(
+    oldPeriod.startDate,
+    _laterDate(goalStartDate, settingStart),
+  );
+  if (leftoverStart.compareTo(leftoverEnd) > 0 ||
+      leftoverStart.compareTo(oldPeriod.endDate) > 0) {
+    return null;
+  }
+  return JournalingGoalDateRange(
+    startDate: leftoverStart,
+    endDate: leftoverEnd.compareTo(oldPeriod.endDate) < 0
+        ? leftoverEnd
+        : oldPeriod.endDate,
+  );
+}
+
+/// Old-period days through the day before [changeDate], clamped to the setting start.
+JournalingGoalDateRange? journalingGoalInterruptedRange({
+  required String changeDate,
+  required JournalingPeriod oldPeriodKind,
+  required String goalStartDate,
+  required String settingStart,
+}) {
+  final interruptedEnd = _addDays(changeDate, -1);
+  final oldPeriod = calendarPeriodContaining(
+    date: changeDate,
+    period: oldPeriodKind,
+  );
+  final interruptedStart = _laterDate(
+    oldPeriod.startDate,
+    _laterDate(goalStartDate, settingStart),
+  );
+  if (interruptedStart.compareTo(interruptedEnd) > 0) {
+    return null;
+  }
+  return JournalingGoalDateRange(
+    startDate: interruptedStart,
+    endDate: interruptedEnd,
+  );
+}
+
 /// Judges every period from the goal start through today under the setting
 /// that owned it. An unchanged goal matches [judgeCalendarPeriods].
 JournalingGoalHistory judgeJournalingGoalHistory({
@@ -330,27 +407,18 @@ List<JournalingHistoryItem> _smallerToLargerPastPeriods({
     );
   }
 
-  final oldPeriod = calendarPeriodContaining(
-    date: changeDate,
-    period: span.period,
+  final leftover = journalingGoalLeftoverRange(
+    changeDate: changeDate,
+    oldPeriodKind: span.period,
+    newPeriodKind: next.period,
+    goalStartDate: goal.startDate,
+    settingStart: span.from,
   );
-  final newPeriod = calendarPeriodContaining(
-    date: changeDate,
-    period: next.period,
-  );
-  final leftoverEnd = _addDays(newPeriod.startDate, -1);
-  final leftoverStart = _laterDate(
-    oldPeriod.startDate,
-    _laterDate(goal.startDate, span.from),
-  );
-  if (leftoverStart.compareTo(leftoverEnd) <= 0 &&
-      leftoverStart.compareTo(oldPeriod.endDate) <= 0) {
+  if (leftover != null) {
     items.add(
       _interruptedItem(
-        startDate: leftoverStart,
-        endDate: leftoverEnd.compareTo(oldPeriod.endDate) < 0
-            ? leftoverEnd
-            : oldPeriod.endDate,
+        startDate: leftover.startDate,
+        endDate: leftover.endDate,
         count: span.count,
         period: span.period,
         entryDates: entryDates,
@@ -370,7 +438,6 @@ List<JournalingHistoryItem> _largerToSmallerPastPeriods({
   required List<String> entryDates,
   required String eligibleFrom,
 }) {
-  final interruptedEnd = _addDays(changeDate, -1);
   final oldPeriod = calendarPeriodContaining(
     date: changeDate,
     period: span.period,
@@ -392,15 +459,17 @@ List<JournalingHistoryItem> _largerToSmallerPastPeriods({
     );
   }
 
-  final interruptedStart = _laterDate(
-    oldPeriod.startDate,
-    _laterDate(goal.startDate, span.from),
+  final interrupted = journalingGoalInterruptedRange(
+    changeDate: changeDate,
+    oldPeriodKind: span.period,
+    goalStartDate: goal.startDate,
+    settingStart: span.from,
   );
-  if (interruptedStart.compareTo(interruptedEnd) <= 0) {
+  if (interrupted != null) {
     items.add(
       _interruptedItem(
-        startDate: interruptedStart,
-        endDate: interruptedEnd,
+        startDate: interrupted.startDate,
+        endDate: interrupted.endDate,
         count: span.count,
         period: span.period,
         entryDates: entryDates,

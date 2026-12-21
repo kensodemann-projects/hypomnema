@@ -23,6 +23,8 @@ Reviewed the resulting diff of PR #90 against `main` (issue #77): the Journaling
 
 [CLN-001]
 
+**Status:** complete
+
 **Issue:** `lib/features/journal/ui/journal_screen.dart` is now about 2,076 lines. Change-preview copy, leftover/interrupted range math, and date formatting live in that widget file, while history reconstruction lives in `journaling_goal_history.dart` and row copy lives in `journaling_goal_view.dart`.
 
 **Suggestion:** Move `_changePreview` and its helpers next to the view or history domain code, and keep the Goal page responsible for layout and form state. Add domain tests for preview strings, including a second change after the goal has already left its original setting.
