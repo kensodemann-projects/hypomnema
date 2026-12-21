@@ -146,6 +146,8 @@ Use that later start only for a period-changing span. A count-only span still ne
 
 [QST-001]
 
+**Status:** complete
+
 **Issue:** `journalingHistoryPageSize` is documented as the number of history periods on each page. `journalingHistorySlice` now pages the combined list, so a change marker occupies one of the 14 rows.
 
 **Suggestion:** Confirm whether the first page should still show 14 periods, with markers extra, or 14 rows including markers. Update the constant comment and the paging tests to match.

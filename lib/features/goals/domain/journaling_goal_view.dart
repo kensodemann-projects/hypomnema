@@ -98,7 +98,7 @@ class JournalingGoalView {
   final List<JournalingHistoryRow> history;
 }
 
-/// Number of history periods in the first view, and in each later page.
+/// Number of visible history rows in the first view, and in each later page.
 const int journalingHistoryPageSize = 14;
 
 /// The history rows revealed so far, and whether older periods remain.

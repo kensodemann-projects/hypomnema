@@ -692,7 +692,7 @@ void main() {
     ]);
   });
 
-  test('Given 29 daily periods, when history is paged, then the first page is 14, each press adds 14, and the control hides when none remain', () {
+  test('Given 29 daily periods, when history is paged, then the first page is 14 rows, each press adds 14 rows, and the control hides when none remain', () {
     // Given
     final goal = JournalingGoal.parse(
       count: 1,
@@ -726,7 +726,7 @@ void main() {
     expect(third.rows.last.secondary, 'Missed');
   });
 
-  test('Given exactly 14 periods, when the first page is taken, then every row is shown and no older periods remain', () {
+  test('Given exactly 14 rows, when the first page is taken, then every row is shown and no older rows remain', () {
     // Given
     final goal = JournalingGoal.parse(
       count: 1,
@@ -748,7 +748,7 @@ void main() {
     expect(slice.hasOlder, isFalse);
   });
 
-  test('Given 15 periods, when the second page is taken, then the last row appears and no older periods remain', () {
+  test('Given 15 rows, when the second page is taken, then the last row appears and no older rows remain', () {
     // Given
     final goal = JournalingGoal.parse(
       count: 1,
@@ -1002,7 +1002,7 @@ void main() {
     );
   });
 
-  test('Given history remains, when pages is below 1, then the slice is empty and older periods still remain', () {
+  test('Given history remains, when pages is below 1, then the slice is empty and older rows still remain', () {
     // Given
     final goal = JournalingGoal.create(now: saturday);
     final view = journalingGoalView(

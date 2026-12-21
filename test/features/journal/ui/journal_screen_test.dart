@@ -2847,7 +2847,7 @@ void main() {
   );
 
   testWidgets(
-    'Given 29 daily periods, when Show older periods is tapped, then history grows by 14 and the control hides at the end',
+    'Given 29 daily periods, when Show older periods is tapped, then history grows by 14 rows and the control hides at the end',
     (tester) async {
       final goal = JournalingGoal.parse(
         count: 1,
@@ -3007,7 +3007,7 @@ void main() {
   );
 
   testWidgets(
-    'Given 29 daily periods, when Show older periods is tapped on desktop, then history grows by 14 and the control hides at the end',
+    'Given 29 daily periods, when Show older periods is tapped on desktop, then history grows by 14 rows and the control hides at the end',
     (tester) async {
       final goal = JournalingGoal.parse(
         count: 1,
