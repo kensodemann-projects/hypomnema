@@ -42,7 +42,7 @@ List<JournalingHistoryItem> _markers(JournalingGoalHistory history) {
 void main() {
   test('Given a goal with no changes, when history is judged, then it matches the single-setting engine', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 1,
       period: 'day',
       startDate: '2026-12-07',
@@ -81,7 +81,7 @@ void main() {
 
   test('Given daily journaling through Nov 15, when the goal changes to 20 per month that day, then November counts those entries and earlier daily results stay', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 20,
       period: 'month',
       startDate: '2026-11-01',
@@ -135,7 +135,7 @@ void main() {
 
   test('Given 12 monthly entries through Nov 14, when the goal changes to once per day on Nov 15, then Nov 1–14 is interrupted and later days are daily', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 1,
       period: 'day',
       startDate: '2026-11-01',
@@ -186,7 +186,7 @@ void main() {
 
   test('Given a weekly goal, when it changes to monthly on Tuesday Dec 1 2026, then Nov 29–30 is interrupted and December starts Dec 1', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 8,
       period: 'month',
       startDate: '2026-11-01',
@@ -229,7 +229,7 @@ void main() {
 
   test('Given a daily goal, when only the count changes, then completed days keep the old count and today uses the new count', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 2,
       period: 'day',
       startDate: '2026-12-01',
@@ -265,7 +265,7 @@ void main() {
 
   test('Given a monthly goal, when it changes to weekly mid-week, then only entries on or after the change day count toward the new week', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 3,
       period: 'week',
       startDate: '2026-11-01',
@@ -305,7 +305,7 @@ void main() {
 
   test('Given a monthly goal changed to weekly mid-week, when that first week ends unmet, then the week is partial', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 3,
       period: 'week',
       startDate: '2026-11-01',
@@ -338,7 +338,7 @@ void main() {
 
   test('Given a weekly goal, when only the count changes mid-week, then the containing week is judged in full', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 3,
       period: 'week',
       startDate: '2026-11-01',
@@ -365,7 +365,7 @@ void main() {
 
   test('Given a monthly goal changed to weekly mid-week, when the count later changes in that week, then the first week stays partial', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 4,
       period: 'week',
       startDate: '2026-11-01',
@@ -401,7 +401,7 @@ void main() {
 
   test('Given met daily periods, when the goal changes to monthly, then streaks use only the current monthly setting', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 20,
       period: 'month',
       startDate: '2026-11-01',
@@ -425,7 +425,7 @@ void main() {
 
   test('Given a missed month and an interrupted remainder, when later daily periods are met, then the current streak ignores those earlier results', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 1,
       period: 'day',
       startDate: '2026-10-01',
@@ -468,7 +468,7 @@ void main() {
   test('Given a same-day replacement, when history is judged, then the last saved setting owns today', () {
     // Given
     final goal =
-        JournalingGoal.restore(count: 1, period: 'day', startDate: '2026-11-01')
+        JournalingGoal.parse(count: 1, period: 'day', startDate: '2026-11-01')
             .applyChange(
               count: 20,
               period: JournalingPeriod.month,

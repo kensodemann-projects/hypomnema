@@ -98,7 +98,7 @@ void main() {
 
   test('Given a weekly goal of 4 with three entries this week and none today, when summarized, then the weekly contract holds', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 4,
       period: 'week',
       startDate: '2026-11-01',
@@ -140,7 +140,7 @@ void main() {
 
   test('Given a monthly goal of 20, when summarized, then the setting and unit match the contract', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 20,
       period: 'month',
       startDate: '2026-11-01',
@@ -189,7 +189,7 @@ void main() {
 
   test('Given an entry before startDate on an active goal, when summarized, then it is excluded from the count but still supplies mood', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 1,
       period: 'day',
       startDate: '2026-11-10',
@@ -218,7 +218,7 @@ void main() {
 
   test('Given an entry dated today before startDate, when summarized, then Today and mood still show', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 1,
       period: 'day',
       startDate: '2026-11-15',
@@ -247,7 +247,7 @@ void main() {
 
   test('Given today before startDate, when summarized, then the count is zero and the setting still shows', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 1,
       period: 'day',
       startDate: '2026-11-20',
@@ -300,7 +300,7 @@ void main() {
 
   test('Given a monthly goal changed to weekly mid-week, when the panel is summarized, then entries before the change day are ignored', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 3,
       period: 'week',
       startDate: '2026-11-01',
@@ -344,7 +344,7 @@ void main() {
 
   test('Given a daily goal changed to 20 per month on Nov 15, when the panel is summarized, then November counts entries since Nov 1', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 20,
       period: 'month',
       startDate: '2026-11-01',

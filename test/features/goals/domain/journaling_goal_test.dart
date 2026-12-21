@@ -23,7 +23,7 @@ void main() {
 
   test('Given count 3 and period week, when a goal is restored, then those stored values are kept', () {
     // Given, when
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 3,
       period: 'week',
       startDate: '2026-01-02',
@@ -39,12 +39,12 @@ void main() {
 
   test('Given a count of at least 1 and a period of day or month, when a goal is restored, then the stored values are kept', () {
     // Given, when
-    final day = JournalingGoal.restore(
+    final day = JournalingGoal.parse(
       count: 1,
       period: 'day',
       startDate: '2026-12-07',
     );
-    final month = JournalingGoal.restore(
+    final month = JournalingGoal.parse(
       count: 2,
       period: 'month',
       startDate: '2024-02-29',
@@ -62,7 +62,7 @@ void main() {
   test('Given a count below 1, when a goal is restored, then InvalidJournalingGoalException is thrown', () {
     // Given, when, then
     expect(
-      () => JournalingGoal.restore(
+      () => JournalingGoal.parse(
         count: 0,
         period: 'day',
         startDate: '2026-12-07',
@@ -70,7 +70,7 @@ void main() {
       throwsA(isA<InvalidJournalingGoalException>()),
     );
     expect(
-      () => JournalingGoal.restore(
+      () => JournalingGoal.parse(
         count: -1,
         period: 'week',
         startDate: '2026-12-07',
@@ -82,7 +82,7 @@ void main() {
   test('Given an unknown period, when a goal is restored, then InvalidJournalingGoalException is thrown', () {
     // Given, when, then
     expect(
-      () => JournalingGoal.restore(
+      () => JournalingGoal.parse(
         count: 1,
         period: 'year',
         startDate: '2026-12-07',
@@ -90,8 +90,7 @@ void main() {
       throwsA(isA<InvalidJournalingGoalException>()),
     );
     expect(
-      () =>
-          JournalingGoal.restore(count: 1, period: '', startDate: '2026-12-07'),
+      () => JournalingGoal.parse(count: 1, period: '', startDate: '2026-12-07'),
       throwsA(isA<InvalidJournalingGoalException>()),
     );
   });
@@ -106,11 +105,8 @@ void main() {
       '',
     ]) {
       expect(
-        () => JournalingGoal.restore(
-          count: 1,
-          period: 'day',
-          startDate: startDate,
-        ),
+        () =>
+            JournalingGoal.parse(count: 1, period: 'day', startDate: startDate),
         throwsA(isA<InvalidJournalingGoalException>()),
       );
     }
@@ -125,7 +121,7 @@ void main() {
 
   test('Given stored changes, when a goal is restored, then the current setting and each change are kept', () {
     // Given, when
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 20,
       period: 'month',
       startDate: '2026-11-01',
@@ -150,12 +146,12 @@ void main() {
 
   test('Given a missing or empty changes field, when a goal is restored, then the current setting has applied since the start date', () {
     // Given, when
-    final missing = JournalingGoal.restore(
+    final missing = JournalingGoal.parse(
       count: 1,
       period: 'day',
       startDate: '2026-12-07',
     );
-    final empty = JournalingGoal.restore(
+    final empty = JournalingGoal.parse(
       count: 1,
       period: 'day',
       startDate: '2026-12-07',
@@ -170,7 +166,7 @@ void main() {
   test('Given an invalid change, when a goal is restored, then InvalidJournalingGoalException is thrown', () {
     // Given, when, then
     expect(
-      () => JournalingGoal.restore(
+      () => JournalingGoal.parse(
         count: 20,
         period: 'month',
         startDate: '2026-11-01',
@@ -182,7 +178,7 @@ void main() {
       throwsA(isA<InvalidJournalingGoalException>()),
     );
     expect(
-      () => JournalingGoal.restore(
+      () => JournalingGoal.parse(
         count: 20,
         period: 'month',
         startDate: '2026-11-01',
@@ -194,7 +190,7 @@ void main() {
       throwsA(isA<InvalidJournalingGoalException>()),
     );
     expect(
-      () => JournalingGoal.restore(
+      () => JournalingGoal.parse(
         count: 20,
         period: 'month',
         startDate: '2026-11-01',
@@ -209,7 +205,7 @@ void main() {
 
   test('Given a once-per-day goal, when a new count and period are saved, then the original setting and the new setting are recorded', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 1,
       period: 'day',
       startDate: '2026-11-01',
@@ -237,7 +233,7 @@ void main() {
 
   test('Given a goal that already changed, when a later day is saved, then the new setting is appended', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 20,
       period: 'month',
       startDate: '2026-11-01',
@@ -266,7 +262,7 @@ void main() {
 
   test('Given a change already saved today, when another setting is saved the same day, then that day keeps one change', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 20,
       period: 'month',
       startDate: '2026-11-01',
@@ -295,7 +291,7 @@ void main() {
   test('Given a change already saved today, when the previous setting is saved the same day, then today\'s change is dropped', () {
     // Given
     final first =
-        JournalingGoal.restore(
+        JournalingGoal.parse(
           count: 1,
           period: 'day',
           startDate: '2026-11-01',

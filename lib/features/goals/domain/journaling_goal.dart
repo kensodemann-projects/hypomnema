@@ -19,7 +19,7 @@ class JournalingGoalChange {
   final JournalingPeriod period;
   final String effectiveDate;
 
-  static JournalingGoalChange restore({
+  static JournalingGoalChange parse({
     required Object? count,
     required Object? period,
     required Object? effectiveDate,
@@ -27,15 +27,13 @@ class JournalingGoalChange {
     if (count is! int || period is! String || effectiveDate is! String) {
       throw const InvalidJournalingGoalException();
     }
-    final storedPeriod = _periodFromStored(period);
-    if (count < 1 ||
-        storedPeriod == null ||
-        !_isStoredLocalDate(effectiveDate)) {
+    final parsedPeriod = _tryParsePeriod(period);
+    if (count < 1 || parsedPeriod == null || !_isCalendarDate(effectiveDate)) {
       throw const InvalidJournalingGoalException();
     }
     return JournalingGoalChange(
       count: count,
-      period: storedPeriod,
+      period: parsedPeriod,
       effectiveDate: effectiveDate,
     );
   }
@@ -65,27 +63,27 @@ class JournalingGoal {
     );
   }
 
-  static JournalingGoal restore({
+  static JournalingGoal parse({
     required int count,
     required String period,
     required String startDate,
     List<Object?>? changes,
   }) {
-    final storedPeriod = _periodFromStored(period);
-    if (count < 1 || storedPeriod == null || !_isStoredLocalDate(startDate)) {
+    final parsedPeriod = _tryParsePeriod(period);
+    if (count < 1 || parsedPeriod == null || !_isCalendarDate(startDate)) {
       throw const InvalidJournalingGoalException();
     }
-    final storedChanges = _changesFromStored(
+    final parsedChanges = _parseChanges(
       changes: changes,
       count: count,
-      period: storedPeriod,
+      period: parsedPeriod,
       startDate: startDate,
     );
     return JournalingGoal._(
       count: count,
-      period: storedPeriod,
+      period: parsedPeriod,
       startDate: startDate,
-      changes: storedChanges,
+      changes: parsedChanges,
     );
   }
 
@@ -179,7 +177,7 @@ class JournalingGoal {
   }
 }
 
-List<JournalingGoalChange> _changesFromStored({
+List<JournalingGoalChange> _parseChanges({
   required List<Object?>? changes,
   required int count,
   required JournalingPeriod period,
@@ -194,7 +192,7 @@ List<JournalingGoalChange> _changesFromStored({
       throw const InvalidJournalingGoalException();
     }
     parsed.add(
-      JournalingGoalChange.restore(
+      JournalingGoalChange.parse(
         count: item['count'],
         period: item['period'],
         effectiveDate: item['effectiveDate'],
@@ -244,7 +242,7 @@ void _validateChanges({
   }
 }
 
-JournalingPeriod? _periodFromStored(String value) {
+JournalingPeriod? _tryParsePeriod(String value) {
   for (final period in JournalingPeriod.values) {
     if (period.name == value) {
       return period;
@@ -255,7 +253,7 @@ JournalingPeriod? _periodFromStored(String value) {
 
 final _storedLocalDate = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$');
 
-bool _isStoredLocalDate(String value) {
+bool _isCalendarDate(String value) {
   final match = _storedLocalDate.firstMatch(value);
   if (match == null) {
     return false;

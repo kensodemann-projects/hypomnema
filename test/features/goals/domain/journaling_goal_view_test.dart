@@ -92,7 +92,7 @@ void main() {
 
   test('Given a weekly goal of 4 with three entries this week and none today, when the view is built, then the weekly contract holds', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 4,
       period: 'week',
       startDate: '2026-11-01',
@@ -147,7 +147,7 @@ void main() {
 
   test('Given a monthly goal of 20 with no entries, when the view is built, then the setting, unit, and month row match', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 20,
       period: 'month',
       startDate: '2026-11-01',
@@ -178,7 +178,7 @@ void main() {
   test('Given count 1 and count 2 for each period, when the setting title is built, then it uses Once or N times', () {
     // Given
     JournalingGoal goal({required int count, required String period}) {
-      return JournalingGoal.restore(
+      return JournalingGoal.parse(
         count: count,
         period: period,
         startDate: '2026-11-14',
@@ -235,7 +235,7 @@ void main() {
 
   test('Given an entry before startDate on an active goal, when the view is built, then it is excluded from the count but still supplies mood', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 1,
       period: 'day',
       startDate: '2026-11-10',
@@ -282,7 +282,7 @@ void main() {
 
   test('Given an entry dated today before startDate, when the view is built, then Today and mood still show and history is empty', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 1,
       period: 'day',
       startDate: '2026-11-15',
@@ -348,7 +348,7 @@ void main() {
 
   test('Given a later createdAt on an earlier calendar date, when the latest mood is chosen, then that entry wins', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 1,
       period: 'day',
       startDate: '2026-11-10',
@@ -381,7 +381,7 @@ void main() {
 
   test('Given daily entries from Nov 4 through Nov 14 except Nov 7, when the view is built, then history is newest first with mock verdict labels', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 1,
       period: 'day',
       startDate: '2026-11-04',
@@ -451,7 +451,7 @@ void main() {
 
   test('Given a week goal started mid-week with no entries, when the next week begins, then the first row is in progress and the older row is partial', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 1,
       period: 'week',
       startDate: '2026-12-04',
@@ -480,7 +480,7 @@ void main() {
 
   test('Given a monthly goal changed to weekly mid-week, when that first week ends unmet, then the partial row names the change day', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 3,
       period: 'week',
       startDate: '2026-11-01',
@@ -508,7 +508,7 @@ void main() {
 
   test('Given a monthly goal changed to weekly mid-week, when the count later changes in that week, then the partial row still names the weekly start', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 4,
       period: 'week',
       startDate: '2026-11-01',
@@ -537,7 +537,7 @@ void main() {
 
   test('Given a weekly goal started mid-week, when only the count changes later in that week, then the partial row names the start day', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 4,
       period: 'week',
       startDate: '2026-11-11',
@@ -565,7 +565,7 @@ void main() {
 
   test('Given a met first week and a met current week, when the view is built, then the current row is Met · in progress and the streak is 2 weeks', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 1,
       period: 'week',
       startDate: '2026-12-04',
@@ -594,7 +594,7 @@ void main() {
 
   test('Given three met days, a missed day, and a later met day, when the view is built, then the streak labels are 1 day and 3 days', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 1,
       period: 'day',
       startDate: '2026-12-07',
@@ -622,7 +622,7 @@ void main() {
 
   test('Given one met week before an in-progress week, when the view is built, then both streak labels are 1 week', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 1,
       period: 'week',
       startDate: '2026-11-01',
@@ -642,7 +642,7 @@ void main() {
 
   test('Given one met month before an in-progress month, when the view is built, then both streak labels are 1 month', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 1,
       period: 'month',
       startDate: '2026-11-01',
@@ -669,7 +669,7 @@ void main() {
 
   test('Given two met months before an in-progress month, when the view is built, then both streak labels are 2 months', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 1,
       period: 'month',
       startDate: '2026-01-01',
@@ -694,7 +694,7 @@ void main() {
 
   test('Given 29 daily periods, when history is paged, then the first page is 14, each press adds 14, and the control hides when none remain', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 1,
       period: 'day',
       startDate: '2026-11-16',
@@ -728,7 +728,7 @@ void main() {
 
   test('Given exactly 14 periods, when the first page is taken, then every row is shown and no older periods remain', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 1,
       period: 'day',
       startDate: '2026-12-01',
@@ -750,7 +750,7 @@ void main() {
 
   test('Given 15 periods, when the second page is taken, then the last row appears and no older periods remain', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 1,
       period: 'day',
       startDate: '2026-11-30',
@@ -776,7 +776,7 @@ void main() {
 
   test('Given a day that ended last year, when the view is built, then that row includes the year and today does not', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 1,
       period: 'day',
       startDate: '2026-12-31',
@@ -800,7 +800,7 @@ void main() {
 
   test('Given a week that starts in the previous year, when the view is built, then the row names that Sunday and year', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 1,
       period: 'week',
       startDate: '2026-12-27',
@@ -821,7 +821,7 @@ void main() {
 
   test('Given a partial month in the previous year, when the view is built, then the month and the start date include that year', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 2,
       period: 'month',
       startDate: '2026-12-09',
@@ -847,7 +847,7 @@ void main() {
 
   test('Given daily journaling through Nov 15, when the view is built after a monthly change, then November is current and earlier days keep daily titles', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 20,
       period: 'month',
       startDate: '2026-11-01',
@@ -887,7 +887,7 @@ void main() {
 
   test('Given a monthly-to-daily change on Nov 15, when the view is built, then phone and desktop interrupted copy match the contract', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 1,
       period: 'day',
       startDate: '2026-11-01',
@@ -931,7 +931,7 @@ void main() {
 
   test('Given a previous-year interrupted range in one month, when the view is built, then the phone end date stays a day number', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 1,
       period: 'day',
       startDate: '2025-11-01',
@@ -968,7 +968,7 @@ void main() {
 
   test('Given a weekly-to-daily change, when the phone view is built, then earlier weeks use the short setting suffix', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 1,
       period: 'day',
       startDate: '2026-10-11',

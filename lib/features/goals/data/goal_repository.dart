@@ -113,7 +113,7 @@ class FirestoreGoalRepository implements GoalRepository {
     if (changes != null && changes is! List) {
       throw const InvalidJournalingGoalException();
     }
-    return JournalingGoal.restore(
+    return JournalingGoal.parse(
       count: count,
       period: period,
       startDate: startDate,

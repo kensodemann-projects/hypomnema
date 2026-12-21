@@ -2383,7 +2383,7 @@ void main() {
   testWidgets(
     'Given a weekly goal with three entries this week, when the journal builds, then the pill matches the dashboard count and unit',
     (tester) async {
-      final goal = JournalingGoal.restore(
+      final goal = JournalingGoal.parse(
         count: 4,
         period: 'week',
         startDate: '2026-11-01',
@@ -2672,7 +2672,7 @@ void main() {
   testWidgets(
     'Given a weekly goal, when the phone Goal tab is opened, then progress is labeled this week',
     (tester) async {
-      final goal = JournalingGoal.restore(
+      final goal = JournalingGoal.parse(
         count: 4,
         period: 'week',
         startDate: '2026-11-01',
@@ -2780,7 +2780,7 @@ void main() {
   testWidgets(
     'Given daily history with a missed day, when the Goal tab is opened, then rows are newest first',
     (tester) async {
-      final goal = JournalingGoal.restore(
+      final goal = JournalingGoal.parse(
         count: 1,
         period: 'day',
         startDate: '2026-11-12',
@@ -2849,7 +2849,7 @@ void main() {
   testWidgets(
     'Given 29 daily periods, when Show older periods is tapped, then history grows by 14 and the control hides at the end',
     (tester) async {
-      final goal = JournalingGoal.restore(
+      final goal = JournalingGoal.parse(
         count: 1,
         period: 'day',
         startDate: '2026-11-16',
@@ -3009,7 +3009,7 @@ void main() {
   testWidgets(
     'Given 29 daily periods, when Show older periods is tapped on desktop, then history grows by 14 and the control hides at the end',
     (tester) async {
-      final goal = JournalingGoal.restore(
+      final goal = JournalingGoal.parse(
         count: 1,
         period: 'day',
         startDate: '2026-11-16',
@@ -3078,7 +3078,7 @@ void main() {
   testWidgets(
     'Given a monthly-to-daily change, when the phone Goal tab is opened, then the marker and interrupted row show',
     (tester) async {
-      final goal = JournalingGoal.restore(
+      final goal = JournalingGoal.parse(
         count: 1,
         period: 'day',
         startDate: '2026-11-01',
@@ -3126,7 +3126,7 @@ void main() {
   testWidgets(
     'Given a monthly-to-daily change, when the desktop Goal tab is opened, then the interrupted row uses desktop copy',
     (tester) async {
-      final goal = JournalingGoal.restore(
+      final goal = JournalingGoal.parse(
         count: 1,
         period: 'day',
         startDate: '2026-11-01',
@@ -3320,7 +3320,7 @@ void main() {
         tester,
         size: _phone,
         repository: repository,
-        goal: JournalingGoal.restore(
+        goal: JournalingGoal.parse(
           count: 1,
           period: 'day',
           startDate: '2026-11-01',
@@ -3375,7 +3375,7 @@ void main() {
         tester,
         size: _desktop,
         repository: repository,
-        goal: JournalingGoal.restore(
+        goal: JournalingGoal.parse(
           count: 1,
           period: 'day',
           startDate: '2026-11-01',
@@ -3404,7 +3404,7 @@ void main() {
       await _pumpJournalScreen(
         tester,
         size: _phone,
-        goal: JournalingGoal.restore(
+        goal: JournalingGoal.parse(
           count: 3,
           period: 'week',
           startDate: '2026-11-01',
@@ -3436,7 +3436,7 @@ void main() {
       await _pumpJournalScreen(
         tester,
         size: _phone,
-        goal: JournalingGoal.restore(
+        goal: JournalingGoal.parse(
           count: 3,
           period: 'week',
           startDate: '2026-11-01',
@@ -3466,7 +3466,7 @@ void main() {
   testWidgets(
     'Given a valid new setting, when Save change succeeds, then history shows the new marker',
     (tester) async {
-      var goal = JournalingGoal.restore(
+      var goal = JournalingGoal.parse(
         count: 1,
         period: 'day',
         startDate: '2026-11-01',
@@ -3512,7 +3512,7 @@ void main() {
   testWidgets(
     'Given a save already made today, when another setting is saved the same day, then history keeps one marker',
     (tester) async {
-      var goal = JournalingGoal.restore(
+      var goal = JournalingGoal.parse(
         count: 1,
         period: 'day',
         startDate: '2026-11-01',

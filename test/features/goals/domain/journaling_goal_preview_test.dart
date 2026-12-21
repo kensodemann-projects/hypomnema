@@ -27,7 +27,7 @@ List<String> _days(String start, String end) {
 void main() {
   test('Given a daily goal with 12 November entries, when 20 per month is previewed on Nov 14, then the phone and desktop mock-up strings hold', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 1,
       period: 'day',
       startDate: '2026-11-01',
@@ -66,7 +66,7 @@ void main() {
 
   test('Given a daily goal, when only the count changes, then today is judged against the new count', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 1,
       period: 'day',
       startDate: '2026-11-01',
@@ -91,7 +91,7 @@ void main() {
 
   test('Given a weekly goal, when it changes to monthly on Tuesday Dec 1, then Nov 29–30 stays as an interrupted week', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 3,
       period: 'week',
       startDate: '2026-11-01',
@@ -116,7 +116,7 @@ void main() {
 
   test('Given a monthly goal changed to weekly on Nov 11, when weekly-to-daily is previewed on Nov 12, then the interrupted range starts on the change day', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 3,
       period: 'week',
       startDate: '2026-11-01',
@@ -145,7 +145,7 @@ void main() {
 
   test('Given a weekly setting that starts Dec 2, when weekly-to-monthly is previewed that day, then Nov 29–30 is not leftover', () {
     // Given
-    final goal = JournalingGoal.restore(
+    final goal = JournalingGoal.parse(
       count: 3,
       period: 'week',
       startDate: '2026-11-01',

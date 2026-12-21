@@ -60,6 +60,8 @@ Reviewed the resulting diff of PR #90 against `main` (issue #77): the Journaling
 
 [CLN-004]
 
+**Status:** complete
+
 **Issue:** Several names in `journaling_goal.dart` describe the load-from-storage workflow. None of these functions reads Firestore or any other store. `JournalingGoalChange.restore` type-checks three given values and builds a change. `JournalingGoal.restore` validates given `count`, `period`, `startDate`, and optional `changes`, then builds a goal. `_changesFromStored` parses a change list and checks it against the current setting. `_periodFromStored` maps `"day"`, `"week"`, or `"month"` to a `JournalingPeriod`, or returns `null`. `_isStoredLocalDate` returns whether a string is a real `YYYY-MM-DD` day. In `lib/`, the only caller of `JournalingGoal.restore` is `GoalRepository._goalFromSnapshot`, after a document has already been read. Domain and widget tests call `JournalingGoal.restore` with literal values and never touch a store.
 
 **Suggestion:** Name each function for the work it does on the values it receives. Keep storage reads in the repository.

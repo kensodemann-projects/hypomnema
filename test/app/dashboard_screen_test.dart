@@ -350,7 +350,7 @@ void main() {
   testWidgets(
     'Given a saved journaling goal change, when Dashboard is shown, then the panel uses the new setting and count',
     (tester) async {
-      var goal = JournalingGoal.restore(
+      var goal = JournalingGoal.parse(
         count: 1,
         period: 'day',
         startDate: '2026-11-01',
