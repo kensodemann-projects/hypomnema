@@ -35,7 +35,7 @@ Desktop Mood Trend in `docs/ui-mockups/desktop/mood-trend.html` wraps the summar
 | ----- | ---------- | ------ | ----- |
 | 1     | [STEP-001] | complete | `docs/ui-mockups/desktop/mood-trend.html` |
 | 2     | [STEP-002] | complete | `docs/ui-mockups/desktop/goal-add.html`, then `goal-add-frequency.html`, then `goal-add-accumulation.html`, then `goal-add-avoidance.html` |
-| 3     | [STEP-003] |        | `docs/ui-mockups/desktop/goal-edit.html`, then `goal-edit-upcoming.html`, then `docs/ui-mockups/desktop/shared.css` |
+| 3     | [STEP-003] | complete | `docs/ui-mockups/desktop/goal-edit.html`, then `goal-edit-upcoming.html`, then `docs/ui-mockups/desktop/shared.css` |
 | 4     | [STEP-004] |        | `docs/ui-mockups/desktop/index.html`, then `docs/REQUIREMENTS.md` |
 
 **Commit gate** — the agent commits each implementation step after the gate succeeds. A spot-check does not replace the gate.
@@ -101,7 +101,7 @@ Leave `.dialog-wide` at 720px. Leave Edit Goal pages, `shared.css` sheet rules, 
 
 ## [STEP-003] Open desktop Edit Goal as a centered modal
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** `goal-edit.html` and `goal-edit-upcoming.html` each open as a centered modal, not as a right-hand side sheet. Each modal uses the same width as the accepted Add Goal modals, starting at 720px. Locked fields, banners, Cancel, Save, and Close still go to the same pages they use today. No desktop mock-up still uses the sheet classes.
 
