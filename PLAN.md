@@ -33,7 +33,7 @@ Desktop Mood Trend in `docs/ui-mockups/desktop/mood-trend.html` wraps the summar
 
 | Order | Step       | Status | Files |
 | ----- | ---------- | ------ | ----- |
-| 1     | [STEP-001] |        | `docs/ui-mockups/desktop/mood-trend.html` |
+| 1     | [STEP-001] | complete | `docs/ui-mockups/desktop/mood-trend.html` |
 | 2     | [STEP-002] |        | `docs/ui-mockups/desktop/goal-add.html`, then `goal-add-frequency.html`, then `goal-add-accumulation.html`, then `goal-add-avoidance.html` |
 | 3     | [STEP-003] |        | `docs/ui-mockups/desktop/goal-edit.html`, then `goal-edit-upcoming.html`, then `docs/ui-mockups/desktop/shared.css` |
 | 4     | [STEP-004] |        | `docs/ui-mockups/desktop/index.html`, then `docs/REQUIREMENTS.md` |
@@ -49,7 +49,7 @@ make check
 
 ## [STEP-001] Let desktop Mood Trend use the page width
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** On a wide desktop window, `mood-trend.html` uses the available page width. The chart and summary cards sit in the padded page body and are not held in a centered 1040px column. `mood-trend-empty.html` continues to use the expanding page body. Range switching, chart drawing, and the summary values stay as they are.
 
