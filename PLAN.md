@@ -34,7 +34,7 @@ Desktop Mood Trend in `docs/ui-mockups/desktop/mood-trend.html` wraps the summar
 | Order | Step       | Status | Files |
 | ----- | ---------- | ------ | ----- |
 | 1     | [STEP-001] | complete | `docs/ui-mockups/desktop/mood-trend.html` |
-| 2     | [STEP-002] |        | `docs/ui-mockups/desktop/goal-add.html`, then `goal-add-frequency.html`, then `goal-add-accumulation.html`, then `goal-add-avoidance.html` |
+| 2     | [STEP-002] | complete | `docs/ui-mockups/desktop/goal-add.html`, then `goal-add-frequency.html`, then `goal-add-accumulation.html`, then `goal-add-avoidance.html` |
 | 3     | [STEP-003] |        | `docs/ui-mockups/desktop/goal-edit.html`, then `goal-edit-upcoming.html`, then `docs/ui-mockups/desktop/shared.css` |
 | 4     | [STEP-004] |        | `docs/ui-mockups/desktop/index.html`, then `docs/REQUIREMENTS.md` |
 
@@ -71,7 +71,7 @@ Leave phone Mood Trend mock-ups unchanged.
 
 ## [STEP-002] Open desktop Add Goal as a centered modal
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** `goal-add.html`, `goal-add-frequency.html`, `goal-add-accumulation.html`, and `goal-add-avoidance.html` each open as a centered modal over the dashboard, not as a right-hand side sheet. Each modal starts at 720px. The type cards, fields, banners, Cancel, Add Goal, and Close still go to the same pages they use today.
 
