@@ -407,6 +407,16 @@ button { font-family: inherit; }
   display: flex; flex-direction: column; gap: 16px;
 }
 .dialog-wide { width: 720px; }
+.dialog:has(> .dialog-body) { overflow: hidden; }
+.dialog:has(> .dialog-body) > :not(.dialog-body) { flex-shrink: 0; }
+.dialog-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
 .dialog-icon { align-self: center; color: var(--error); }
 .dialog-icon .material-symbols-outlined { font-size: 28px; }
 .dialog-title { font-size: 22px; font-weight: 400; }
