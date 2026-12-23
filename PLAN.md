@@ -36,7 +36,7 @@ Desktop Mood Trend in `docs/ui-mockups/desktop/mood-trend.html` wraps the summar
 | 1     | [STEP-001] | complete | `docs/ui-mockups/desktop/mood-trend.html` |
 | 2     | [STEP-002] | complete | `docs/ui-mockups/desktop/goal-add.html`, then `goal-add-frequency.html`, then `goal-add-accumulation.html`, then `goal-add-avoidance.html` |
 | 3     | [STEP-003] | complete | `docs/ui-mockups/desktop/goal-edit.html`, then `goal-edit-upcoming.html`, then `docs/ui-mockups/desktop/shared.css` |
-| 4     | [STEP-004] |        | `docs/ui-mockups/desktop/index.html`, then `docs/REQUIREMENTS.md` |
+| 4     | [STEP-004] | complete | `docs/ui-mockups/desktop/index.html`, then `docs/REQUIREMENTS.md` |
 
 **Commit gate** — the agent commits each implementation step after the gate succeeds. A spot-check does not replace the gate.
 
@@ -127,7 +127,7 @@ Leave phone Edit Goal mock-ups and the Journal Editor unchanged.
 
 ## [STEP-004] Align the desktop index and REQUIREMENTS.md with the accepted mock-ups
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** `docs/ui-mockups/desktop/index.html` describes Add Goal and Edit Goal as centered modals. `docs/REQUIREMENTS.md` describes the accepted Add Goal and Edit Goal presentation, including the accepted modal width, and does not call them side sheets. Phone requirements stay as they are.
 
