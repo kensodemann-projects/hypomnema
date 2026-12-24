@@ -31,7 +31,7 @@ On desktop Journal Detail, `JournalEntryDetail._widthBox` in `lib/features/journ
 | ----- | ---------- | ------ | ----- |
 | 1     | [STEP-001] | complete | `lib/features/journal/ui/journal_entry_detail.dart`, then `test/features/journal/ui/journal_screen_test.dart` |
 | 2     | [STEP-002] | complete | `lib/features/journal/ui/journal_screen.dart`, then `lib/core/constants/layout.dart`, then `test/features/journal/ui/journal_screen_test.dart` |
-| 3     | [STEP-003] |        | `docs/ui-mockups/desktop/journal.css`, then `docs/ui-mockups/desktop/journaling-goal.html` |
+| 3     | [STEP-003] | complete | `docs/ui-mockups/desktop/journal.css`, then `docs/ui-mockups/desktop/journaling-goal.html` |
 | 4     | [STEP-004] |        | `docs/REQUIREMENTS.md` |
 
 **Commit gate** — the agent commits each implementation step after the gate succeeds. A spot-check does not replace the gate.
@@ -128,7 +128,7 @@ flutter test test/features/journal/ui/journal_screen_test.dart
 
 ## [STEP-003] Update the desktop Journal Detail and Journaling Goal mock-ups
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** Desktop mock-ups for Journal Detail (`docs/ui-mockups/desktop/journal.html`, `journal-private.html`, and `journal.css`) show the entry card, private cover, and reveal banner using the available detail-pane width and aligned with the header. The desktop Journaling Goal mock-up (`docs/ui-mockups/desktop/journaling-goal.html`) shows the two-column layout using the available pane width, with Current Goal and Change Goal keeping their current column size and position and History growing with the pane. Phone mock-ups for Journal Detail and Journaling Goal keep their current layouts.
 
