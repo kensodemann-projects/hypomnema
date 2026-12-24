@@ -32,7 +32,7 @@ On desktop Journal Detail, `JournalEntryDetail._widthBox` in `lib/features/journ
 | 1     | [STEP-001] | complete | `lib/features/journal/ui/journal_entry_detail.dart`, then `test/features/journal/ui/journal_screen_test.dart` |
 | 2     | [STEP-002] | complete | `lib/features/journal/ui/journal_screen.dart`, then `lib/core/constants/layout.dart`, then `test/features/journal/ui/journal_screen_test.dart` |
 | 3     | [STEP-003] | complete | `docs/ui-mockups/desktop/journal.css`, then `docs/ui-mockups/desktop/journaling-goal.html` |
-| 4     | [STEP-004] |        | `docs/REQUIREMENTS.md` |
+| 4     | [STEP-004] | complete | `docs/REQUIREMENTS.md` |
 
 **Commit gate** — the agent commits each implementation step after the gate succeeds. A spot-check does not replace the gate.
 
@@ -149,7 +149,7 @@ In `journaling-goal.html`, change `.goal-layout` to `grid-template-columns: 400p
 
 ## [STEP-004] Align REQUIREMENTS.md with the shipped journal layouts
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** `docs/REQUIREMENTS.md` matches the Journal Detail and Journaling Goal layouts this task ships, including that the mock-ups show those screens.
 
