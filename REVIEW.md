@@ -48,6 +48,8 @@ Reviewed the resulting diff against `main` for the desktop Mood Trend, Add Goal,
 
 ### [BLK-001]
 
+**Status:** solved
+
 **Issue:** The new 720px goal dialogs scroll as a single block, so Cancel, Save, and Add Goal drop out of view when the form is taller than the window. The previous sheets kept a sticky footer. At 1600×1000, `goal-add.html` clips the action row and `goal-add-accumulation.html` hides the actions and part of the Upcoming banner. At 1280×800, every Add Goal mock-up and `goal-edit-upcoming.html` clip the actions; `goal-edit.html` still fits. The Journal Editor also overflows at 800px, but these goal forms are taller, and this change is what later Add Goal and Edit Goal implementation will copy.  
 **Suggestion:** Keep the header and actions pinned and scroll only the form body. One way to do that in the mock-ups:
 
