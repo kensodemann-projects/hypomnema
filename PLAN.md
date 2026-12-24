@@ -29,7 +29,7 @@ On desktop Journal Detail, `JournalEntryDetail._widthBox` in `lib/features/journ
 
 | Order | Step       | Status | Files |
 | ----- | ---------- | ------ | ----- |
-| 1     | [STEP-001] |        | `lib/features/journal/ui/journal_entry_detail.dart`, then `test/features/journal/ui/journal_screen_test.dart` |
+| 1     | [STEP-001] | complete | `lib/features/journal/ui/journal_entry_detail.dart`, then `test/features/journal/ui/journal_screen_test.dart` |
 | 2     | [STEP-002] |        | `lib/features/journal/ui/journal_screen.dart`, then `lib/core/constants/layout.dart`, then `test/features/journal/ui/journal_screen_test.dart` |
 | 3     | [STEP-003] |        | `docs/ui-mockups/desktop/journal.css`, then `docs/ui-mockups/desktop/journaling-goal.html` |
 | 4     | [STEP-004] |        | `docs/REQUIREMENTS.md` |
@@ -45,7 +45,7 @@ make check
 
 ## [STEP-001] Let desktop Journal Detail use the detail pane width
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** On a desktop Journal Detail pane wider than the old 760px cap, the entry card’s left edge lines up with the mood badge and its right edge lines up with the Make Private / Make Public button. The same alignment holds for the private-entry cover and the reveal banner. Widening the window further continues to widen those blocks with the pane. Phone Journal Detail keeps its current layout.
 

@@ -34,6 +34,8 @@ const _textKey = Key('journal-text');
 const _phone = Size(kDesktopLayoutMinWidth - 200, 800);
 const _desktop = Size(kDesktopLayoutMinWidth + 400, 800);
 const _desktopStacked = Size(kDesktopLayoutMinWidth + 1, 800);
+const _desktopWide = Size(kDesktopLayoutMinWidth + 800, 800);
+const _desktopWider = Size(kDesktopLayoutMinWidth + 1000, 800);
 
 void _expectRole(TextStyle? style, TextStyle? role) {
   expect(style?.fontSize, role?.fontSize);
@@ -201,6 +203,18 @@ void _expectPrivateBanner(
     findsOneWidget,
   );
   expect(find.byKey(const Key('journal-private-cover')), findsNothing);
+}
+
+void _expectDesktopDetailBlockAligned(WidgetTester tester, Key blockKey) {
+  final pane = find.byKey(const Key('journal-detail-pane'));
+  final block = tester.getRect(find.byKey(blockKey));
+  final mood = tester.getRect(
+    find.descendant(of: pane, matching: find.byType(MoodSwatch)),
+  );
+  final privacy = tester.getRect(find.byKey(const Key('journal-privacy')));
+  expect(block.width, tester.getSize(pane).width - 64);
+  expect(block.left, mood.left);
+  expect(block.right, privacy.right);
 }
 
 void _expectDetailMood(
@@ -1246,6 +1260,74 @@ void main() {
     },
   );
 
+  testWidgets(
+    'Given a wide desktop journal, when a public entry is shown, then the detail card fills the pane and grows with the window',
+    (tester) async {
+      final repository = _seededJournal();
+      await _pumpJournalScreen(
+        tester,
+        size: _desktopWide,
+        repository: repository,
+        clock: () => DateTime(2026, 11, 14, 12),
+      );
+
+      _expectDesktopDetailBlockAligned(
+        tester,
+        const Key('journal-detail-card'),
+      );
+      final wideWidth = tester
+          .getSize(find.byKey(const Key('journal-detail-card')))
+          .width;
+
+      await _pumpJournalScreen(
+        tester,
+        size: _desktopWider,
+        repository: repository,
+        clock: () => DateTime(2026, 11, 14, 12),
+      );
+
+      expect(
+        tester.getSize(find.byKey(const Key('journal-detail-card'))).width,
+        greaterThan(wideWidth),
+      );
+      _expectDesktopDetailBlockAligned(
+        tester,
+        const Key('journal-detail-card'),
+      );
+    },
+  );
+
+  testWidgets(
+    'Given a wide desktop private entry, when content is hidden and then shown, then the cover, banner, and card fill the pane',
+    (tester) async {
+      await _pumpJournalScreen(
+        tester,
+        size: _desktopWide,
+        repository: _seededJournal(),
+        clock: () => DateTime(2026, 11, 14, 12),
+      );
+      await tester.tap(find.byKey(const Key('journal-entry-private')));
+      await tester.pumpAndSettle();
+
+      _expectDesktopDetailBlockAligned(
+        tester,
+        const Key('journal-private-cover'),
+      );
+
+      await tester.tap(find.byKey(const Key('journal-show-content')));
+      await tester.pumpAndSettle();
+
+      _expectDesktopDetailBlockAligned(
+        tester,
+        const Key('journal-private-banner'),
+      );
+      _expectDesktopDetailBlockAligned(
+        tester,
+        const Key('journal-detail-card'),
+      );
+    },
+  );
+
   for (final theme in [AppTheme.light, AppTheme.dark]) {
     testWidgets(
       'Given a ${theme.brightness.name} desktop journal with entries, when the newest row is selected, then the row and detail card use the scheme colors',
@@ -1418,6 +1500,33 @@ void main() {
   Finder inScreen(Key screen, Finder matching) {
     return find.descendant(of: find.byKey(screen), matching: matching);
   }
+
+  testWidgets(
+    'Given a phone public entry, when detail opens, then the paragraph column keeps the 16px side padding',
+    (tester) async {
+      await _pumpJournalScreen(
+        tester,
+        size: _phone,
+        repository: _seededJournal(),
+        clock: () => DateTime(2026, 11, 14, 12),
+      );
+      await tester.tap(find.byKey(const Key('journal-entry-today')));
+      await tester.pumpAndSettle();
+
+      final paragraph = tester.getRect(find.text('Moved early.'));
+      final detail = tester.getRect(
+        find
+            .descendant(
+              of: find.byType(JournalEntryDetail),
+              matching: find.byType(Column),
+            )
+            .first,
+      );
+      expect(paragraph.left, 16);
+      expect(detail.left, 16);
+      expect(detail.right, _phone.width - 16);
+    },
+  );
 
   testWidgets(
     'Given the November 14 entry viewed at noon, when the phone detail opens, then Edit and the note are shown, and a November 12 entry has neither',

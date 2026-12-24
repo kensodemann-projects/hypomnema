@@ -179,16 +179,7 @@ class JournalEntryDetail extends StatelessWidget {
   }
 
   Widget _widthBox({required Widget child}) {
-    if (!card) {
-      return SizedBox(width: double.infinity, child: child);
-    }
-    return Align(
-      alignment: Alignment.topCenter,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 760),
-        child: SizedBox(width: double.infinity, child: child),
-      ),
-    );
+    return SizedBox(width: double.infinity, child: child);
   }
 }
 
