@@ -23,38 +23,40 @@
       <a class="icon-btn" href="journal.html" title="Close"><span class="material-symbols-outlined">close</span></a>
     </div>
 
-    <div class="field">
-      <label>Subject</label>
-      <input type="text" placeholder="Optional. Lists show the first line of your text when it's blank.">
-    </div>
-
-    <div class="field">
-      <label>Mood <span class="req">*</span></label>
-      <div class="mood-picker" id="moods">
-        <div class="mood-option"><span class="mood mood-lg mood-1">1</span><span class="mood-label">Awful</span></div>
-        <div class="mood-option"><span class="mood mood-lg mood-2">2</span><span class="mood-label"></span></div>
-        <div class="mood-option selected"><span class="mood mood-lg mood-3">3</span><span class="mood-label"></span></div>
-        <div class="mood-option"><span class="mood mood-lg mood-4">4</span><span class="mood-label"></span></div>
-        <div class="mood-option"><span class="mood mood-lg mood-5">5</span><span class="mood-label">Great</span></div>
+    <div class="dialog-body">
+      <div class="field">
+        <label>Subject</label>
+        <input type="text" placeholder="Optional. Lists show the first line of your text when it's blank.">
       </div>
-    </div>
 
-    <div class="prompt-card" id="prompt">
-      <span class="material-symbols-outlined">lightbulb</span>
-      <div class="prompt-text"><div class="prompt-label">Prompt</div><span id="prompt-text">What's something you're looking forward to this week, and why does it matter to you?</span></div>
-    </div>
-
-    <div class="field">
-      <div style="display:flex;align-items:center">
-        <label style="flex:1">Journal <span class="req">*</span></label>
-        <button class="btn btn-text btn-sm" id="stuck"><span class="material-symbols-outlined">lightbulb</span>I'm Stuck</button>
+      <div class="field">
+        <label>Mood <span class="req">*</span></label>
+        <div class="mood-picker" id="moods">
+          <div class="mood-option"><span class="mood mood-lg mood-1">1</span><span class="mood-label">Awful</span></div>
+          <div class="mood-option"><span class="mood mood-lg mood-2">2</span><span class="mood-label"></span></div>
+          <div class="mood-option selected"><span class="mood mood-lg mood-3">3</span><span class="mood-label"></span></div>
+          <div class="mood-option"><span class="mood mood-lg mood-4">4</span><span class="mood-label"></span></div>
+          <div class="mood-option"><span class="mood mood-lg mood-5">5</span><span class="mood-label">Great</span></div>
+        </div>
       </div>
-      <textarea class="editor-text" placeholder="Write whatever is on your mind…">Honestly, Thanksgiving. Not the food so much as having everyone in one room again. Last year Jess couldn't come and it felt</textarea>
-    </div>
 
-    <div class="switch-row">
-      <span class="switch"></span>
-      <div><div style="font-weight:500">Private</div><div class="muted small">Hide the subject and text until you choose Show Content</div></div>
+      <div class="prompt-card" id="prompt">
+        <span class="material-symbols-outlined">lightbulb</span>
+        <div class="prompt-text"><div class="prompt-label">Prompt</div><span id="prompt-text">What's something you're looking forward to this week, and why does it matter to you?</span></div>
+      </div>
+
+      <div class="field">
+        <div style="display:flex;align-items:center">
+          <label style="flex:1">Journal <span class="req">*</span></label>
+          <button class="btn btn-text btn-sm" id="stuck"><span class="material-symbols-outlined">lightbulb</span>I'm Stuck</button>
+        </div>
+        <textarea class="editor-text" placeholder="Write whatever is on your mind…">Honestly, Thanksgiving. Not the food so much as having everyone in one room again. Last year Jess couldn't come and it felt</textarea>
+      </div>
+
+      <div class="switch-row">
+        <span class="switch"></span>
+        <div><div style="font-weight:500">Private</div><div class="muted small">Hide the subject and text until you choose Show Content</div></div>
+      </div>
     </div>
 
     <div class="dialog-actions">
