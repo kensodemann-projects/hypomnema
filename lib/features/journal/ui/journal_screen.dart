@@ -623,28 +623,20 @@ class _JournalScreenState extends State<JournalScreen> {
                     children: [current, change, history],
                   );
                 }
-                return Align(
-                  alignment: Alignment.topCenter,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: kDesktopGoalMaxWidth,
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: 400,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: 16,
+                        children: [current, change],
+                      ),
                     ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SizedBox(
-                          width: 400,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            spacing: 16,
-                            children: [current, change],
-                          ),
-                        ),
-                        const SizedBox(width: 20),
-                        Expanded(child: history),
-                      ],
-                    ),
-                  ),
+                    const SizedBox(width: 20),
+                    Expanded(child: history),
+                  ],
                 );
               },
             )

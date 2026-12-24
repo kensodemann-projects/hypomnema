@@ -34,6 +34,8 @@ const _textKey = Key('journal-text');
 const _phone = Size(kDesktopLayoutMinWidth - 200, 800);
 const _desktop = Size(kDesktopLayoutMinWidth + 400, 800);
 const _desktopStacked = Size(kDesktopLayoutMinWidth + 1, 800);
+const _desktopWide = Size(kDesktopLayoutMinWidth + 800, 800);
+const _desktopWider = Size(kDesktopLayoutMinWidth + 1000, 800);
 
 void _expectRole(TextStyle? style, TextStyle? role) {
   expect(style?.fontSize, role?.fontSize);
@@ -201,6 +203,18 @@ void _expectPrivateBanner(
     findsOneWidget,
   );
   expect(find.byKey(const Key('journal-private-cover')), findsNothing);
+}
+
+void _expectDesktopDetailBlockAligned(WidgetTester tester, Key blockKey) {
+  final pane = find.byKey(const Key('journal-detail-pane'));
+  final block = tester.getRect(find.byKey(blockKey));
+  final mood = tester.getRect(
+    find.descendant(of: pane, matching: find.byType(MoodSwatch)),
+  );
+  final privacy = tester.getRect(find.byKey(const Key('journal-privacy')));
+  expect(block.width, tester.getSize(pane).width - 64);
+  expect(block.left, mood.left);
+  expect(block.right, privacy.right);
 }
 
 void _expectDetailMood(
@@ -1246,6 +1260,115 @@ void main() {
     },
   );
 
+  testWidgets(
+    'Given a wide desktop journal, when a public entry is shown, then the detail card fills the pane and grows with the window',
+    (tester) async {
+      final repository = _seededJournal();
+      await _pumpJournalScreen(
+        tester,
+        size: _desktopWide,
+        repository: repository,
+        clock: () => DateTime(2026, 11, 14, 12),
+      );
+
+      _expectDesktopDetailBlockAligned(
+        tester,
+        const Key('journal-detail-card'),
+      );
+      final wideWidth = tester
+          .getSize(find.byKey(const Key('journal-detail-card')))
+          .width;
+
+      await _pumpJournalScreen(
+        tester,
+        size: _desktopWider,
+        repository: repository,
+        clock: () => DateTime(2026, 11, 14, 12),
+      );
+
+      expect(
+        tester.getSize(find.byKey(const Key('journal-detail-card'))).width,
+        greaterThan(wideWidth),
+      );
+      _expectDesktopDetailBlockAligned(
+        tester,
+        const Key('journal-detail-card'),
+      );
+    },
+  );
+
+  testWidgets(
+    'Given a wide desktop private entry, when content is hidden and then shown, then the cover, banner, and card fill the pane and grow with the window',
+    (tester) async {
+      await _pumpJournalScreen(
+        tester,
+        size: _desktopWide,
+        repository: _seededJournal(),
+        clock: () => DateTime(2026, 11, 14, 12),
+      );
+      await tester.tap(find.byKey(const Key('journal-entry-private')));
+      await tester.pumpAndSettle();
+
+      _expectDesktopDetailBlockAligned(
+        tester,
+        const Key('journal-private-cover'),
+      );
+      final coverWidth = tester
+          .getSize(find.byKey(const Key('journal-private-cover')))
+          .width;
+
+      await tester.tap(find.byKey(const Key('journal-show-content')));
+      await tester.pumpAndSettle();
+
+      _expectDesktopDetailBlockAligned(
+        tester,
+        const Key('journal-private-banner'),
+      );
+      _expectDesktopDetailBlockAligned(
+        tester,
+        const Key('journal-detail-card'),
+      );
+      final bannerWidth = tester
+          .getSize(find.byKey(const Key('journal-private-banner')))
+          .width;
+      final cardWidth = tester
+          .getSize(find.byKey(const Key('journal-detail-card')))
+          .width;
+
+      setLogicalViewportSize(tester, _desktopWider);
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getSize(find.byKey(const Key('journal-private-banner'))).width,
+        greaterThan(bannerWidth),
+      );
+      expect(
+        tester.getSize(find.byKey(const Key('journal-detail-card'))).width,
+        greaterThan(cardWidth),
+      );
+      _expectDesktopDetailBlockAligned(
+        tester,
+        const Key('journal-private-banner'),
+      );
+      _expectDesktopDetailBlockAligned(
+        tester,
+        const Key('journal-detail-card'),
+      );
+
+      await tester.tap(find.byKey(const Key('journal-hide')));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getSize(find.byKey(const Key('journal-private-cover'))).width,
+        greaterThan(coverWidth),
+      );
+      _expectDesktopDetailBlockAligned(
+        tester,
+        const Key('journal-private-cover'),
+      );
+    },
+  );
+
   for (final theme in [AppTheme.light, AppTheme.dark]) {
     testWidgets(
       'Given a ${theme.brightness.name} desktop journal with entries, when the newest row is selected, then the row and detail card use the scheme colors',
@@ -1418,6 +1541,33 @@ void main() {
   Finder inScreen(Key screen, Finder matching) {
     return find.descendant(of: find.byKey(screen), matching: matching);
   }
+
+  testWidgets(
+    'Given a phone public entry, when detail opens, then the paragraph column keeps the 16px side padding',
+    (tester) async {
+      await _pumpJournalScreen(
+        tester,
+        size: _phone,
+        repository: _seededJournal(),
+        clock: () => DateTime(2026, 11, 14, 12),
+      );
+      await tester.tap(find.byKey(const Key('journal-entry-today')));
+      await tester.pumpAndSettle();
+
+      final paragraph = tester.getRect(find.text('Moved early.'));
+      final detail = tester.getRect(
+        find
+            .descendant(
+              of: find.byType(JournalEntryDetail),
+              matching: find.byType(Column),
+            )
+            .first,
+      );
+      expect(paragraph.left, 16);
+      expect(detail.left, 16);
+      expect(detail.right, _phone.width - 16);
+    },
+  );
 
   testWidgets(
     'Given the November 14 entry viewed at noon, when the phone detail opens, then Edit and the note are shown, and a November 12 entry has neither',
@@ -3211,15 +3361,75 @@ void main() {
       final current = tester.getRect(
         find.byKey(const Key('journal-goal-current')),
       );
+      final change = tester.getRect(
+        find.byKey(const Key('journal-goal-change')),
+      );
       final history = tester.getRect(
         find.byKey(const Key('journal-goal-history')),
       );
       expect(history.left, greaterThanOrEqualTo(current.right));
       expect(history.top, current.top);
-      expect(
-        history.right - current.left,
-        lessThanOrEqualTo(kDesktopGoalMaxWidth),
+      final currentWidth = current.width;
+      final currentLeft = current.left;
+      final changeWidth = change.width;
+      final historyWidth = history.width;
+
+      await _pumpJournalScreen(
+        tester,
+        size: _desktopWide,
+        repository: _seededJournal(),
+        goal: _dayGoal(),
+        clock: () => _goalNow,
       );
+      await tester.tap(find.byKey(const Key('journal-tab-goal')));
+      await tester.pumpAndSettle();
+
+      final wideCurrent = tester.getRect(
+        find.byKey(const Key('journal-goal-current')),
+      );
+      final wideChange = tester.getRect(
+        find.byKey(const Key('journal-goal-change')),
+      );
+      final wideHistory = tester.getRect(
+        find.byKey(const Key('journal-goal-history')),
+      );
+      expect(wideCurrent.width, currentWidth);
+      expect(wideChange.width, changeWidth);
+      expect(wideCurrent.left, currentLeft);
+      expect(wideHistory.width, greaterThan(historyWidth));
+      expect(wideHistory.right, _desktopWide.width - 28);
+      expect(wideHistory.left, greaterThanOrEqualTo(wideCurrent.right));
+      expect(wideHistory.top, wideCurrent.top);
+    },
+  );
+
+  testWidgets(
+    'Given the phone Goal tab, when it opens, then current goal, change goal, and history keep the stacked 16px side padding',
+    (tester) async {
+      await _pumpJournalScreen(
+        tester,
+        size: _phone,
+        goal: _dayGoal(),
+        clock: () => _goalNow,
+      );
+      await tester.tap(find.byKey(const Key('journal-tab-goal')));
+      await tester.pumpAndSettle();
+
+      final current = tester.getRect(
+        find.byKey(const Key('journal-goal-current')),
+      );
+      final change = tester.getRect(
+        find.byKey(const Key('journal-goal-change')),
+      );
+      final history = tester.getRect(
+        find.byKey(const Key('journal-goal-history')),
+      );
+      expect(change.left, current.left);
+      expect(history.left, current.left);
+      expect(current.left, 16);
+      expect(current.right, _phone.width - 16);
+      expect(change.right, _phone.width - 16);
+      expect(history.right, _phone.width - 16);
     },
   );
 

@@ -299,6 +299,8 @@ The dashboard also has an **Add Goal** action. Selecting a goal panel opens that
 
 - **Journal List** — Entries newest first, each showing date, time, mood, and subject. Private entries show a private indicator in place of the subject.
 - **Entry Details** — The full entry, an Edit option while within the 24-hour window, Make Private or Make Public, and Show Content for private entries.
+  - On desktop, Journal Detail uses the available detail-pane width. The entry card, private-entry cover, and reveal banner stay aligned with the mood badge and the Make Private / Make Public button.
+  - On phone, Entry Details keeps its current full-width layout.
 - **Journal Editor** — Subject, mood picker, journal text, and I'm Stuck.
 - **Mood Trend** — A chart of mood over time, with a choice of range (e.g., the last 30 days, 90 days, or year). Private entries are included.
   - The 30-day view plots one point per day: the average of that day's moods, rounded to a whole number (Section 6.2). The 90-day and one-year views plot one point per week, averaged and rounded the same way.
@@ -307,6 +309,8 @@ The dashboard also has an **Add Goal** action. Selecting a goal panel opens that
   - The horizontal axis is calendar time, so days and weeks without points still take up space and gaps are visible.
   - Consecutive points are connected by a line. The line breaks wherever 7 or more consecutive days have no entries, so a long gap does not look like a smooth change in mood.
 - **Journaling Goal** — Progress toward the journaling goal and access to the Journaling Goal page.
+  - On desktop, when the pane is wide enough for two columns, the layout uses the available pane width. Current Goal and Change Goal keep their column size and left position, and History grows with the pane.
+  - The stacked desktop layout and the phone layout keep their current stacked arrangement.
 
 ### 7.4 Archive
 
@@ -326,6 +330,8 @@ Phone and desktop each have their own layout. A phone layout stretched to deskto
 - **Desktop** — A side navigation rail with list-and-detail layouts, with Sign Out at the bottom of the rail.
   - The dashboard shows panels in a grid. Selecting a goal shows the panels as a list beside the goal's details.
   - The journal shows the entry list beside the selected entry, with Entries, Mood Trend, and Journaling Goal tabs.
+  - Journal Detail uses the available detail-pane width. The entry card, private-entry cover, and reveal banner stay aligned with the mood badge and the Make Private / Make Public button.
+  - Journaling Goal uses two columns when the pane is wide enough. Current Goal and Change Goal keep their column size and left position, and History grows with the pane. A narrower pane uses the stacked layout.
   - The archive shows the archived goal list beside the selected goal's read-only details.
   - Add Goal and Edit Goal open as centered dialogs at 720px. Entry forms, resources, and confirmations open as dialogs.
 
