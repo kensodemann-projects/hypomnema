@@ -24,6 +24,8 @@ Reviewed the resulting diff against `main` for the desktop Mood Trend, Add Goal,
 
 ### [CLN-001]
 
+**Status:** complete
+
 **Issue:** `docs/ui-mockups/desktop/shared.css` still labels the overlay section `DIALOGS & SHEETS` after the sheet rules were removed.  
 **Suggestion:** Rename the comment to match the remaining rules, for example `/* ===== DIALOGS (rendered over an iframe of the parent screen) ===== */`.  
 **Why:** The unused sheet classes are gone, so the old heading now points at a pattern the mock-ups no longer use.

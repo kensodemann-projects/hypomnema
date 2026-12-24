@@ -397,7 +397,7 @@ button { font-family: inherit; }
 .switch.on { background: var(--primary); border-color: var(--primary); }
 .switch.on::after { width: 24px; height: 24px; top: 2px; left: 22px; background: var(--on-primary); }
 
-/* ===== DIALOGS & SHEETS (rendered over an iframe of the parent screen) ===== */
+/* ===== DIALOGS (rendered over an iframe of the parent screen) ===== */
 .bg-frame { position: fixed; inset: 0; width: 100%; height: 100%; border: none; }
 .scrim { position: fixed; inset: 0; background: var(--scrim); display: flex; align-items: center; justify-content: center; }
 .dialog {
