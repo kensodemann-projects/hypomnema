@@ -3320,15 +3320,75 @@ void main() {
       final current = tester.getRect(
         find.byKey(const Key('journal-goal-current')),
       );
+      final change = tester.getRect(
+        find.byKey(const Key('journal-goal-change')),
+      );
       final history = tester.getRect(
         find.byKey(const Key('journal-goal-history')),
       );
       expect(history.left, greaterThanOrEqualTo(current.right));
       expect(history.top, current.top);
-      expect(
-        history.right - current.left,
-        lessThanOrEqualTo(kDesktopGoalMaxWidth),
+      final currentWidth = current.width;
+      final currentLeft = current.left;
+      final changeWidth = change.width;
+      final historyWidth = history.width;
+
+      await _pumpJournalScreen(
+        tester,
+        size: _desktopWide,
+        repository: _seededJournal(),
+        goal: _dayGoal(),
+        clock: () => _goalNow,
       );
+      await tester.tap(find.byKey(const Key('journal-tab-goal')));
+      await tester.pumpAndSettle();
+
+      final wideCurrent = tester.getRect(
+        find.byKey(const Key('journal-goal-current')),
+      );
+      final wideChange = tester.getRect(
+        find.byKey(const Key('journal-goal-change')),
+      );
+      final wideHistory = tester.getRect(
+        find.byKey(const Key('journal-goal-history')),
+      );
+      expect(wideCurrent.width, currentWidth);
+      expect(wideChange.width, changeWidth);
+      expect(wideCurrent.left, currentLeft);
+      expect(wideHistory.width, greaterThan(historyWidth));
+      expect(wideHistory.right, _desktopWide.width - 28);
+      expect(wideHistory.left, greaterThanOrEqualTo(wideCurrent.right));
+      expect(wideHistory.top, wideCurrent.top);
+    },
+  );
+
+  testWidgets(
+    'Given the phone Goal tab, when it opens, then current goal, change goal, and history keep the stacked 16px side padding',
+    (tester) async {
+      await _pumpJournalScreen(
+        tester,
+        size: _phone,
+        goal: _dayGoal(),
+        clock: () => _goalNow,
+      );
+      await tester.tap(find.byKey(const Key('journal-tab-goal')));
+      await tester.pumpAndSettle();
+
+      final current = tester.getRect(
+        find.byKey(const Key('journal-goal-current')),
+      );
+      final change = tester.getRect(
+        find.byKey(const Key('journal-goal-change')),
+      );
+      final history = tester.getRect(
+        find.byKey(const Key('journal-goal-history')),
+      );
+      expect(change.left, current.left);
+      expect(history.left, current.left);
+      expect(current.left, 16);
+      expect(current.right, _phone.width - 16);
+      expect(change.right, _phone.width - 16);
+      expect(history.right, _phone.width - 16);
     },
   );
 

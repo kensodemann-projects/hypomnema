@@ -30,7 +30,7 @@ On desktop Journal Detail, `JournalEntryDetail._widthBox` in `lib/features/journ
 | Order | Step       | Status | Files |
 | ----- | ---------- | ------ | ----- |
 | 1     | [STEP-001] | complete | `lib/features/journal/ui/journal_entry_detail.dart`, then `test/features/journal/ui/journal_screen_test.dart` |
-| 2     | [STEP-002] |        | `lib/features/journal/ui/journal_screen.dart`, then `lib/core/constants/layout.dart`, then `test/features/journal/ui/journal_screen_test.dart` |
+| 2     | [STEP-002] | complete | `lib/features/journal/ui/journal_screen.dart`, then `lib/core/constants/layout.dart`, then `test/features/journal/ui/journal_screen_test.dart` |
 | 3     | [STEP-003] |        | `docs/ui-mockups/desktop/journal.css`, then `docs/ui-mockups/desktop/journaling-goal.html` |
 | 4     | [STEP-004] |        | `docs/REQUIREMENTS.md` |
 
@@ -84,7 +84,7 @@ flutter test test/features/journal/ui/journal_screen_test.dart
 
 ## [STEP-002] Let desktop Journaling Goal use the goal pane width
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** On a desktop Journaling Goal pane wide enough for two columns, Current Goal and Change Goal keep the same column width and left position they have at the current two-column widths. Widening the window widens the History card. The two-column group stays left-aligned in the padded pane as the window grows. The stacked desktop Journaling Goal layout and phone Journaling Goal keep their current layouts.
 
