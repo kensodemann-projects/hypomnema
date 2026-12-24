@@ -1298,7 +1298,7 @@ void main() {
   );
 
   testWidgets(
-    'Given a wide desktop private entry, when content is hidden and then shown, then the cover, banner, and card fill the pane',
+    'Given a wide desktop private entry, when content is hidden and then shown, then the cover, banner, and card fill the pane and grow with the window',
     (tester) async {
       await _pumpJournalScreen(
         tester,
@@ -1313,6 +1313,9 @@ void main() {
         tester,
         const Key('journal-private-cover'),
       );
+      final coverWidth = tester
+          .getSize(find.byKey(const Key('journal-private-cover')))
+          .width;
 
       await tester.tap(find.byKey(const Key('journal-show-content')));
       await tester.pumpAndSettle();
@@ -1324,6 +1327,44 @@ void main() {
       _expectDesktopDetailBlockAligned(
         tester,
         const Key('journal-detail-card'),
+      );
+      final bannerWidth = tester
+          .getSize(find.byKey(const Key('journal-private-banner')))
+          .width;
+      final cardWidth = tester
+          .getSize(find.byKey(const Key('journal-detail-card')))
+          .width;
+
+      setLogicalViewportSize(tester, _desktopWider);
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getSize(find.byKey(const Key('journal-private-banner'))).width,
+        greaterThan(bannerWidth),
+      );
+      expect(
+        tester.getSize(find.byKey(const Key('journal-detail-card'))).width,
+        greaterThan(cardWidth),
+      );
+      _expectDesktopDetailBlockAligned(
+        tester,
+        const Key('journal-private-banner'),
+      );
+      _expectDesktopDetailBlockAligned(
+        tester,
+        const Key('journal-detail-card'),
+      );
+
+      await tester.tap(find.byKey(const Key('journal-hide')));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.getSize(find.byKey(const Key('journal-private-cover'))).width,
+        greaterThan(coverWidth),
+      );
+      _expectDesktopDetailBlockAligned(
+        tester,
+        const Key('journal-private-cover'),
       );
     },
   );
