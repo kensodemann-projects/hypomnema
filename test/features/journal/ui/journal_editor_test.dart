@@ -279,6 +279,40 @@ void expectPrivateSwitch(
   );
 }
 
+void expectInsideViewport(WidgetTester tester, Finder finder, Size size) {
+  final rect = tester.getRect(finder);
+  expect(rect.left, greaterThanOrEqualTo(0));
+  expect(rect.top, greaterThanOrEqualTo(0));
+  expect(rect.right, lessThanOrEqualTo(size.width));
+  expect(rect.bottom, lessThanOrEqualTo(size.height));
+}
+
+Future<void> scrollJournalForm(
+  WidgetTester tester, {
+  Offset offset = const Offset(0, -240),
+}) async {
+  await tester.drag(find.byKey(const Key('journal-form')), offset);
+  await tester.pumpAndSettle();
+}
+
+Finder journalFormScrollable() {
+  return find
+      .descendant(
+        of: find.byKey(const Key('journal-form')),
+        matching: find.byType(Scrollable),
+      )
+      .first;
+}
+
+Future<void> revealDesktopControl(WidgetTester tester, Finder finder) async {
+  await tester.scrollUntilVisible(
+    finder,
+    80,
+    scrollable: journalFormScrollable(),
+  );
+  await tester.pumpAndSettle();
+}
+
 void expectUnfocusedSubject(WidgetTester tester, ColorScheme scheme) {
   final fieldFinder = find.byKey(_subjectKey);
   final field = tester.widget<TextField>(fieldFinder);
@@ -448,10 +482,14 @@ void main() {
         expectUnfocusedSubject(tester, scheme);
         expectJournalText(tester, minHeight: 260, lineCount: 9);
         expect(
-          tester
-              .widget<ListView>(find.byKey(const Key('journal-form')))
-              .padding,
-          const EdgeInsets.all(24),
+          tester.widget(find.byKey(const Key('journal-form'))),
+          isA<SingleChildScrollView>(),
+        );
+        final dialogRect = tester.getRect(material.first);
+        expect(tester.getRect(title).left, dialogRect.left + 24);
+        expect(
+          tester.getRect(find.byKey(const Key('journal-actions'))).right,
+          dialogRect.right - 24,
         );
         expect(
           tester
@@ -468,6 +506,73 @@ void main() {
       },
     );
   }
+
+  testWidgets(
+    'Given a short desktop window, when the journal editor opens, then the title and actions stay pinned while the form body scrolls',
+    (tester) async {
+      const size = Size(kDesktopLayoutMinWidth + 680, 800);
+      await _openEditor(
+        tester,
+        desktop: true,
+        theme: AppTheme.light,
+        size: size,
+      );
+
+      final title = find.text('New journal entry');
+      final close = find.byKey(_closeKey);
+      final cancel = find.byKey(const Key('journal-cancel'));
+      final save = find.byKey(_saveKey);
+      expectInsideViewport(tester, title, size);
+      expectInsideViewport(tester, close, size);
+      expectInsideViewport(tester, cancel, size);
+      expectInsideViewport(tester, save, size);
+
+      final titleRect = tester.getRect(title);
+      final closeRect = tester.getRect(close);
+      final cancelRect = tester.getRect(cancel);
+      final saveRect = tester.getRect(save);
+      final privateTop = tester
+          .getTopLeft(find.byKey(const Key('journal-private')))
+          .dy;
+
+      await scrollJournalForm(tester);
+
+      expect(
+        tester
+            .state<ScrollableState>(journalFormScrollable())
+            .position
+            .maxScrollExtent,
+        greaterThan(0),
+      );
+      expect(
+        tester.getTopLeft(find.byKey(const Key('journal-private'))).dy,
+        lessThan(privateTop),
+      );
+      expect(tester.getRect(title), titleRect);
+      expect(tester.getRect(close), closeRect);
+      expect(tester.getRect(cancel), cancelRect);
+      expect(tester.getRect(save), saveRect);
+    },
+  );
+
+  testWidgets(
+    'Given a tall desktop window, when the journal editor opens, then the dialog shrink-wraps to the form',
+    (tester) async {
+      const size = Size(kDesktopLayoutMinWidth + 680, 1400);
+      await _openEditor(
+        tester,
+        desktop: true,
+        theme: AppTheme.light,
+        size: size,
+      );
+
+      final material = find.descendant(
+        of: find.byKey(_editorKey),
+        matching: find.byType(Material),
+      );
+      expect(tester.getSize(material.first).height, lessThan(size.height - 64));
+    },
+  );
 
   final longJournalText = List.filled(40, 'line').join('\n');
 
@@ -1107,6 +1212,7 @@ void main() {
       );
       await enterEntry(tester, subject: 'Note', text: 'hello', mood: 2);
 
+      await revealDesktopControl(tester, _privateSwitch());
       await tester.tap(_privateSwitch());
       await tester.pump();
       await tester.tap(find.byKey(_saveKey));
@@ -1159,6 +1265,7 @@ void main() {
       );
 
       expect(tester.widget<Switch>(_privateSwitch()).value, isTrue);
+      await revealDesktopControl(tester, _privateSwitch());
       await tester.tap(_privateSwitch());
       await tester.pump();
       await tester.tap(find.byKey(_saveKey));
