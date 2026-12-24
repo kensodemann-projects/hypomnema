@@ -24,6 +24,8 @@ Reviewed the resulting diff for using available desktop width on Journal Detail 
 
 ### [CLN-001]
 
+**Status:** Complete
+
 **Issue:** After the desktop cap is removed, `_widthBox` in `lib/features/journal/ui/journal_entry_detail.dart` no longer branches on `card`. Phone and desktop both return `SizedBox(width: double.infinity, child: child)`.
 
 **Suggestion:** Keep the helper if it still names the “fill the padded column” intent, or inline that `SizedBox` at the call sites now that both form factors share one path.

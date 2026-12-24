@@ -97,19 +97,27 @@ class JournalEntryDetail extends StatelessWidget {
           ],
           if (!card && !entry.private) _phonePublicPrivacyRow(scheme),
           if (covered)
-            _widthBox(
+            SizedBox(
+              width: double.infinity,
               child: _PrivateCover(desktop: card, onShowContent: onShowContent),
             )
           else if (entry.private) ...[
-            _widthBox(
+            SizedBox(
+              width: double.infinity,
               child: _RevealBanner(entry: entry, desktop: card, onHide: onHide),
             ),
             if (card)
-              _widthBox(child: _detailCard(scheme, metrics, entry, theme))
+              SizedBox(
+                width: double.infinity,
+                child: _detailCard(scheme, metrics, entry, theme),
+              )
             else
               _paragraphColumn(entry, theme),
           ] else if (card)
-            _widthBox(child: _detailCard(scheme, metrics, entry, theme))
+            SizedBox(
+              width: double.infinity,
+              child: _detailCard(scheme, metrics, entry, theme),
+            )
           else
             _paragraphColumn(entry, theme),
         ],
@@ -176,10 +184,6 @@ class JournalEntryDetail extends StatelessWidget {
       icon: icon,
       label: label,
     );
-  }
-
-  Widget _widthBox({required Widget child}) {
-    return SizedBox(width: double.infinity, child: child);
   }
 }
 
