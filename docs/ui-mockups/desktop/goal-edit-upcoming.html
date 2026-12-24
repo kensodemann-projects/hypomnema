@@ -23,59 +23,63 @@
 <body>
 <iframe class="bg-frame" src="goal-upcoming.html" title="Background" tabindex="-1"></iframe>
 
-<div class="scrim sheet-scrim">
-  <aside class="sheet" role="dialog" aria-labelledby="sheet-title">
-    <div class="sheet-header">
-      <h2 class="sheet-title" id="sheet-title">Edit Goal</h2>
+<div class="scrim">
+  <div class="dialog dialog-wide" role="dialog" aria-labelledby="dlg-title">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="flex:1">
+        <h2 class="dialog-title" id="dlg-title">Edit Goal</h2>
+      </div>
       <a class="icon-btn" href="goal-upcoming.html" title="Close"><span class="material-symbols-outlined">close</span></a>
     </div>
-    <div class="sheet-body">
-      <div class="banner banner-info">
-        <span class="material-symbols-outlined">event_upcoming</span>
-        <span>This goal hasn't started, so <strong>every field can change</strong>. Once tracking begins, the type, period, unit, starting value, and start date are fixed.</span>
-      </div>
-      <div class="field">
-        <label>Name <span class="req">*</span></label>
-        <input type="text" value="No desserts in December">
-      </div>
-      <div class="field">
-        <label>Description</label>
-        <textarea rows="3">Fruit is fine. Birthday cake at Mom's party on the 12th is not an exception.</textarea>
-      </div>
 
-      <div class="form-section-title">Type</div>
-      <div class="type-grid">
-        <div class="type-card"><span class="material-symbols-outlined">event_repeat</span><div><div class="t">Frequency</div><div class="d">Do something a number of times per day, week, or month</div></div></div>
-        <div class="type-card"><span class="material-symbols-outlined">stacked_bar_chart</span><div><div class="t">Accumulation</div><div class="d">Reach a total amount per day, week, or month</div></div></div>
-        <div class="type-card"><span class="material-symbols-outlined">flag</span><div><div class="t">Target Value</div><div class="d">Reach a value by a date</div></div></div>
-        <div class="type-card selected"><span class="material-symbols-outlined">block</span><div><div class="t">Avoidance</div><div class="d">Stop doing something and build a streak</div></div></div>
-      </div>
+    <div class="dialog-body">
+    <div class="banner banner-info">
+      <span class="material-symbols-outlined">event_upcoming</span>
+      <span>This goal hasn't started, so <strong>every field can change</strong>. Once tracking begins, the type, period, unit, starting value, and start date are fixed.</span>
+    </div>
+    <div class="field">
+      <label>Name <span class="req">*</span></label>
+      <input type="text" value="No desserts in December">
+    </div>
+    <div class="field">
+      <label>Description</label>
+      <textarea rows="3">Fruit is fine. Birthday cake at Mom's party on the 12th is not an exception.</textarea>
+    </div>
 
-      <div class="form-section-title">Target</div>
-      <div class="form-grid">
-        <div class="field">
-          <label>Streak target</label>
-          <div class="segmented" style="align-self:flex-start"><button>Open-ended</button><button class="active">Number of days</button></div>
-        </div>
-        <div class="field focused">
-          <label>Days <span class="req">*</span></label>
-          <input type="number" value="31" min="1">
-          <span class="helper">Whole number, at least 1</span>
-        </div>
-      </div>
+    <div class="form-section-title">Type</div>
+    <div class="type-grid">
+      <div class="type-card"><span class="material-symbols-outlined">event_repeat</span><div><div class="t">Frequency</div><div class="d">Do something a number of times per day, week, or month</div></div></div>
+      <div class="type-card"><span class="material-symbols-outlined">stacked_bar_chart</span><div><div class="t">Accumulation</div><div class="d">Reach a total amount per day, week, or month</div></div></div>
+      <div class="type-card"><span class="material-symbols-outlined">flag</span><div><div class="t">Target Value</div><div class="d">Reach a value by a date</div></div></div>
+      <div class="type-card selected"><span class="material-symbols-outlined">block</span><div><div class="t">Avoidance</div><div class="d">Stop doing something and build a streak</div></div></div>
+    </div>
 
-      <div class="form-section-title">Schedule</div>
+    <div class="form-section-title">Target</div>
+    <div class="form-grid">
       <div class="field">
-        <label>Start date <span class="req">*</span></label>
-        <input type="date" value="2026-12-01">
-        <span class="helper">Avoidance goals can also start today or in the past.</span>
+        <label>Streak target</label>
+        <div class="segmented" style="align-self:flex-start"><button>Open-ended</button><button class="active">Number of days</button></div>
+      </div>
+      <div class="field focused">
+        <label>Days <span class="req">*</span></label>
+        <input type="number" value="31" min="1">
+        <span class="helper">Whole number, at least 1</span>
       </div>
     </div>
-    <div class="sheet-footer">
+
+    <div class="form-section-title">Schedule</div>
+    <div class="field">
+      <label>Start date <span class="req">*</span></label>
+      <input type="date" value="2026-12-01">
+      <span class="helper">Avoidance goals can also start today or in the past.</span>
+    </div>
+    </div>
+
+    <div class="dialog-actions">
       <a class="btn btn-text" href="goal-upcoming.html">Cancel</a>
       <a class="btn btn-filled" href="goal-upcoming.html">Save</a>
     </div>
-  </aside>
+  </div>
 </div>
 </body>
 </html>

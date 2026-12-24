@@ -327,7 +327,7 @@ Phone and desktop each have their own layout. A phone layout stretched to deskto
   - The dashboard shows panels in a grid. Selecting a goal shows the panels as a list beside the goal's details.
   - The journal shows the entry list beside the selected entry, with Entries, Mood Trend, and Journaling Goal tabs.
   - The archive shows the archived goal list beside the selected goal's read-only details.
-  - Add Goal and Edit Goal open as side sheets. Entry forms, resources, and confirmations open as dialogs.
+  - Add Goal and Edit Goal open as centered dialogs at 720px. Entry forms, resources, and confirmations open as dialogs.
 
 The mock-ups in `docs/ui-mockups/desktop` and `docs/ui-mockups/phone` show each screen in both layouts.
 
