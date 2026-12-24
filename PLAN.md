@@ -30,7 +30,7 @@ On a short desktop window, `_DesktopEditor` in `lib/features/journal/ui/journal_
 
 | Order | Step       | Status | Files |
 | ----- | ---------- | ------ | ----- |
-| 1     | [STEP-001] |        | `lib/features/journal/ui/journal_editor.dart`, then `test/features/journal/ui/journal_editor_test.dart` |
+| 1     | [STEP-001] | complete | `lib/features/journal/ui/journal_editor.dart`, then `test/features/journal/ui/journal_editor_test.dart` |
 
 **Commit gate** — the agent commits each implementation step after the gate succeeds. A spot-check does not replace the gate.
 
@@ -43,7 +43,7 @@ make check
 
 ## [STEP-001] Pin the desktop Journal Editor title and actions
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** On a short desktop window, the Journal Editor title and Close control stay visible. Cancel and Save stay visible without scrolling the whole dialog. Only the form body scrolls when the form is taller than the dialog. The phone Journal Editor is unchanged.
 

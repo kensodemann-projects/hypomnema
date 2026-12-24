@@ -471,59 +471,70 @@ class _DesktopEditor extends StatelessWidget {
         builder: (context, constraints) {
           final width = math.min(720.0, constraints.maxWidth);
           return ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: width, minWidth: width),
-            child: ListView(
-              key: const Key('journal-form'),
-              shrinkWrap: true,
+            constraints: BoxConstraints(
+              maxWidth: width,
+              minWidth: width,
+              maxHeight: constraints.maxHeight,
+            ),
+            child: Padding(
               padding: const EdgeInsets.all(24),
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'New journal entry',
-                            style: theme.textTheme.titleLarge,
-                          ),
-                          const _DateNote(),
-                        ],
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'New journal entry',
+                              style: theme.textTheme.titleLarge,
+                            ),
+                            const _DateNote(),
+                          ],
+                        ),
                       ),
+                      _CloseButton(onPressed: onDismiss, size: 36),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Flexible(
+                    child: SingleChildScrollView(
+                      key: const Key('journal-form'),
+                      child: fields,
                     ),
-                    _CloseButton(onPressed: onDismiss, size: 36),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                fields,
-                const SizedBox(height: 16),
-                Row(
-                  key: const Key('journal-actions'),
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  spacing: 8,
-                  children: [
-                    TextButton(
-                      key: const Key('journal-cancel'),
-                      onPressed: onDismiss,
-                      style: TextButton.styleFrom(
-                        foregroundColor: scheme.primary,
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    key: const Key('journal-actions'),
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    spacing: 8,
+                    children: [
+                      TextButton(
+                        key: const Key('journal-cancel'),
+                        onPressed: onDismiss,
+                        style: TextButton.styleFrom(
+                          foregroundColor: scheme.primary,
+                        ),
+                        child: const Text('Cancel'),
                       ),
-                      child: const Text('Cancel'),
-                    ),
-                    FilledButton.icon(
-                      key: const Key('journal-save'),
-                      onPressed: onSave,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: scheme.primary,
-                        foregroundColor: scheme.onPrimary,
+                      FilledButton.icon(
+                        key: const Key('journal-save'),
+                        onPressed: onSave,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: scheme.primary,
+                          foregroundColor: scheme.onPrimary,
+                        ),
+                        icon: const Icon(Icons.check),
+                        label: const Text('Save'),
                       ),
-                      icon: const Icon(Icons.check),
-                      label: const Text('Save'),
-                    ),
-                  ],
-                ),
-              ],
+                    ],
+                  ),
+                ],
+              ),
             ),
           );
         },
