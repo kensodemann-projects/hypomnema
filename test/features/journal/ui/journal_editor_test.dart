@@ -555,6 +555,25 @@ void main() {
     },
   );
 
+  testWidgets(
+    'Given a tall desktop window, when the journal editor opens, then the dialog shrink-wraps to the form',
+    (tester) async {
+      const size = Size(kDesktopLayoutMinWidth + 680, 1400);
+      await _openEditor(
+        tester,
+        desktop: true,
+        theme: AppTheme.light,
+        size: size,
+      );
+
+      final material = find.descendant(
+        of: find.byKey(_editorKey),
+        matching: find.byType(Material),
+      );
+      expect(tester.getSize(material.first).height, lessThan(size.height - 64));
+    },
+  );
+
   final longJournalText = List.filled(40, 'line').join('\n');
 
   testWidgets(
