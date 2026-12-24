@@ -83,6 +83,8 @@ Apply that structure to the six goal mock-ups, then recheck them at about 1280×
 
 ### [QST-001]
 
+**Status:** closed — not a problem
+
 **Issue:** `.dialog-wide` is a fixed `720px` with no `max-width`. Desktop layout in the app starts just above 600px, so a 720px dialog can overflow a narrow desktop window. The Journal Editor mock-up already uses that same rule.  
 **Suggestion:** Decide whether these mock-ups should show a shrink rule such as `width: min(720px, calc(100vw - 32px))`, or whether the fixed 720px width is enough until Flutter implementation.  
 **Why:** The issue asked for a 720px starting width. A narrow-desktop overflow rule would make the mock-ups a more complete spec if that case matters for the first desktop layout.
