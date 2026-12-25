@@ -38,7 +38,7 @@ Issue: [#89](https://github.com/kensodemann-projects/hypomnema/issues/89) (OPEN)
 | Order | Step       | Status | Files                                                                                                                                                          |
 | ----- | ---------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1     | [STEP-001] | complete | `lib/features/journal/domain/mood_trend.dart`, then `test/features/journal/domain/mood_trend_test.dart`                                                         |
-| 2     | [STEP-002] |        | `lib/shared/ui/time_chart.dart`, then `test/shared/ui/time_chart_test.dart`                                                                                     |
+| 2     | [STEP-002] | complete | `lib/shared/ui/time_chart.dart`, then `test/shared/ui/time_chart_test.dart`                                                                                     |
 | 3     | [STEP-003] |        | `lib/features/journal/ui/mood_trend.dart`, then `lib/features/journal/ui/journal_screen.dart`, then `test/features/journal/ui/mood_trend_test.dart`, then `test/features/journal/ui/journal_screen_test.dart` |
 | 4     | [STEP-004] |        | `lib/features/journal/ui/mood_trend.dart`, then `lib/features/journal/ui/journal_screen.dart`, then `test/features/journal/ui/mood_trend_test.dart`             |
 
@@ -91,7 +91,7 @@ flutter test test/features/journal/domain/mood_trend_test.dart
 
 ## [STEP-002] Build the shared time chart
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** A shared time chart plots points on a calendar-time axis, leaves space for empty days and weeks, connects or breaks lines as the caller specifies, marks Today, can draw optional target-value and target-date lines, and can pin a vertical axis while the plot scrolls sideways.
 
