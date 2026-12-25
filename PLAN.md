@@ -39,7 +39,7 @@ Issue: [#89](https://github.com/kensodemann-projects/hypomnema/issues/89) (OPEN)
 | ----- | ---------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1     | [STEP-001] | complete | `lib/features/journal/domain/mood_trend.dart`, then `test/features/journal/domain/mood_trend_test.dart`                                                         |
 | 2     | [STEP-002] | complete | `lib/shared/ui/time_chart.dart`, then `test/shared/ui/time_chart_test.dart`                                                                                     |
-| 3     | [STEP-003] |        | `lib/features/journal/ui/mood_trend.dart`, then `lib/features/journal/ui/journal_screen.dart`, then `test/features/journal/ui/mood_trend_test.dart`, then `test/features/journal/ui/journal_screen_test.dart` |
+| 3     | [STEP-003] | complete | `lib/features/journal/ui/mood_trend.dart`, then `lib/features/journal/ui/journal_screen.dart`, then `test/features/journal/ui/mood_trend_test.dart`, then `test/features/journal/ui/journal_screen_test.dart` |
 | 4     | [STEP-004] |        | `lib/features/journal/ui/mood_trend.dart`, then `lib/features/journal/ui/journal_screen.dart`, then `test/features/journal/ui/mood_trend_test.dart`             |
 
 **Commit gate**
@@ -123,7 +123,7 @@ flutter test test/shared/ui/time_chart_test.dart
 
 ## [STEP-003] Add the Mood Trend tab with chart, summaries, notes, and empty states
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** The Journal shows Mood Trend on desktop and Mood on phone. The user can switch among 30 days, 90 days, and 1 year. The populated tab matches the mock-up cards, chart, Today marker, notes, and phone scrolling. Empty journals hide the range picker. A journal with entries outside the selected range keeps the range picker and shows the same empty copy.
 
