@@ -37,7 +37,7 @@ Issue: [#89](https://github.com/kensodemann-projects/hypomnema/issues/89) (OPEN)
 
 | Order | Step       | Status | Files                                                                                                                                                          |
 | ----- | ---------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1     | [STEP-001] |        | `lib/features/journal/domain/mood_trend.dart`, then `test/features/journal/domain/mood_trend_test.dart`                                                         |
+| 1     | [STEP-001] | complete | `lib/features/journal/domain/mood_trend.dart`, then `test/features/journal/domain/mood_trend_test.dart`                                                         |
 | 2     | [STEP-002] |        | `lib/shared/ui/time_chart.dart`, then `test/shared/ui/time_chart_test.dart`                                                                                     |
 | 3     | [STEP-003] |        | `lib/features/journal/ui/mood_trend.dart`, then `lib/features/journal/ui/journal_screen.dart`, then `test/features/journal/ui/mood_trend_test.dart`, then `test/features/journal/ui/journal_screen_test.dart` |
 | 4     | [STEP-004] |        | `lib/features/journal/ui/mood_trend.dart`, then `lib/features/journal/ui/journal_screen.dart`, then `test/features/journal/ui/mood_trend_test.dart`             |
@@ -53,7 +53,7 @@ Every commit-gate command must succeed with no warning or error before the agent
 
 ## [STEP-001] Calculate mood trend points and summaries
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** From raw journal entries and a local clock, the 30-day view yields one rounded daily average per local day, the 90-day and 1-year views yield one rounded weekly average per Sunday-through-Saturday week placed on that week's Sunday, private entries count, empty days and weeks have no point, partial edge weeks use only in-range entries, summaries match the selected range, 30-day lines break after 7 or more empty days, and weekly lines break when one or more whole weeks have no point.
 
