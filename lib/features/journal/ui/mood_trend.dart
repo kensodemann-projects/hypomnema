@@ -2,7 +2,10 @@ import 'package:hypomnema/core/constants/layout.dart'
     show desktopGoalTwoColumnForWidth;
 import 'package:hypomnema/core/theme/app_theme.dart';
 import 'package:hypomnema/features/journal/domain/journal_entry.dart';
+import 'package:hypomnema/features/journal/domain/journal_list.dart';
 import 'package:hypomnema/features/journal/domain/mood_trend.dart';
+import 'package:hypomnema/features/journal/ui/journal_entry_detail.dart';
+import 'package:hypomnema/features/journal/ui/journal_entry_list.dart';
 import 'package:hypomnema/features/journal/ui/mood_swatch.dart';
 import 'package:hypomnema/shared/ui/empty_state.dart';
 import 'package:hypomnema/shared/ui/time_chart.dart';
@@ -20,6 +23,9 @@ class MoodTrend extends StatefulWidget {
     required this.clock,
     required this.desktop,
     required this.onWrite,
+    required this.onOpenEntry,
+    required this.onEditEntry,
+    required this.onTogglePrivacy,
     super.key,
   });
 
@@ -28,6 +34,9 @@ class MoodTrend extends StatefulWidget {
   final DateTime Function() clock;
   final bool desktop;
   final VoidCallback onWrite;
+  final ValueChanged<JournalEntry> onOpenEntry;
+  final ValueChanged<JournalEntry> onEditEntry;
+  final Future<void> Function(JournalEntry entry) onTogglePrivacy;
 
   @override
   State<MoodTrend> createState() => _MoodTrendState();
@@ -35,6 +44,12 @@ class MoodTrend extends StatefulWidget {
 
 class _MoodTrendState extends State<MoodTrend> {
   var _range = MoodTrendRange.days30;
+  DateTime? _selectedPeriod;
+  String? _periodSelectedId;
+  var _contentRevealed = false;
+  String? _revealEntryId;
+  var _revealEntryPrivate = false;
+  var _privacyUpdating = false;
 
   @override
   Widget build(BuildContext context) {
@@ -57,9 +72,251 @@ class _MoodTrendState extends State<MoodTrend> {
       return _emptyBody(context, showRangePicker: hasJournal);
     }
 
+    if (_selectedPeriod != null) {
+      return _periodBody(context, entries, now);
+    }
+
     return widget.desktop
-        ? _desktopBody(context, trend, now)
-        : _phoneBody(context, trend, now);
+        ? _desktopBody(context, trend, now, entries)
+        : _phoneBody(context, trend, now, entries);
+  }
+
+  List<JournalEntry> _periodEntries(List<JournalEntry> entries, DateTime now) {
+    final period = _selectedPeriod!;
+    return _range.usesWeeklyPoints
+        ? moodTrendEntriesForWeek(
+            entries: entries,
+            now: now,
+            range: _range,
+            weekSunday: period,
+          )
+        : moodTrendEntriesForDay(
+            entries: entries,
+            now: now,
+            range: _range,
+            day: period,
+          );
+  }
+
+  Widget _periodBody(
+    BuildContext context,
+    List<JournalEntry> allEntries,
+    DateTime now,
+  ) {
+    final periodEntries = _periodEntries(allEntries, now);
+    if (widget.desktop) {
+      return ColoredBox(
+        color: Theme.of(context).colorScheme.surface,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(28, 16, 28, 0),
+              child: _backButton(context),
+            ),
+            Expanded(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _desktopPeriodListPane(context, periodEntries, now),
+                  Expanded(
+                    child: _desktopPeriodDetailPane(context, periodEntries),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final metrics = Theme.of(context).extension<AppMetrics>()!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          child: _backButton(context),
+        ),
+        Expanded(
+          child: Stack(
+            children: [
+              JournalEntryList(
+                key: const Key('mood-trend-period-list'),
+                entries: periodEntries,
+                now: now,
+                headingPadding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+                onOpen: widget.onOpenEntry,
+              ),
+              Positioned(
+                right: 16,
+                bottom: 16,
+                child: FloatingActionButton.extended(
+                  key: const Key('journal-write'),
+                  onPressed: widget.onWrite,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(metrics.cardRadius),
+                  ),
+                  icon: const Icon(Icons.edit),
+                  label: const Text('Write'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _backButton(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: TextButton.icon(
+        key: const Key('mood-trend-back'),
+        onPressed: () => setState(() {
+          _selectedPeriod = null;
+          _periodSelectedId = null;
+          _contentRevealed = false;
+          _revealEntryId = null;
+          _revealEntryPrivate = false;
+        }),
+        icon: const Icon(Icons.arrow_back),
+        label: const Text('Back'),
+      ),
+    );
+  }
+
+  Widget _desktopPeriodListPane(
+    BuildContext context,
+    List<JournalEntry> entries,
+    DateTime now,
+  ) {
+    final scheme = Theme.of(context).colorScheme;
+    final metrics = Theme.of(context).extension<AppMetrics>()!;
+    return SizedBox(
+      key: const Key('mood-trend-period-list-pane'),
+      width: metrics.paneWidth,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: scheme.surfaceContainerLow,
+          border: Border(
+            right: BorderSide(
+              color: scheme.outlineVariant,
+              width: metrics.borderWidth,
+            ),
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: JournalEntryList(
+            key: const Key('mood-trend-period-list'),
+            entries: entries,
+            now: now,
+            selectedId: _periodSelectedId,
+            headingPadding: const EdgeInsets.fromLTRB(4, 8, 4, 2),
+            padding: EdgeInsets.zero,
+            onOpen: (entry) => setState(() {
+              _periodSelectedId = entry.id;
+              _rememberViewedEntry(entry);
+            }),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _desktopPeriodDetailPane(
+    BuildContext context,
+    List<JournalEntry> entries,
+  ) {
+    if (_periodSelectedId == null || entries.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final entry = entries.firstWhere((e) => e.id == _periodSelectedId);
+    final note = journalEditableUntilNote(
+      createdAt: entry.createdAt,
+      now: widget.clock(),
+    );
+    final showEdit = _moodTrendShowEdit(
+      inWindow: note != null,
+      private: entry.private,
+      contentRevealed: _contentRevealed,
+    );
+    return Padding(
+      key: const Key('mood-trend-period-detail'),
+      padding: const EdgeInsets.fromLTRB(32, 24, 32, 48),
+      child: SingleChildScrollView(
+        child: JournalEntryDetail(
+          entry: entry,
+          when: journalDetailWhen(entry, includeYear: true),
+          card: true,
+          padding: EdgeInsets.zero,
+          note: note,
+          contentRevealed: _contentRevealed,
+          onShowContent: () => setState(() => _contentRevealed = true),
+          onHide: () => setState(() => _contentRevealed = false),
+          onTogglePrivacy: _privacyUpdating
+              ? null
+              : () => _togglePeriodPrivacy(entry),
+          onEdit: showEdit ? () => widget.onEditEntry(entry) : null,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _togglePeriodPrivacy(JournalEntry entry) async {
+    if (_privacyUpdating) {
+      return;
+    }
+    setState(() => _privacyUpdating = true);
+    try {
+      await widget.onTogglePrivacy(entry);
+    } finally {
+      if (mounted) {
+        setState(() => _privacyUpdating = false);
+      }
+    }
+  }
+
+  void _rememberViewedEntry(JournalEntry entry) {
+    _contentRevealed = _moodTrendNextContentRevealed(
+      revealed: _contentRevealed,
+      previousId: _revealEntryId,
+      id: entry.id,
+      previousPrivate: _revealEntryPrivate,
+      private: entry.private,
+    );
+    _revealEntryId = entry.id;
+    _revealEntryPrivate = entry.private;
+  }
+
+  void _selectChartPeriod(
+    DateTime date,
+    List<JournalEntry> entries,
+    DateTime now,
+  ) {
+    final periodEntries = _range.usesWeeklyPoints
+        ? moodTrendEntriesForWeek(
+            entries: entries,
+            now: now,
+            range: _range,
+            weekSunday: date,
+          )
+        : moodTrendEntriesForDay(
+            entries: entries,
+            now: now,
+            range: _range,
+            day: date,
+          );
+    setState(() {
+      _selectedPeriod = date;
+      _periodSelectedId = periodEntries.isNotEmpty
+          ? periodEntries.first.id
+          : null;
+      _contentRevealed = false;
+      _revealEntryId = null;
+      _revealEntryPrivate = false;
+    });
   }
 
   Widget _emptyBody(BuildContext context, {required bool showRangePicker}) {
@@ -91,7 +348,12 @@ class _MoodTrendState extends State<MoodTrend> {
     );
   }
 
-  Widget _phoneBody(BuildContext context, MoodTrendResult trend, DateTime now) {
+  Widget _phoneBody(
+    BuildContext context,
+    MoodTrendResult trend,
+    DateTime now,
+    List<JournalEntry> entries,
+  ) {
     return SingleChildScrollView(
       key: const Key('mood-trend-page'),
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
@@ -100,7 +362,7 @@ class _MoodTrendState extends State<MoodTrend> {
         spacing: 12,
         children: [
           _rangePicker(context),
-          _phoneChartCard(context, trend, now),
+          _phoneChartCard(context, trend, now, entries),
           _phoneSummaryRow(context, trend),
           _phoneNotes(context, trend),
         ],
@@ -112,6 +374,7 @@ class _MoodTrendState extends State<MoodTrend> {
     BuildContext context,
     MoodTrendResult trend,
     DateTime now,
+    List<JournalEntry> entries,
   ) {
     return SingleChildScrollView(
       key: const Key('mood-trend-page'),
@@ -121,7 +384,7 @@ class _MoodTrendState extends State<MoodTrend> {
         spacing: 20,
         children: [
           _desktopSummaryRow(context, trend),
-          _desktopChartCard(context, trend, now),
+          _desktopChartCard(context, trend, now, entries),
         ],
       ),
     );
@@ -143,7 +406,12 @@ class _MoodTrendState extends State<MoodTrend> {
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),
       onSelectionChanged: (selected) {
-        setState(() => _range = selected.single);
+        setState(() {
+          _range = selected.single;
+          _selectedPeriod = null;
+          _periodSelectedId = null;
+          _contentRevealed = false;
+        });
       },
     );
   }
@@ -331,6 +599,7 @@ class _MoodTrendState extends State<MoodTrend> {
     BuildContext context,
     MoodTrendResult trend,
     DateTime now,
+    List<JournalEntry> entries,
   ) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
@@ -354,7 +623,7 @@ class _MoodTrendState extends State<MoodTrend> {
             ],
           ),
           const SizedBox(height: 12),
-          _chart(context, trend, now, desktop: true),
+          _chart(context, trend, now, entries, desktop: true),
           const SizedBox(height: 12),
           _desktopNotes(context, trend),
         ],
@@ -366,6 +635,7 @@ class _MoodTrendState extends State<MoodTrend> {
     BuildContext context,
     MoodTrendResult trend,
     DateTime now,
+    List<JournalEntry> entries,
   ) {
     final theme = Theme.of(context);
     return _trendCard(
@@ -389,7 +659,7 @@ class _MoodTrendState extends State<MoodTrend> {
             ),
           ],
           const SizedBox(height: 8),
-          _chart(context, trend, now, desktop: false),
+          _chart(context, trend, now, entries, desktop: false),
         ],
       ),
     );
@@ -398,7 +668,8 @@ class _MoodTrendState extends State<MoodTrend> {
   Widget _chart(
     BuildContext context,
     MoodTrendResult trend,
-    DateTime now, {
+    DateTime now,
+    List<JournalEntry> entries, {
     required bool desktop,
   }) {
     final chartPoints = [
@@ -430,7 +701,15 @@ class _MoodTrendState extends State<MoodTrend> {
       pinnedYAxis: scroll ? _phoneMoodYAxis(context) : null,
       moodAxis: desktop,
       pointBuilder: (context, point) {
-        return _ChartMoodPoint(mood: point.value.round());
+        return GestureDetector(
+          key: Key(
+            'mood-chart-point-${point.date.year}-'
+            '${point.date.month.toString().padLeft(2, '0')}-'
+            '${point.date.day.toString().padLeft(2, '0')}',
+          ),
+          onTap: () => _selectChartPeriod(point.date, entries, now),
+          child: _ChartMoodPoint(mood: point.value.round()),
+        );
       },
     );
   }
@@ -594,6 +873,36 @@ class _MoodTrendState extends State<MoodTrend> {
 }
 
 enum _SummaryKind { average, entries, periods }
+
+bool _moodTrendNextContentRevealed({
+  required bool revealed,
+  required String? previousId,
+  required String? id,
+  required bool previousPrivate,
+  required bool private,
+}) {
+  if (previousId != id) {
+    return false;
+  }
+  if (!previousPrivate && private) {
+    return false;
+  }
+  return revealed;
+}
+
+bool _moodTrendShowEdit({
+  required bool inWindow,
+  required bool private,
+  required bool contentRevealed,
+}) {
+  if (!inWindow) {
+    return false;
+  }
+  if (private && !contentRevealed) {
+    return false;
+  }
+  return true;
+}
 
 String _desktopAverageRangeLabel(MoodTrendRange range) => switch (range) {
   MoodTrendRange.days30 => 'Last 30 days, rounded',

@@ -35,6 +35,8 @@ Future<void> _pumpMoodTrend(
   required List<JournalEntry>? entries,
   bool watchFailed = false,
   ThemeData? theme,
+  ValueChanged<JournalEntry>? onOpenEntry,
+  ValueChanged<JournalEntry>? onEditEntry,
 }) async {
   setLogicalViewportSize(tester, size);
   await tester.pumpWidget(
@@ -47,6 +49,9 @@ Future<void> _pumpMoodTrend(
           clock: () => _now,
           desktop: size.width > kDesktopLayoutMinWidth,
           onWrite: () {},
+          onOpenEntry: onOpenEntry ?? (_) {},
+          onEditEntry: onEditEntry ?? (_) {},
+          onTogglePrivacy: (_) async {},
         ),
       ),
     ),
@@ -153,6 +158,96 @@ void main() {
       final position = scrollable.controller!.position;
       expect(position.maxScrollExtent, greaterThan(0));
       expect(position.pixels, position.maxScrollExtent);
+    },
+  );
+
+  testWidgets(
+    'Given a 30-day chart on phone, when a point is tapped, then that day’s entries list appears and Back restores the trend',
+    (tester) async {
+      await _pumpMoodTrend(tester, size: _phone, entries: _trendEntries());
+
+      await tester.tap(find.byKey(const Key('mood-chart-point-2026-11-14')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('mood-trend-period-list')), findsOneWidget);
+      expect(find.text('Note'), findsOneWidget);
+      expect(find.byKey(const Key('mood-trend-chart')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('mood-trend-back')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('mood-trend-chart')), findsOneWidget);
+      expect(find.text('30 days'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Given a weekly chart on desktop, when a point is tapped, then that week’s entries show in list and detail',
+    (tester) async {
+      await _pumpMoodTrend(tester, size: _desktop, entries: _trendEntries());
+
+      await tester.tap(find.text('90 days'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('mood-chart-point-2026-11-08')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const Key('mood-trend-period-list-pane')),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('mood-trend-period-detail')), findsOneWidget);
+      expect(find.text('Note'), findsWidgets);
+    },
+  );
+
+  testWidgets(
+    'Given a private entry in the selected day on desktop, when the list row is shown, then detail stays covered until Show Content',
+    (tester) async {
+      final entries = [
+        _entry('2026-11-14T08:00:00', mood: 4),
+        JournalEntry.restore(
+          id: 'private-day',
+          subject: 'Secret',
+          mood: 2,
+          text: 'hidden',
+          private: true,
+          localDateTime: '2026-11-14T20:00:00',
+          createdAt: DateTime.parse('2026-11-14T20:00:00'),
+        ),
+      ];
+      await _pumpMoodTrend(tester, size: _desktop, entries: entries);
+
+      await tester.tap(find.byKey(const Key('mood-chart-point-2026-11-14')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Private entry'), findsWidgets);
+      expect(find.text('Secret'), findsNothing);
+      expect(find.byKey(const Key('journal-private-cover')), findsOneWidget);
+
+      await tester.tap(find.text('Show Content'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Secret'), findsWidgets);
+    },
+  );
+
+  testWidgets(
+    'Given a selected day on phone, when a row is tapped, then onOpenEntry runs',
+    (tester) async {
+      JournalEntry? opened;
+      await _pumpMoodTrend(
+        tester,
+        size: _phone,
+        entries: _trendEntries(),
+        onOpenEntry: (entry) => opened = entry,
+      );
+
+      await tester.tap(find.byKey(const Key('mood-chart-point-2026-11-14')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Note'));
+      await tester.pumpAndSettle();
+
+      expect(opened?.id, '2026-11-14T08:00:00');
     },
   );
 }

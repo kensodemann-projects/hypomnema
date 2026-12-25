@@ -313,6 +313,9 @@ class _JournalScreenState extends State<JournalScreen> {
         clock: widget.clock,
         desktop: desktop,
         onWrite: () => _openEditor(context),
+        onOpenEntry: (entry) => _openEntry(context, entry),
+        onEditEntry: (entry) => _openEditor(context, entry: entry),
+        onTogglePrivacy: _togglePrivacy,
       ),
       _JournalTab.goal =>
         desktop
