@@ -15,6 +15,7 @@ import 'package:hypomnema/features/journal/ui/journal_editor.dart';
 import 'package:hypomnema/features/journal/ui/journal_entry_detail.dart';
 import 'package:hypomnema/features/journal/ui/journal_entry_list.dart';
 import 'package:hypomnema/features/journal/ui/mood_swatch.dart';
+import 'package:hypomnema/features/journal/ui/mood_trend.dart';
 import 'package:hypomnema/shared/ui/empty_state.dart';
 import 'package:hypomnema/shared/ui/form_fields.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,6 +42,8 @@ const _perLabel = 'Per';
 const _resetLabel = 'Reset';
 const _saveChangeLabel = 'Save change';
 const _goalSaveFailed = 'The journaling goal could not be saved.';
+
+enum _JournalTab { entries, mood, goal }
 
 String _capitalizeFirstWord(String value) {
   if (value.isEmpty) {
@@ -82,7 +85,7 @@ class _JournalScreenState extends State<JournalScreen> {
   var _reportedWatchError = false;
   var _reportedGoalError = false;
   String? _selectedId;
-  var _goalTabSelected = false;
+  var _selectedTab = _JournalTab.entries;
   var _historyPages = 1;
   var _contentRevealed = false;
   String? _revealEntryId;
@@ -302,12 +305,23 @@ class _JournalScreenState extends State<JournalScreen> {
     ColorScheme scheme, {
     required bool desktop,
   }) {
-    if (_goalTabSelected) {
-      return desktop
-          ? _desktopGoalPane(context, scheme)
-          : _phoneGoalPane(context, scheme);
-    }
-    return _entriesBody(context, scheme, desktop: desktop);
+    return switch (_selectedTab) {
+      _JournalTab.entries => _entriesBody(context, scheme, desktop: desktop),
+      _JournalTab.mood => MoodTrend(
+        entries: _cachedEntries,
+        watchFailed: _watchFailed,
+        clock: widget.clock,
+        desktop: desktop,
+        onWrite: () => _openEditor(context),
+        onOpenEntry: (entry) => _openEntry(context, entry),
+        onEditEntry: (entry) => _openEditor(context, entry: entry),
+        onTogglePrivacy: _togglePrivacy,
+      ),
+      _JournalTab.goal =>
+        desktop
+            ? _desktopGoalPane(context, scheme)
+            : _phoneGoalPane(context, scheme),
+    };
   }
 
   Widget _phoneHeader(BuildContext context, ColorScheme scheme) {
@@ -421,7 +435,7 @@ class _JournalScreenState extends State<JournalScreen> {
       child: InkWell(
         key: const Key('journal-goal-pill'),
         borderRadius: BorderRadius.circular(100),
-        onTap: () => setState(() => _goalTabSelected = true),
+        onTap: () => setState(() => _selectedTab = _JournalTab.goal),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
           child: Row(
@@ -455,9 +469,20 @@ class _JournalScreenState extends State<JournalScreen> {
             tabKey: const Key('journal-tab-entries'),
             icon: Icons.list,
             label: 'Entries',
-            selected: !_goalTabSelected,
+            selected: _selectedTab == _JournalTab.entries,
             expand: true,
-            onTap: () => setState(() => _goalTabSelected = false),
+            onTap: () => setState(() => _selectedTab = _JournalTab.entries),
+          ),
+        ),
+        Expanded(
+          child: _journalTab(
+            context,
+            tabKey: const Key('journal-tab-mood'),
+            icon: Icons.show_chart,
+            label: 'Mood',
+            selected: _selectedTab == _JournalTab.mood,
+            expand: true,
+            onTap: () => setState(() => _selectedTab = _JournalTab.mood),
           ),
         ),
         Expanded(
@@ -466,9 +491,9 @@ class _JournalScreenState extends State<JournalScreen> {
             tabKey: const Key('journal-tab-goal'),
             icon: Icons.flag,
             label: 'Goal',
-            selected: _goalTabSelected,
+            selected: _selectedTab == _JournalTab.goal,
             expand: true,
-            onTap: () => setState(() => _goalTabSelected = true),
+            onTap: () => setState(() => _selectedTab = _JournalTab.goal),
           ),
         ),
       ],
@@ -480,22 +505,31 @@ class _JournalScreenState extends State<JournalScreen> {
       context,
       scheme,
       padding: const EdgeInsets.symmetric(horizontal: 20),
+      scrollable: true,
       children: [
         _journalTab(
           context,
           tabKey: const Key('journal-tab-entries'),
           icon: Icons.list,
           label: 'Entries',
-          selected: !_goalTabSelected,
-          onTap: () => setState(() => _goalTabSelected = false),
+          selected: _selectedTab == _JournalTab.entries,
+          onTap: () => setState(() => _selectedTab = _JournalTab.entries),
+        ),
+        _journalTab(
+          context,
+          tabKey: const Key('journal-tab-mood'),
+          icon: Icons.show_chart,
+          label: 'Mood Trend',
+          selected: _selectedTab == _JournalTab.mood,
+          onTap: () => setState(() => _selectedTab = _JournalTab.mood),
         ),
         _journalTab(
           context,
           tabKey: const Key('journal-tab-goal'),
           icon: Icons.flag,
           label: 'Journaling Goal',
-          selected: _goalTabSelected,
-          onTap: () => setState(() => _goalTabSelected = true),
+          selected: _selectedTab == _JournalTab.goal,
+          onTap: () => setState(() => _selectedTab = _JournalTab.goal),
         ),
       ],
     );
@@ -506,8 +540,13 @@ class _JournalScreenState extends State<JournalScreen> {
     ColorScheme scheme, {
     required List<Widget> children,
     EdgeInsetsGeometry padding = EdgeInsets.zero,
+    bool scrollable = false,
   }) {
     final metrics = Theme.of(context).extension<AppMetrics>()!;
+    final row = Row(
+      mainAxisSize: scrollable ? MainAxisSize.min : MainAxisSize.max,
+      children: children,
+    );
     return DecoratedBox(
       decoration: BoxDecoration(
         color: scheme.surface,
@@ -520,7 +559,12 @@ class _JournalScreenState extends State<JournalScreen> {
       ),
       child: Padding(
         padding: padding,
-        child: Row(children: children),
+        child: scrollable
+            ? SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: row,
+              )
+            : row,
       ),
     );
   }
@@ -558,16 +602,20 @@ class _JournalScreenState extends State<JournalScreen> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: EdgeInsets.symmetric(horizontal: expand ? 6 : 16),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
                 children: [
                   Icon(icon, size: 18, color: color),
-                  const SizedBox(width: 8),
-                  Text(
-                    label,
-                    style: theme.textTheme.labelLarge!.copyWith(color: color),
+                  const SizedBox(width: 4),
+                  Flexible(
+                    child: Text(
+                      label,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.labelLarge!.copyWith(color: color),
+                    ),
                   ),
                 ],
               ),
