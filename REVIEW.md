@@ -7,7 +7,7 @@ Issue: #89 Mood trend
 
 ## Summary
 
-Reviewed the resulting diff for the Mood Trend journal tab, domain calculations, shared `TimeChart`, and tests. Root `PLAN.md` was ignored. The domain math, empty states, range switching, and phone/desktop shells are largely in place, and private entries are included in the averages. Request changes: chart points are laid out at half the mock-up size, x-axis ticks miss the mock-up dates and can collapse to a single label, weekly points can fall before the axis, desktop period detail can throw after the range rolls forward, and private content can stay visible after an entry is made private again.
+Reviewed the resulting diff for the Mood Trend journal tab, domain calculations, shared `TimeChart`, and tests. Root `PLAN.md` was ignored. The domain math, empty states, range switching, and phone/desktop shells are largely in place, and private entries are included in the averages. Rechecked BLK-001 through BLK-004 after the follow-up fixes: all four are satisfactorily fixed. Remaining open items are the earlier security, cleanup, and question findings.
 
 ## Finding counts
 
@@ -18,9 +18,9 @@ Reviewed the resulting diff for the Mood Trend journal tab, domain calculations,
 | 🧹 Code cleanup and maintainability        |     7 |
 | 📚 Documentation gaps                      |     0 |
 | ✅ Positive feedback                       |     4 |
-| 🚨 Critical blockers                       |     4 |
+| 🚨 Critical blockers                       |     0 |
 | 💭 Questions for discussion                |     1 |
-| **Total**                                  |    17 |
+| **Total**                                  |    13 |
 
 ## Findings
 
@@ -143,58 +143,45 @@ Also call `_rememberViewedEntry` for the auto-selected first period entry in `_s
 
 ### [BLK-001]
 
-**Issue:** Mock-up mood points are 16×16. `TimeChart._positionedPoint` always gives the point child an 8×8 box (`kTimeChartDefaultPointRadius * 2`). `_ChartMoodPoint` asks for 16×16, but the tight 8×8 constraints shrink it. The mood number is then drawn in a box smaller than the mock-up, and the tap target is 8×8.
+**Status:** Complete
 
-**Suggestion:** Let the caller supply the point size, or size mood points to 16 and expand the hit target:
+**Issue:** Mock-up mood points are 16×16. `TimeChart._positionedPoint` always gave the point child an 8×8 box (`kTimeChartDefaultPointRadius * 2`). `_ChartMoodPoint` asked for 16×16, but the tight 8×8 constraints shrank it.
 
-```dart
-const moodPointSize = 16.0;
-return Positioned(
-  left: offset.dx - moodPointSize / 2,
-  top: offset.dy - moodPointSize / 2,
-  width: moodPointSize,
-  height: moodPointSize,
-  child: child,
-);
-```
+**Recheck:** `TimeChart` now takes `pointSize`, Mood Trend passes `kTimeChartMoodPointSize` (16), and `_positionedPoint` lays the child out in that box. `_ChartMoodPoint` is 16×16. Default charts still use the 8×8 circle. `time_chart_test.dart` asserts the custom layout box. Mood trend, domain, and time chart tests passed.
 
-Keep the default 8×8 circle for non-mood charts.
-
-**Why:** Issue #89 and the phone requirements need each point large enough to read its number. The current layout cannot match the mock-up swatch.
+**Why:** Points can now match the mock-up swatch and show the mood number at the intended size.
 
 ### [BLK-002]
 
-**Issue:** `moodTrendChartTicks` does not produce the mock-up x labels. For the mock-up clock of 14 Nov 2026, 30-day ticks are `Nov 1`, `Nov 8`, `Nov 15` instead of `Oct 18`, `Oct 25`, `Nov 1`, `Nov 8`, `Nov 14`. The helper steps 7 days from `axisStart + 3` and keeps only day-of-month 1, 8, 15, or 22, then appends `axisEnd` (tomorrow). On 25 Dec 2026 the 30-day axis can show only `Dec 26`. Monthly ticks start on the first of the month, which can fall before `axisStart` (`Aug 1` when the 90-day axis starts `Aug 16`). The 1-year mock-up uses even months (`Dec`, `Feb`, …); the implementation steps two months from the axis-start month and can repeat `Nov` at both ends.
+**Status:** Complete
 
-**Suggestion:** Build ticks from the selected range and `rangeEnd` (today), matching the mock-up lists. For 30 days, emit weekly labels and today. For 90 days, emit the range-start label plus month starts that fall inside the axis. For 1 year, emit every other month inside the axis, and include the year when the span crosses January.
+**Issue:** `moodTrendChartTicks` missed the mock-up x labels, could collapse the 30-day axis to a single tomorrow label, and could place month ticks before `axisStart`.
 
-**Why:** Issue #89 requires the chart to match the mock-ups. A 30-day axis with one label, or month labels drawn left of the plot, does not meet that.
+**Recheck:** For 14 Nov 2026, 30-day ticks are `Oct 18`, `Oct 25`, `Nov 1`, `Nov 8`, `Nov 14`. Year-end 30-day ticks include today. 90-day ticks stay on or after `rangeStart`. 1-year ticks are `Dec`, `Feb`, `Apr`, `Jun`, `Aug`, `Oct`. A scan of 400 clocks found no empty tick lists and no ticks outside the axis. Tick tests cover those cases.
+
+Desktop 90-day now labels `rangeStart` (`Aug 17` on that clock). The mock-up’s first 90-day tick is `Aug 16`, and the mock-up title also says `Aug 16 – Nov 14`. The implemented 90-day window is 90 inclusive local days, so `rangeStart` is `Aug 17`. That one-day mock-up difference is outside this blocker’s collapsed and off-axis tick defect.
+
+**Why:** The axis labels now follow the range and stay on the plot.
 
 ### [BLK-003]
 
-**Issue:** A weekly point sits on that week’s Sunday, including a partial first week. `axisStart` is `rangeStart - 1 day`. When `rangeStart` is Tuesday through Saturday, that Sunday is before `axisStart`. Example: 1-year range ending 14 Nov 2026 starts Saturday 15 Nov 2025; the first Sunday is 9 Nov 2025, five days before `axisStart` 14 Nov 2025. `_xForDate` does not clamp, so the point plots left of the axis.
+**Status:** Complete
 
-**Suggestion:** Extend `axisStart` to the earlier of `rangeStart - 1` and the first weekly point’s Sunday, or start the axis on the Sunday of the first partial week. Keep the point on that Sunday, as the issue requires.
+**Issue:** A weekly point sits on that week’s Sunday, including a partial first week. `axisStart` was `rangeStart - 1 day`, so a Sunday before that date plotted left of the axis.
 
-**Why:** A partial edge week must still get a visible point on the calendar-time axis.
+**Recheck:** `_chartAxisStart` uses the earlier of `rangeStart - 1` and the first week’s Sunday on weekly ranges. For the 1-year clock ending 14 Nov 2026, `rangeStart` is Saturday 15 Nov 2025 and `axisStart` is Sunday 9 Nov 2025, so a partial-week point on that Sunday is on the axis. Domain tests cover that bound.
+
+**Why:** Partial edge weeks keep a visible point on the calendar-time axis.
 
 ### [BLK-004]
 
-**Issue:** Desktop period detail looks up `_periodSelectedId` with `entries.firstWhere(...)`. Period membership is filtered to the current range. At local midnight the 30/90/365-day window moves forward. If the selected entry falls out of range while other entries remain in the selected week, `firstWhere` throws.
+**Status:** Complete
 
-**Suggestion:** Reconcile selection the way the journal list does. If the current id is missing, select the first remaining period entry, or return to the chart when the period is empty:
+**Issue:** Desktop period detail looked up `_periodSelectedId` with `entries.firstWhere(...)`. After the range moved forward, a missing selected id could throw.
 
-```dart
-final match = entries.where((e) => e.id == _periodSelectedId);
-if (match.isEmpty) {
-  return const SizedBox.shrink();
-}
-final entry = match.first;
-```
+**Recheck:** Selection is reconciled to the current period list. Detail uses `_entryById` and returns an empty pane when the id is absent. An empty period schedules a return to the chart. Widget tests cover a removed selected entry and a period with no remaining entries. Those tests passed, and `firstWhere` is gone from this lookup.
 
-Also clear `_selectedPeriod` when that period no longer has in-range entries.
-
-**Why:** Mood Trend stays mounted on the journal. A range roll while a period is open should not crash the tab.
+**Why:** A range roll or list update while a period is open no longer crashes the tab.
 
 ### [QST-001]
 
