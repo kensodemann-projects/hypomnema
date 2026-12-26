@@ -38,6 +38,11 @@ typedef TimeChartPointBuilder = Widget Function(
   TimeChartPoint point,
 );
 
+typedef TimeChartYTickWidgetBuilder = Widget Function(
+  BuildContext context,
+  double tick,
+);
+
 /// Calendar-time line chart with optional pinned [y-axis], horizontal scroll,
 /// Today marker, and optional target lines.
 class TimeChart extends StatefulWidget {
@@ -63,7 +68,7 @@ class TimeChart extends StatefulWidget {
     this.semanticsLabel = 'Chart',
     this.chartPaintKey,
     this.pinnedYAxis,
-    this.moodAxis = false,
+    this.yTickWidget,
   });
 
   final DateTime axisStart;
@@ -86,7 +91,7 @@ class TimeChart extends StatefulWidget {
   final String semanticsLabel;
   final Key? chartPaintKey;
   final Widget? pinnedYAxis;
-  final bool moodAxis;
+  final TimeChartYTickWidgetBuilder? yTickWidget;
 
   @override
   State<TimeChart> createState() => _TimeChartState();
@@ -175,7 +180,7 @@ class _TimeChartState extends State<TimeChart> {
                     pointSize: widget.pointSize,
                     semanticsLabel: widget.semanticsLabel,
                     chartPaintKey: widget.chartPaintKey,
-                    moodAxis: widget.moodAxis,
+                    yTickWidget: widget.yTickWidget,
                   ),
                 ),
               ),
@@ -191,7 +196,7 @@ class _TimeChartState extends State<TimeChart> {
           width: constraints.maxWidth,
           height: widget.height,
           drawYAxisLabels: true,
-          moodAxis: widget.moodAxis,
+          yTickWidget: widget.yTickWidget,
           axisStart: widget.axisStart,
           axisEnd: widget.axisEnd,
           points: widget.points,
@@ -319,7 +324,7 @@ class _TimeChartPlot extends StatelessWidget {
     required this.pointSize,
     required this.semanticsLabel,
     required this.chartPaintKey,
-    required this.moodAxis,
+    this.yTickWidget,
   });
 
   final double width;
@@ -341,7 +346,7 @@ class _TimeChartPlot extends StatelessWidget {
   final double pointSize;
   final String semanticsLabel;
   final Key? chartPaintKey;
-  final bool moodAxis;
+  final TimeChartYTickWidgetBuilder? yTickWidget;
 
   @override
   Widget build(BuildContext context) {
@@ -428,12 +433,12 @@ class _TimeChartPlot extends StatelessWidget {
     if (drawYAxisLabels) {
       for (final tick in yTicks) {
         final y = _yForValue(tick, height, yMin, yMax);
-        if (moodAxis) {
+        if (yTickWidget != null) {
           labels.add(
             Positioned(
               left: kTimeChartMarginLeft - 30,
               top: y - 9,
-              child: _MoodAxisSwatch(mood: tick.round()),
+              child: yTickWidget!(context, tick),
             ),
           );
         } else {
@@ -843,44 +848,5 @@ void _drawDashedLine(
     final segmentEnd = start + direction * (drawn + segment);
     canvas.drawLine(segmentStart, segmentEnd, paint);
     drawn += dash + gap;
-  }
-}
-
-const _moodAxisFills = <Color>[
-  Color(0xFFE5534B),
-  Color(0xFFF28C38),
-  Color(0xFFF5C842),
-  Color(0xFFA8CC4A),
-  Color(0xFF4CAF50),
-];
-
-class _MoodAxisSwatch extends StatelessWidget {
-  const _MoodAxisSwatch({required this.mood});
-
-  final int mood;
-
-  @override
-  Widget build(BuildContext context) {
-    final index = mood.clamp(1, 5) - 1;
-    return SizedBox(
-      width: 18,
-      height: 18,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: _moodAxisFills[index],
-          borderRadius: BorderRadius.circular(5),
-        ),
-        child: Center(
-          child: Text(
-            '$mood',
-            style: const TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
-              color: Color(0xFF111111),
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }

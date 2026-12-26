@@ -841,7 +841,10 @@ class _MoodTrendState extends State<MoodTrend> {
       pinYAxis: scroll,
       pixelsPerDay: scroll ? _phonePixelsPerDay(_range) : null,
       pinnedYAxis: scroll ? _phoneMoodYAxis(context) : null,
-      moodAxis: desktop,
+      yTickWidget: desktop
+          ? (context, tick) =>
+                MoodSwatch(mood: tick.round(), size: MoodSwatchSize.chartAxis)
+          : null,
       pointSize: kTimeChartMoodPointSize,
       pointBuilder: (context, point) {
         return GestureDetector(
@@ -851,7 +854,10 @@ class _MoodTrendState extends State<MoodTrend> {
             '${point.date.day.toString().padLeft(2, '0')}',
           ),
           onTap: () => _selectChartPeriod(point.date, entries, now),
-          child: _ChartMoodPoint(mood: point.value.round()),
+          child: MoodSwatch(
+            mood: point.value.round(),
+            size: MoodSwatchSize.chartPoint,
+          ),
         );
       },
     );
@@ -868,7 +874,7 @@ class _MoodTrendState extends State<MoodTrend> {
             Positioned(
               left: 4,
               top: _yForMood(mood, 230) - 9,
-              child: _ChartMoodPoint(mood: mood),
+              child: MoodSwatch(mood: mood, size: MoodSwatchSize.chartAxis),
             ),
         ],
       ),
@@ -1207,52 +1213,4 @@ String _yearRangeMonthLabel(
     return '$abbrev ${tick.year}';
   }
   return abbrev;
-}
-
-class _ChartMoodPoint extends StatelessWidget {
-  const _ChartMoodPoint({required this.mood});
-
-  final int mood;
-
-  static const _fills = <Color>[
-    Color(0xFFE5534B),
-    Color(0xFFF28C38),
-    Color(0xFFF5C842),
-    Color(0xFFA8CC4A),
-    Color(0xFF4CAF50),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    return SizedBox(
-      width: 16,
-      height: 16,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: _fills[mood.clamp(1, 5) - 1],
-          borderRadius: BorderRadius.circular(4),
-          border: dark
-              ? Border.all(
-                  color: Theme.of(context).colorScheme.surface,
-                  width: 1.5,
-                )
-              : Border.all(
-                  color: Theme.of(context).colorScheme.surface,
-                  width: 1.5,
-                ),
-        ),
-        child: Center(
-          child: Text(
-            '$mood',
-            style: const TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.w700,
-              color: Color(0xFF111111),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }

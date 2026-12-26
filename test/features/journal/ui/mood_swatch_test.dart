@@ -17,6 +17,8 @@ const _darkBorderColor = Color.fromRGBO(255, 255, 255, 0.18);
 const _metrics = <MoodSwatchSize, (double, double, double)>{
   MoodSwatchSize.regular: (28, 7, 15),
   MoodSwatchSize.large: (48, 12, 22),
+  MoodSwatchSize.chartPoint: (16, 4, 10),
+  MoodSwatchSize.chartAxis: (18, 5, 10),
 };
 
 Future<void> pumpSwatch(
