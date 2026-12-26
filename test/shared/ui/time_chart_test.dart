@@ -229,4 +229,39 @@ void main() {
       expect(find.text('mood 3'), findsOneWidget);
     },
   );
+
+  testWidgets(
+    'Given a custom pointSize, when the chart builds, then each point gets that layout box',
+    (tester) async {
+      const marker = Key('chart-point-marker');
+      await _pumpChart(
+        tester,
+        TimeChart(
+          axisStart: DateTime(2026, 1, 1),
+          axisEnd: DateTime(2026, 1, 31),
+          points: [TimeChartPoint(date: DateTime(2026, 1, 5), value: 3)],
+          connectToNext: const [false],
+          yMin: 1,
+          yMax: 5,
+          yTicks: const [3],
+          xTicks: const [],
+          height: 200,
+          pointSize: kTimeChartMoodPointSize,
+          pointBuilder: (context, point) {
+            return const SizedBox(
+              key: marker,
+              width: kTimeChartMoodPointSize,
+              height: kTimeChartMoodPointSize,
+            );
+          },
+        ),
+        width: 600,
+      );
+      await tester.pumpAndSettle();
+
+      final size = tester.getSize(find.byKey(marker));
+      expect(size.width, kTimeChartMoodPointSize);
+      expect(size.height, kTimeChartMoodPointSize);
+    },
+  );
 }

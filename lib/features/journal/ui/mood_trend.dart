@@ -700,6 +700,7 @@ class _MoodTrendState extends State<MoodTrend> {
       pixelsPerDay: scroll ? _phonePixelsPerDay(_range) : null,
       pinnedYAxis: scroll ? _phoneMoodYAxis(context) : null,
       moodAxis: desktop,
+      pointSize: kTimeChartMoodPointSize,
       pointBuilder: (context, point) {
         return GestureDetector(
           key: Key(

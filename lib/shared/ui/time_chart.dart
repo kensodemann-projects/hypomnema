@@ -59,6 +59,7 @@ class TimeChart extends StatefulWidget {
     this.pinYAxis = false,
     this.yTickLabel,
     this.pointBuilder,
+    this.pointSize = kTimeChartDefaultPointSize,
     this.semanticsLabel = 'Chart',
     this.chartPaintKey,
     this.pinnedYAxis,
@@ -81,6 +82,7 @@ class TimeChart extends StatefulWidget {
   final bool pinYAxis;
   final TimeChartYTickLabel? yTickLabel;
   final TimeChartPointBuilder? pointBuilder;
+  final double pointSize;
   final String semanticsLabel;
   final Key? chartPaintKey;
   final Widget? pinnedYAxis;
@@ -170,6 +172,7 @@ class _TimeChartState extends State<TimeChart> {
                     targetDate: widget.targetDate,
                     yTickLabel: widget.yTickLabel,
                     pointBuilder: widget.pointBuilder,
+                    pointSize: widget.pointSize,
                     semanticsLabel: widget.semanticsLabel,
                     chartPaintKey: widget.chartPaintKey,
                     moodAxis: widget.moodAxis,
@@ -202,6 +205,7 @@ class _TimeChartState extends State<TimeChart> {
           targetDate: widget.targetDate,
           yTickLabel: widget.yTickLabel,
           pointBuilder: widget.pointBuilder,
+          pointSize: widget.pointSize,
           semanticsLabel: widget.semanticsLabel,
           chartPaintKey: widget.chartPaintKey,
         );
@@ -229,6 +233,8 @@ const kTimeChartMarginRight = 24.0;
 const kTimeChartMarginTop = 18.0;
 const kTimeChartMarginBottom = 30.0;
 const kTimeChartDefaultPointRadius = 4.0;
+const kTimeChartDefaultPointSize = kTimeChartDefaultPointRadius * 2;
+const kTimeChartMoodPointSize = 16.0;
 
 class TimeChartPlotBounds {
   const TimeChartPlotBounds({
@@ -310,6 +316,7 @@ class _TimeChartPlot extends StatelessWidget {
     required this.targetDate,
     required this.yTickLabel,
     required this.pointBuilder,
+    required this.pointSize,
     required this.semanticsLabel,
     required this.chartPaintKey,
     required this.moodAxis,
@@ -331,6 +338,7 @@ class _TimeChartPlot extends StatelessWidget {
   final TimeChartTargetDate? targetDate;
   final TimeChartYTickLabel? yTickLabel;
   final TimeChartPointBuilder? pointBuilder;
+  final double pointSize;
   final String semanticsLabel;
   final Key? chartPaintKey;
   final bool moodAxis;
@@ -543,12 +551,12 @@ class _TimeChartPlot extends StatelessWidget {
     final child =
         pointBuilder?.call(context, point) ??
         _DefaultPoint(colorScheme: Theme.of(context).colorScheme);
-    final size = kTimeChartDefaultPointRadius * 2;
+    final half = pointSize / 2;
     return Positioned(
-      left: offset.dx - kTimeChartDefaultPointRadius,
-      top: offset.dy - kTimeChartDefaultPointRadius,
-      width: size,
-      height: size,
+      left: offset.dx - half,
+      top: offset.dy - half,
+      width: pointSize,
+      height: pointSize,
       child: child,
     );
   }
