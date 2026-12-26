@@ -68,17 +68,85 @@ class _MoodTrendState extends State<MoodTrend> {
     final hasJournal = entries.isNotEmpty;
     final showPopulated = trend.points.isNotEmpty;
 
+    if (_selectedPeriod != null) {
+      final periodEntries = _periodEntries(entries, now);
+      if (periodEntries.isEmpty) {
+        _scheduleExitSelectedPeriod();
+      } else {
+        return _periodBody(context, entries, now);
+      }
+    }
+
     if (!showPopulated) {
       return _emptyBody(context, showRangePicker: hasJournal);
     }
 
-    if (_selectedPeriod != null) {
-      return _periodBody(context, entries, now);
-    }
+    return _trendBody(context, trend, now, entries);
+  }
 
+  Widget _trendBodyForEntries(
+    BuildContext context,
+    List<JournalEntry> entries,
+    DateTime now,
+  ) {
+    final trend = computeMoodTrend(entries: entries, now: now, range: _range);
+    final hasJournal = entries.isNotEmpty;
+    if (trend.points.isEmpty) {
+      return _emptyBody(context, showRangePicker: hasJournal);
+    }
+    return _trendBody(context, trend, now, entries);
+  }
+
+  Widget _trendBody(
+    BuildContext context,
+    MoodTrendResult trend,
+    DateTime now,
+    List<JournalEntry> entries,
+  ) {
     return widget.desktop
         ? _desktopBody(context, trend, now, entries)
         : _phoneBody(context, trend, now, entries);
+  }
+
+  void _scheduleExitSelectedPeriod() {
+    if (_selectedPeriod == null) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _selectedPeriod == null) {
+        return;
+      }
+      setState(_clearSelectedPeriod);
+    });
+  }
+
+  void _schedulePeriodSelectedId(
+    String? selectedId,
+    List<JournalEntry> periodEntries,
+  ) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _selectedPeriod == null) {
+        return;
+      }
+      if (selectedId == _periodSelectedId) {
+        return;
+      }
+      setState(() {
+        _periodSelectedId = selectedId;
+        final entry = _entryById(periodEntries, selectedId);
+        if (entry != null) {
+          _rememberViewedEntry(entry);
+        }
+      });
+    });
+  }
+
+  void _clearSelectedPeriod() {
+    _selectedPeriod = null;
+    _periodSelectedId = null;
+    _contentRevealed = false;
+    _revealEntryId = null;
+    _revealEntryPrivate = false;
   }
 
   List<JournalEntry> _periodEntries(List<JournalEntry> entries, DateTime now) {
@@ -104,6 +172,19 @@ class _MoodTrendState extends State<MoodTrend> {
     DateTime now,
   ) {
     final periodEntries = _periodEntries(allEntries, now);
+    if (periodEntries.isEmpty) {
+      _scheduleExitSelectedPeriod();
+      return _trendBodyForEntries(context, allEntries, now);
+    }
+
+    final selectedId = _reconcilePeriodSelectedId(
+      periodEntries,
+      _periodSelectedId,
+    );
+    if (selectedId != _periodSelectedId) {
+      _schedulePeriodSelectedId(selectedId, periodEntries);
+    }
+
     if (widget.desktop) {
       return ColoredBox(
         color: Theme.of(context).colorScheme.surface,
@@ -118,9 +199,18 @@ class _MoodTrendState extends State<MoodTrend> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _desktopPeriodListPane(context, periodEntries, now),
+                  _desktopPeriodListPane(
+                    context,
+                    periodEntries,
+                    now,
+                    selectedId: selectedId,
+                  ),
                   Expanded(
-                    child: _desktopPeriodDetailPane(context, periodEntries),
+                    child: _desktopPeriodDetailPane(
+                      context,
+                      periodEntries,
+                      selectedId: selectedId,
+                    ),
                   ),
                 ],
               ),
@@ -173,13 +263,7 @@ class _MoodTrendState extends State<MoodTrend> {
       alignment: Alignment.centerLeft,
       child: TextButton.icon(
         key: const Key('mood-trend-back'),
-        onPressed: () => setState(() {
-          _selectedPeriod = null;
-          _periodSelectedId = null;
-          _contentRevealed = false;
-          _revealEntryId = null;
-          _revealEntryPrivate = false;
-        }),
+        onPressed: () => setState(_clearSelectedPeriod),
         icon: const Icon(Icons.arrow_back),
         label: const Text('Back'),
       ),
@@ -189,8 +273,9 @@ class _MoodTrendState extends State<MoodTrend> {
   Widget _desktopPeriodListPane(
     BuildContext context,
     List<JournalEntry> entries,
-    DateTime now,
-  ) {
+    DateTime now, {
+    required String? selectedId,
+  }) {
     final scheme = Theme.of(context).colorScheme;
     final metrics = Theme.of(context).extension<AppMetrics>()!;
     return SizedBox(
@@ -212,7 +297,7 @@ class _MoodTrendState extends State<MoodTrend> {
             key: const Key('mood-trend-period-list'),
             entries: entries,
             now: now,
-            selectedId: _periodSelectedId,
+            selectedId: selectedId,
             headingPadding: const EdgeInsets.fromLTRB(4, 8, 4, 2),
             padding: EdgeInsets.zero,
             onOpen: (entry) => setState(() {
@@ -227,12 +312,16 @@ class _MoodTrendState extends State<MoodTrend> {
 
   Widget _desktopPeriodDetailPane(
     BuildContext context,
-    List<JournalEntry> entries,
-  ) {
-    if (_periodSelectedId == null || entries.isEmpty) {
+    List<JournalEntry> entries, {
+    required String? selectedId,
+  }) {
+    if (selectedId == null || entries.isEmpty) {
       return const SizedBox.shrink();
     }
-    final entry = entries.firstWhere((e) => e.id == _periodSelectedId);
+    final entry = _entryById(entries, selectedId);
+    if (entry == null) {
+      return const SizedBox.shrink();
+    }
     final note = journalEditableUntilNote(
       createdAt: entry.createdAt,
       now: widget.clock(),
@@ -875,6 +964,31 @@ class _MoodTrendState extends State<MoodTrend> {
 }
 
 enum _SummaryKind { average, entries, periods }
+
+JournalEntry? _entryById(List<JournalEntry> entries, String? id) {
+  if (id == null) {
+    return null;
+  }
+  for (final entry in entries) {
+    if (entry.id == id) {
+      return entry;
+    }
+  }
+  return null;
+}
+
+String? _reconcilePeriodSelectedId(
+  List<JournalEntry> entries,
+  String? current,
+) {
+  if (entries.isEmpty) {
+    return null;
+  }
+  if (current != null && entries.any((entry) => entry.id == current)) {
+    return current;
+  }
+  return entries.first.id;
+}
 
 bool _moodTrendNextContentRevealed({
   required bool revealed,

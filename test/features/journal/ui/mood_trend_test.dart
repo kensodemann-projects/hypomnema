@@ -36,6 +36,7 @@ Future<void> _pumpMoodTrend(
   required List<JournalEntry>? entries,
   bool watchFailed = false,
   ThemeData? theme,
+  DateTime Function()? clock,
   ValueChanged<JournalEntry>? onOpenEntry,
   ValueChanged<JournalEntry>? onEditEntry,
 }) async {
@@ -47,7 +48,7 @@ Future<void> _pumpMoodTrend(
         body: MoodTrend(
           entries: entries,
           watchFailed: watchFailed,
-          clock: () => _now,
+          clock: clock ?? () => _now,
           desktop: size.width > kDesktopLayoutMinWidth,
           onWrite: () {},
           onOpenEntry: onOpenEntry ?? (_) {},
@@ -264,6 +265,100 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(opened?.id, '2026-11-14T08:00:00');
+    },
+  );
+
+  testWidgets(
+    'Given desktop period detail, when the selected entry leaves the list, then another entry is shown',
+    (tester) async {
+      final kept = JournalEntry.restore(
+        id: 'kept',
+        subject: 'Kept note',
+        mood: 3,
+        text: 'stay',
+        private: false,
+        localDateTime: '2026-11-14T08:00:00',
+        createdAt: DateTime.parse('2026-11-14T08:00:00'),
+      );
+      final removed = JournalEntry.restore(
+        id: 'removed',
+        subject: 'Removed note',
+        mood: 4,
+        text: 'gone',
+        private: false,
+        localDateTime: '2026-11-14T20:00:00',
+        createdAt: DateTime.parse('2026-11-14T20:00:00'),
+      );
+      await _pumpMoodTrend(tester, size: _desktop, entries: [kept, removed]);
+
+      await tester.tap(find.byKey(const Key('mood-chart-point-2026-11-14')));
+      await tester.pumpAndSettle();
+      expect(find.text('Removed note'), findsWidgets);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: Scaffold(
+            body: MoodTrend(
+              entries: [kept],
+              watchFailed: false,
+              clock: () => _now,
+              desktop: true,
+              onWrite: () {},
+              onOpenEntry: (_) {},
+              onEditEntry: (_) {},
+              onTogglePrivacy: (_) async {},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Kept note'), findsWidgets);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'Given a selected day with no remaining entries, when the list updates, then the trend returns',
+    (tester) async {
+      final nov14 = JournalEntry.restore(
+        id: 'nov14',
+        subject: 'Nov 14',
+        mood: 3,
+        text: 'a',
+        private: false,
+        localDateTime: '2026-11-14T10:00:00',
+        createdAt: DateTime.parse('2026-11-14T10:00:00'),
+      );
+      final nov10 = _entry('2026-11-10T10:00:00');
+      await _pumpMoodTrend(tester, size: _desktop, entries: [nov14, nov10]);
+
+      await tester.tap(find.byKey(const Key('mood-chart-point-2026-11-14')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('mood-trend-period-detail')), findsOneWidget);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: Scaffold(
+            body: MoodTrend(
+              entries: [nov10],
+              watchFailed: false,
+              clock: () => _now,
+              desktop: true,
+              onWrite: () {},
+              onOpenEntry: (_) {},
+              onEditEntry: (_) {},
+              onTogglePrivacy: (_) async {},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('mood-trend-period-detail')), findsNothing);
+      expect(find.byKey(const Key('mood-trend-chart')), findsOneWidget);
     },
   );
 
