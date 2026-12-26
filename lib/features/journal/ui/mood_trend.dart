@@ -78,10 +78,14 @@ class _MoodTrendState extends State<MoodTrend> {
     }
 
     if (!showPopulated) {
-      return _emptyBody(context, showRangePicker: hasJournal);
+      return widget.desktop
+          ? _desktopEmptyLayout(context, showRangePicker: hasJournal)
+          : _phoneEmptyLayout(context, showRangePicker: hasJournal);
     }
 
-    return _trendBody(context, trend, now, entries);
+    return widget.desktop
+        ? _desktopLayout(context, trend, now, entries)
+        : _phoneLayout(context, trend, now, entries);
   }
 
   Widget _trendBodyForEntries(
@@ -92,20 +96,113 @@ class _MoodTrendState extends State<MoodTrend> {
     final trend = computeMoodTrend(entries: entries, now: now, range: _range);
     final hasJournal = entries.isNotEmpty;
     if (trend.points.isEmpty) {
-      return _emptyBody(context, showRangePicker: hasJournal);
+      return widget.desktop
+          ? _desktopEmptyLayout(context, showRangePicker: hasJournal)
+          : _phoneEmptyLayout(context, showRangePicker: hasJournal);
     }
-    return _trendBody(context, trend, now, entries);
+    return widget.desktop
+        ? _desktopLayout(context, trend, now, entries)
+        : _phoneLayout(context, trend, now, entries);
   }
 
-  Widget _trendBody(
+  Widget _phoneLayout(
     BuildContext context,
     MoodTrendResult trend,
     DateTime now,
     List<JournalEntry> entries,
   ) {
-    return widget.desktop
-        ? _desktopBody(context, trend, now, entries)
-        : _phoneBody(context, trend, now, entries);
+    return SingleChildScrollView(
+      key: const Key('mood-trend-page'),
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          _rangePicker(context),
+          _phoneChartCard(context, trend, now, entries),
+          _phoneSummaryRow(context, trend),
+          _phoneNotes(context, trend),
+        ],
+      ),
+    );
+  }
+
+  Widget _desktopLayout(
+    BuildContext context,
+    MoodTrendResult trend,
+    DateTime now,
+    List<JournalEntry> entries,
+  ) {
+    return SingleChildScrollView(
+      key: const Key('mood-trend-page'),
+      padding: const EdgeInsets.fromLTRB(28, 24, 28, 40),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 20,
+        children: [
+          _desktopSummaryRow(context, trend),
+          _desktopChartCard(context, trend, now, entries),
+        ],
+      ),
+    );
+  }
+
+  Widget _phoneEmptyLayout(
+    BuildContext context, {
+    required bool showRangePicker,
+  }) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 16,
+        children: [
+          if (showRangePicker) _rangePicker(context),
+          _trendCard(
+            context,
+            child: EmptyState(
+              key: const Key('mood-trend-empty'),
+              icon: Icons.show_chart,
+              iconSize: 44,
+              title: _emptyTitle,
+              message: _emptyMessage,
+              actionLabel: _emptyAction,
+              actionIcon: Icons.edit,
+              onAction: widget.onWrite,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _desktopEmptyLayout(
+    BuildContext context, {
+    required bool showRangePicker,
+  }) {
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(28, 24, 28, 40),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 16,
+        children: [
+          if (showRangePicker) _rangePicker(context),
+          _trendCard(
+            context,
+            child: EmptyState(
+              key: const Key('mood-trend-empty'),
+              icon: Icons.show_chart,
+              iconSize: 48,
+              title: _emptyTitle,
+              message: _emptyMessage,
+              actionLabel: _emptyAction,
+              actionIcon: Icons.edit,
+              onAction: widget.onWrite,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   void _scheduleExitSelectedPeriod() {
@@ -185,42 +282,21 @@ class _MoodTrendState extends State<MoodTrend> {
       _schedulePeriodSelectedId(selectedId, periodEntries);
     }
 
-    if (widget.desktop) {
-      return ColoredBox(
-        color: Theme.of(context).colorScheme.surface,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(28, 16, 28, 0),
-              child: _backButton(context),
-            ),
-            Expanded(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _desktopPeriodListPane(
-                    context,
-                    periodEntries,
-                    now,
-                    selectedId: selectedId,
-                  ),
-                  Expanded(
-                    child: _desktopPeriodDetailPane(
-                      context,
-                      periodEntries,
-                      selectedId: selectedId,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      );
-    }
+    return widget.desktop
+        ? _desktopPeriodLayout(
+            context,
+            periodEntries,
+            now,
+            selectedId: selectedId,
+          )
+        : _phonePeriodLayout(context, periodEntries, now);
+  }
 
-    final metrics = Theme.of(context).extension<AppMetrics>()!;
+  Widget _phonePeriodLayout(
+    BuildContext context,
+    List<JournalEntry> periodEntries,
+    DateTime now,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -228,30 +304,77 @@ class _MoodTrendState extends State<MoodTrend> {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
           child: _backButton(context),
         ),
-        Expanded(
-          child: Stack(
-            children: [
-              JournalEntryList(
-                key: const Key('mood-trend-period-list'),
-                entries: periodEntries,
-                now: now,
-                headingPadding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
-                onOpen: widget.onOpenEntry,
-              ),
-              Positioned(
-                right: 16,
-                bottom: 16,
-                child: FloatingActionButton.extended(
-                  key: const Key('journal-write'),
-                  onPressed: widget.onWrite,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(metrics.cardRadius),
-                  ),
-                  icon: const Icon(Icons.edit),
-                  label: const Text('Write'),
+        Expanded(child: _phonePeriodListPane(context, periodEntries, now)),
+      ],
+    );
+  }
+
+  Widget _desktopPeriodLayout(
+    BuildContext context,
+    List<JournalEntry> periodEntries,
+    DateTime now, {
+    required String? selectedId,
+  }) {
+    return ColoredBox(
+      color: Theme.of(context).colorScheme.surface,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(28, 16, 28, 0),
+            child: _backButton(context),
+          ),
+          Expanded(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _desktopPeriodListPane(
+                  context,
+                  periodEntries,
+                  now,
+                  selectedId: selectedId,
                 ),
-              ),
-            ],
+                Expanded(
+                  child: _desktopPeriodDetailPane(
+                    context,
+                    periodEntries,
+                    selectedId: selectedId,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _phonePeriodListPane(
+    BuildContext context,
+    List<JournalEntry> periodEntries,
+    DateTime now,
+  ) {
+    final metrics = Theme.of(context).extension<AppMetrics>()!;
+    return Stack(
+      children: [
+        JournalEntryList(
+          key: const Key('mood-trend-period-list'),
+          entries: periodEntries,
+          now: now,
+          headingPadding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+          onOpen: widget.onOpenEntry,
+        ),
+        Positioned(
+          right: 16,
+          bottom: 16,
+          child: FloatingActionButton.extended(
+            key: const Key('journal-write'),
+            onPressed: widget.onWrite,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(metrics.cardRadius),
+            ),
+            icon: const Icon(Icons.edit),
+            label: const Text('Write'),
           ),
         ),
       ],
@@ -406,77 +529,6 @@ class _MoodTrendState extends State<MoodTrend> {
       _revealEntryId = null;
       _revealEntryPrivate = false;
     });
-  }
-
-  Widget _emptyBody(BuildContext context, {required bool showRangePicker}) {
-    final padding = widget.desktop
-        ? const EdgeInsets.fromLTRB(28, 24, 28, 40)
-        : const EdgeInsets.fromLTRB(16, 8, 16, 24);
-    return SingleChildScrollView(
-      padding: padding,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 16,
-        children: [
-          if (showRangePicker) _rangePicker(context),
-          _trendCard(
-            context,
-            child: EmptyState(
-              key: const Key('mood-trend-empty'),
-              icon: Icons.show_chart,
-              iconSize: widget.desktop ? 48 : 44,
-              title: _emptyTitle,
-              message: _emptyMessage,
-              actionLabel: _emptyAction,
-              actionIcon: Icons.edit,
-              onAction: widget.onWrite,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _phoneBody(
-    BuildContext context,
-    MoodTrendResult trend,
-    DateTime now,
-    List<JournalEntry> entries,
-  ) {
-    return SingleChildScrollView(
-      key: const Key('mood-trend-page'),
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 12,
-        children: [
-          _rangePicker(context),
-          _phoneChartCard(context, trend, now, entries),
-          _phoneSummaryRow(context, trend),
-          _phoneNotes(context, trend),
-        ],
-      ),
-    );
-  }
-
-  Widget _desktopBody(
-    BuildContext context,
-    MoodTrendResult trend,
-    DateTime now,
-    List<JournalEntry> entries,
-  ) {
-    return SingleChildScrollView(
-      key: const Key('mood-trend-page'),
-      padding: const EdgeInsets.fromLTRB(28, 24, 28, 40),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 20,
-        children: [
-          _desktopSummaryRow(context, trend),
-          _desktopChartCard(context, trend, now, entries),
-        ],
-      ),
-    );
   }
 
   Widget _rangePicker(BuildContext context) {
