@@ -98,11 +98,7 @@ MoodTrendResult computeMoodTrend({
     bounds: MoodTrendChartBounds(
       rangeStart: rangeStart,
       rangeEnd: today,
-      axisStart: DateTime(
-        rangeStart.year,
-        rangeStart.month,
-        rangeStart.day - 1,
-      ),
+      axisStart: _chartAxisStart(range: range, rangeStart: rangeStart),
       axisEnd: DateTime(today.year, today.month, today.day + 1),
     ),
     points: points,
@@ -261,6 +257,25 @@ DateTime _sunday(DateTime localDay) {
     localDay.month,
     localDay.day - (localDay.weekday % 7),
   );
+}
+
+DateTime _chartAxisStart({
+  required MoodTrendRange range,
+  required DateTime rangeStart,
+}) {
+  final beforeRange = DateTime(
+    rangeStart.year,
+    rangeStart.month,
+    rangeStart.day - 1,
+  );
+  if (!range.usesWeeklyPoints) {
+    return beforeRange;
+  }
+  final firstWeekSunday = _sunday(rangeStart);
+  if (firstWeekSunday.isBefore(beforeRange)) {
+    return firstWeekSunday;
+  }
+  return beforeRange;
 }
 
 double _mean(List<int> values) {

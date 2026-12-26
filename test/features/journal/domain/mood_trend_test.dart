@@ -114,6 +114,19 @@ void main() {
     expect(missingWeek.connectToNext, [false, true, false]);
   });
 
+  test('Given a weekly range whose first Sunday is before the day before rangeStart, when bounds are built, then axisStart is that Sunday', () {
+    final yearEnd = DateTime(2026, 11, 14, 12);
+    final trend = computeMoodTrend(
+      entries: [_entry(localDateTime: '2025-11-16T10:00:00', mood: 3)],
+      now: yearEnd,
+      range: MoodTrendRange.year1,
+    );
+
+    expect(trend.bounds.rangeStart, DateTime(2025, 11, 15));
+    expect(trend.bounds.axisStart, DateTime(2025, 11, 9));
+    expect(trend.points.single.date, DateTime(2025, 11, 16));
+  });
+
   test('Given entries on both sides of the range edge in the same week, when the weekly point is built, then only in-range moods count', () {
     final nowEdge = DateTime(2025, 12, 15, 12);
     final entries = [
