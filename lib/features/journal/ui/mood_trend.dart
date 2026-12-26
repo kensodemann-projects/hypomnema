@@ -690,9 +690,10 @@ class _MoodTrendState extends State<MoodTrend> {
       yTicks: const [1, 2, 3, 4, 5],
       xTicks: moodTrendChartTicks(
         range: _range,
+        rangeStart: trend.bounds.rangeStart,
         axisStart: trend.bounds.axisStart,
-        axisEnd: trend.bounds.axisEnd,
         now: now,
+        desktop: desktop,
       ),
       today: today,
       height: desktop ? 280 : 230,
@@ -936,46 +937,110 @@ String _monthDay(DateTime date, {bool includeYear = false}) {
 
 List<TimeChartTick> moodTrendChartTicks({
   required MoodTrendRange range,
+  required DateTime rangeStart,
   required DateTime axisStart,
-  required DateTime axisEnd,
   required DateTime now,
+  required bool desktop,
 }) {
+  final today = DateTime(now.year, now.month, now.day);
+  final rangeStartDay = DateTime(
+    rangeStart.year,
+    rangeStart.month,
+    rangeStart.day,
+  );
   final ticks = <TimeChartTick>[];
-  final end = DateTime(axisEnd.year, axisEnd.month, axisEnd.day);
+
   if (range == MoodTrendRange.days30) {
     var day = DateTime(axisStart.year, axisStart.month, axisStart.day + 3);
-    while (!day.isAfter(end)) {
-      if (day.day == 1 || day.day == 8 || day.day == 15 || day.day == 22) {
-        ticks.add(TimeChartTick(date: day, label: _monthDay(day)));
-      }
+    while (day.isBefore(today)) {
+      ticks.add(TimeChartTick(date: day, label: _monthDay(day)));
       day = DateTime(day.year, day.month, day.day + 7);
     }
-    if (ticks.isEmpty || ticks.last.date != end) {
-      ticks.add(TimeChartTick(date: end, label: _monthDay(end)));
+    if (ticks.isEmpty || !_sameCalendarDay(ticks.last.date, today)) {
+      ticks.add(TimeChartTick(date: today, label: _monthDay(today)));
     }
     return ticks;
   }
 
-  var cursor = DateTime(axisStart.year, axisStart.month, 1);
-  while (!cursor.isAfter(end)) {
+  if (range == MoodTrendRange.days90) {
+    if (desktop) {
+      ticks.add(
+        TimeChartTick(date: rangeStartDay, label: _monthDay(rangeStartDay)),
+      );
+    }
+    var cursor = _firstMonthStartOnOrAfter(rangeStartDay);
+    if (cursor.isBefore(rangeStartDay)) {
+      cursor = _nextMonthStart(cursor);
+    }
+    while (!cursor.isAfter(today)) {
+      if (desktop && _sameCalendarDay(cursor, rangeStartDay)) {
+        cursor = _nextMonthStart(cursor);
+        continue;
+      }
+      if (!desktop && !cursor.isAfter(rangeStartDay)) {
+        cursor = _nextMonthStart(cursor);
+        continue;
+      }
+      ticks.add(TimeChartTick(date: cursor, label: _monthAbbrev(cursor)));
+      cursor = _nextMonthStart(cursor);
+    }
+    return ticks;
+  }
+
+  var cursor = _firstMonthStartOnOrAfter(rangeStartDay);
+  if (cursor.isBefore(rangeStartDay)) {
+    cursor = _nextMonthStart(cursor);
+  }
+  while (!cursor.isAfter(today)) {
     ticks.add(
       TimeChartTick(
         date: cursor,
-        label: cursor.month == 1
-            ? _months[cursor.month - 1]
-            : _months[cursor.month - 1],
+        label: _yearRangeMonthLabel(
+          cursor,
+          rangeStartDay: rangeStartDay,
+          today: today,
+        ),
       ),
     );
-    cursor = DateTime(
-      cursor.year,
-      cursor.month + (range == MoodTrendRange.year1 ? 2 : 1),
-      1,
-    );
-  }
-  if (ticks.isEmpty) {
-    ticks.add(TimeChartTick(date: end, label: _monthDay(end)));
+    cursor = _addMonths(cursor, 2);
   }
   return ticks;
+}
+
+bool _sameCalendarDay(DateTime a, DateTime b) =>
+    a.year == b.year && a.month == b.month && a.day == b.day;
+
+DateTime _firstMonthStartOnOrAfter(DateTime day) =>
+    DateTime(day.year, day.month, 1);
+
+DateTime _nextMonthStart(DateTime monthStart) {
+  assert(monthStart.day == 1);
+  if (monthStart.month == 12) {
+    return DateTime(monthStart.year + 1, 1, 1);
+  }
+  return DateTime(monthStart.year, monthStart.month + 1, 1);
+}
+
+DateTime _addMonths(DateTime monthStart, int months) {
+  assert(monthStart.day == 1);
+  final zeroBased = monthStart.month - 1 + months;
+  final year = monthStart.year + zeroBased ~/ 12;
+  final month = zeroBased % 12 + 1;
+  return DateTime(year, month, 1);
+}
+
+String _monthAbbrev(DateTime date) => _months[date.month - 1];
+
+String _yearRangeMonthLabel(
+  DateTime tick, {
+  required DateTime rangeStartDay,
+  required DateTime today,
+}) {
+  final abbrev = _monthAbbrev(tick);
+  if (rangeStartDay.year < today.year && tick.month == 1) {
+    return '$abbrev ${tick.year}';
+  }
+  return abbrev;
 }
 
 class _ChartMoodPoint extends StatelessWidget {

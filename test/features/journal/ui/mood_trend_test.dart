@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hypomnema/core/constants/layout.dart';
 import 'package:hypomnema/core/theme/app_theme.dart';
 import 'package:hypomnema/features/journal/domain/journal_entry.dart';
+import 'package:hypomnema/features/journal/domain/mood_trend.dart';
 import 'package:hypomnema/features/journal/ui/mood_trend.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -57,6 +58,21 @@ Future<void> _pumpMoodTrend(
     ),
   );
   await tester.pumpAndSettle();
+}
+
+List<String> _tickLabels({
+  required MoodTrendRange range,
+  required DateTime now,
+  required bool desktop,
+}) {
+  final trend = computeMoodTrend(entries: [], now: now, range: range);
+  return moodTrendChartTicks(
+    range: range,
+    rangeStart: trend.bounds.rangeStart,
+    axisStart: trend.bounds.axisStart,
+    now: now,
+    desktop: desktop,
+  ).map((tick) => tick.label).toList();
 }
 
 void main() {
@@ -250,4 +266,52 @@ void main() {
       expect(opened?.id, '2026-11-14T08:00:00');
     },
   );
+
+  group('moodTrendChartTicks', () {
+    test('Given the mock-up 30-day clock, when ticks build, then labels match phone and desktop', () {
+      expect(
+        _tickLabels(range: MoodTrendRange.days30, now: _now, desktop: true),
+        ['Oct 18', 'Oct 25', 'Nov 1', 'Nov 8', 'Nov 14'],
+      );
+      expect(
+        _tickLabels(range: MoodTrendRange.days30, now: _now, desktop: false),
+        ['Oct 18', 'Oct 25', 'Nov 1', 'Nov 8', 'Nov 14'],
+      );
+    });
+
+    test('Given the mock-up 90-day clock, when ticks build, then desktop includes the range start', () {
+      expect(
+        _tickLabels(range: MoodTrendRange.days90, now: _now, desktop: true),
+        ['Aug 17', 'Sep', 'Oct', 'Nov'],
+      );
+      expect(
+        _tickLabels(range: MoodTrendRange.days90, now: _now, desktop: false),
+        ['Sep', 'Oct', 'Nov'],
+      );
+    });
+
+    test('Given the mock-up 1-year clock, when ticks build, then every-other-month labels match', () {
+      const labels = ['Dec', 'Feb', 'Apr', 'Jun', 'Aug', 'Oct'];
+      expect(
+        _tickLabels(range: MoodTrendRange.year1, now: _now, desktop: true),
+        labels,
+      );
+      expect(
+        _tickLabels(range: MoodTrendRange.year1, now: _now, desktop: false),
+        labels,
+      );
+    });
+
+    test('Given a 30-day range at year end, when ticks build, then weekly labels include today', () {
+      final christmas = DateTime(2026, 12, 25, 12);
+      expect(
+        _tickLabels(
+          range: MoodTrendRange.days30,
+          now: christmas,
+          desktop: true,
+        ),
+        ['Nov 28', 'Dec 5', 'Dec 12', 'Dec 19', 'Dec 25'],
+      );
+    });
+  });
 }
