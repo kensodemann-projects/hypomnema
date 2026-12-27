@@ -69,6 +69,7 @@ class TimeChart extends StatefulWidget {
     this.chartPaintKey,
     this.pinnedYAxis,
     this.yTickWidget,
+    this.seriesColor,
   });
 
   final DateTime axisStart;
@@ -92,6 +93,7 @@ class TimeChart extends StatefulWidget {
   final Key? chartPaintKey;
   final Widget? pinnedYAxis;
   final TimeChartYTickWidgetBuilder? yTickWidget;
+  final Color? seriesColor;
 
   @override
   State<TimeChart> createState() => _TimeChartState();
@@ -181,6 +183,7 @@ class _TimeChartState extends State<TimeChart> {
                     semanticsLabel: widget.semanticsLabel,
                     chartPaintKey: widget.chartPaintKey,
                     yTickWidget: widget.yTickWidget,
+                    seriesColor: widget.seriesColor,
                   ),
                 ),
               ),
@@ -213,6 +216,7 @@ class _TimeChartState extends State<TimeChart> {
           pointSize: widget.pointSize,
           semanticsLabel: widget.semanticsLabel,
           chartPaintKey: widget.chartPaintKey,
+          seriesColor: widget.seriesColor,
         );
       },
     );
@@ -325,6 +329,7 @@ class _TimeChartPlot extends StatelessWidget {
     required this.semanticsLabel,
     required this.chartPaintKey,
     this.yTickWidget,
+    this.seriesColor,
   });
 
   final double width;
@@ -347,6 +352,7 @@ class _TimeChartPlot extends StatelessWidget {
   final String semanticsLabel;
   final Key? chartPaintKey;
   final TimeChartYTickWidgetBuilder? yTickWidget;
+  final Color? seriesColor;
 
   @override
   Widget build(BuildContext context) {
@@ -394,6 +400,7 @@ class _TimeChartPlot extends StatelessWidget {
                 drawYAxisLabels: drawYAxisLabels,
                 colorScheme: colorScheme,
                 appColors: appColors,
+                seriesColor: seriesColor ?? colorScheme.primary,
               ),
             ),
             ..._axisLabels(context, plotBounds),
@@ -599,6 +606,7 @@ class TimeChartPainter extends CustomPainter {
     required this.drawYAxisLabels,
     required this.colorScheme,
     required this.appColors,
+    required this.seriesColor,
   });
 
   final DateTime axisStart;
@@ -614,6 +622,7 @@ class TimeChartPainter extends CustomPainter {
   final bool drawYAxisLabels;
   final ColorScheme colorScheme;
   final AppColors? appColors;
+  final Color seriesColor;
 
   int lineSegmentCount = 0;
 
@@ -707,7 +716,7 @@ class TimeChartPainter extends CustomPainter {
       return;
     }
     final paint = Paint()
-      ..color = colorScheme.primary
+      ..color = seriesColor
       ..strokeWidth = 2.5
       ..style = PaintingStyle.stroke
       ..strokeJoin = StrokeJoin.round
@@ -753,7 +762,8 @@ class TimeChartPainter extends CustomPainter {
         targetValue != oldDelegate.targetValue ||
         targetDate != oldDelegate.targetDate ||
         drawYAxisLabels != oldDelegate.drawYAxisLabels ||
-        colorScheme != oldDelegate.colorScheme;
+        colorScheme != oldDelegate.colorScheme ||
+        seriesColor != oldDelegate.seriesColor;
   }
 }
 

@@ -15,12 +15,12 @@ Reviewed the resulting diff for the Mood Trend journal tab, domain calculations,
 | ------------------------------------------ | ----: |
 | 🔒 Security concerns (immediate attention) |     1 |
 | ⚡ Performance issues/optimizations        |     0 |
-| 🧹 Code cleanup and maintainability        |     2 |
+| 🧹 Code cleanup and maintainability        |     1 |
 | 📚 Documentation gaps                      |     0 |
 | ✅ Positive feedback                       |     4 |
 | 🚨 Critical blockers                       |     0 |
 | 💭 Questions for discussion                |     1 |
-| **Total**                                  |     8 |
+| **Total**                                  |     7 |
 
 ## Findings
 
@@ -105,11 +105,13 @@ Also call `_rememberViewedEntry` for the auto-selected first period entry in `_s
 
 ### [CLN-006]
 
-**Issue:** The mock-up mood series uses `stroke: var(--outline)` at width 2. `TimeChartPainter` draws every series with `colorScheme.primary` at width 2.5.
+**Status:** Complete
 
-**Suggestion:** When `moodAxis` is true, paint the connecting line with `colorScheme.outline` and the mock-up stroke width. Keep the primary series color for later target-value charts.
+**Issue:** The mock-up mood series uses `stroke: var(--outline)`. `TimeChartPainter` drew every series with `colorScheme.primary`. Series width stays the shared 2.5px default on both the mock-ups and the chart.
 
-**Why:** Issue #89 asks phone and desktop to match `mood-trend.html`. The line color is part of that chart.
+**Recheck:** Mood Trend passes `colorScheme.outline` as `seriesColor`. Default charts still use `primary`. The mock-up `.mood-line` rule keeps `outline` and inherits the 2.5px series width.
+
+**Why:** Issue #89 asks phone and desktop to match `mood-trend.html`. The mood line color is part of that chart.
 
 ### [CLN-007]
 

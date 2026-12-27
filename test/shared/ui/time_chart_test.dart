@@ -231,6 +231,46 @@ void main() {
   );
 
   testWidgets(
+    'Given no series color, when the chart paints, then the series uses primary',
+    (tester) async {
+      await _pumpChart(
+        tester,
+        _chart(points: points, connectToNext: const [true, false]),
+        width: 600,
+      );
+      await tester.pumpAndSettle();
+
+      expect(_painter(tester).seriesColor, AppTheme.light.colorScheme.primary);
+    },
+  );
+
+  testWidgets(
+    'Given a series color, when the chart paints, then the series uses that color',
+    (tester) async {
+      await _pumpChart(
+        tester,
+        TimeChart(
+          chartPaintKey: _chartKey,
+          axisStart: DateTime(2026, 1, 1),
+          axisEnd: DateTime(2026, 1, 31),
+          points: points,
+          connectToNext: const [true, false],
+          yMin: 0.5,
+          yMax: 5.5,
+          yTicks: const [1, 2, 3, 4, 5],
+          xTicks: [TimeChartTick(date: DateTime(2026, 1, 1), label: 'Jan')],
+          height: 200,
+          seriesColor: AppTheme.light.colorScheme.outline,
+        ),
+        width: 600,
+      );
+      await tester.pumpAndSettle();
+
+      expect(_painter(tester).seriesColor, AppTheme.light.colorScheme.outline);
+    },
+  );
+
+  testWidgets(
     'Given a custom pointSize, when the chart builds, then each point gets that layout box',
     (tester) async {
       const marker = Key('chart-point-marker');

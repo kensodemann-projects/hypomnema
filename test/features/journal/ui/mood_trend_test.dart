@@ -402,6 +402,18 @@ void main() {
     },
   );
 
+  testWidgets(
+    'Given populated entries, when the mood trend chart builds, then the series uses outline',
+    (tester) async {
+      await _pumpMoodTrend(tester, size: _desktop, entries: _trendEntries());
+
+      final chart = tester.widget<TimeChart>(
+        find.byKey(const Key('mood-trend-chart')),
+      );
+      expect(chart.seriesColor, AppTheme.light.colorScheme.outline);
+    },
+  );
+
   group('moodTrendChartTicks', () {
     test('Given the mock-up 30-day clock, when ticks build, then labels match phone and desktop', () {
       expect(

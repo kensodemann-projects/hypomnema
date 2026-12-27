@@ -848,6 +848,7 @@ class _MoodTrendState extends State<MoodTrend> {
                 MoodSwatch(mood: tick.round(), size: MoodSwatchSize.chartAxis)
           : null,
       pointSize: kTimeChartMoodPointSize,
+      seriesColor: Theme.of(context).colorScheme.outline,
       pointBuilder: (context, point) {
         return GestureDetector(
           key: Key(

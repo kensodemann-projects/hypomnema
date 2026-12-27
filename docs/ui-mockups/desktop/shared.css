@@ -438,7 +438,7 @@ button { font-family: inherit; }
 .chart-svg .grid { stroke: var(--outline-variant); stroke-width: 1; }
 .chart-svg .axis { fill: var(--on-surface-variant); font-size: 11px; font-family: inherit; }
 .chart-svg .series { fill: none; stroke: var(--primary); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
-.chart-svg .series.mood-line { stroke: var(--outline); stroke-width: 2; }
+.chart-svg .series.mood-line { stroke: var(--outline); }
 .chart-svg .dot { fill: var(--surface); stroke: var(--primary); stroke-width: 2.5; }
 .chart-svg .target { stroke: var(--success); stroke-width: 1.5; stroke-dasharray: 6 4; }
 .chart-svg .target-label { fill: var(--success); font-size: 11px; font-weight: 600; }
