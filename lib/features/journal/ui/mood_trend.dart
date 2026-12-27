@@ -839,7 +839,9 @@ class _MoodTrendState extends State<MoodTrend> {
       today: today,
       height: desktop ? 280 : 230,
       pinYAxis: scroll,
-      pixelsPerDay: scroll ? _phonePixelsPerDay(_range) : null,
+      pixelsPerDay: scroll
+          ? (_range == MoodTrendRange.days30 ? 22.0 : 3.0)
+          : null,
       pinnedYAxis: scroll ? _phoneMoodYAxis(context) : null,
       yTickWidget: desktop
           ? (context, tick) =>
@@ -1006,16 +1008,9 @@ class _MoodTrendState extends State<MoodTrend> {
   bool _phoneChartScrolls(MoodTrendRange range) =>
       range == MoodTrendRange.days30 || range == MoodTrendRange.year1;
 
-  double _phonePixelsPerDay(MoodTrendRange range) => switch (range) {
-    MoodTrendRange.days30 => 22,
-    MoodTrendRange.year1 => 3,
-    MoodTrendRange.days90 => 12,
-  };
-
   String _formatRangeLabel(DateTime start, DateTime end) {
-    final sameYear = start.year == end.year;
-    if (sameYear) {
-      return '${_monthDay(start)} – ${_monthDay(end, includeYear: start.year != end.year)}';
+    if (start.year == end.year) {
+      return '${_monthDay(start)} – ${_monthDay(end)}';
     }
     return '${_monthDay(start, includeYear: true)} – ${_monthDay(end, includeYear: true)}';
   }
