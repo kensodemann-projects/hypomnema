@@ -149,4 +149,4 @@ Follow the loop in [kensodemann/my-skills](https://github.com/kensodemann/my-ski
 6. **review-pull-request** writes `REVIEW.md` and does not post on the pull request.
 7. The human addresses that feedback with ordinary prompts. No skill owns that turn.
 
-**create-tests** and **update-deps** stay outside that loop. **create-tests** in that repository covers Vitest tests for behavior already in the codebase. **update-deps** takes patch and minor npm and pnpm updates. In this repository, tests are `flutter test` and dependencies are Dart packages.
+**create-tests** and **update-deps** stay outside that loop. **create-tests** in that repository covers Vitest tests for behavior already in the codebase. This repository's **update-deps** skill lives at `.grok/skills/update-deps`. It takes patch and minor updates for hosted packages in `pubspec.yaml`, a same-major Dart SDK constraint bump, and npm packages in `scripts/` and `test/rules/`. It leaves major upgrades unapplied and writes `update-report.md`.
