@@ -166,6 +166,7 @@ class _TimeChartState extends State<TimeChart> {
                     width: plotWidth,
                     height: widget.height,
                     drawYAxisLabels: false,
+                    plotMarginLeft: widget.pinnedYAxis != null ? 0 : null,
                     axisStart: widget.axisStart,
                     axisEnd: widget.axisEnd,
                     points: widget.points,
@@ -238,6 +239,20 @@ class _TimeChartState extends State<TimeChart> {
 
 const kTimeChartYAxisWidth = 52.0;
 const kTimeChartMarginLeft = 52.0;
+const kTimeChartPlotMarginLeftUnlabeled = 12.0;
+
+double _resolvePlotMarginLeft({
+  required bool drawYAxisLabels,
+  double? plotMarginLeft,
+}) {
+  if (plotMarginLeft != null) {
+    return plotMarginLeft;
+  }
+  return drawYAxisLabels
+      ? kTimeChartMarginLeft
+      : kTimeChartPlotMarginLeftUnlabeled;
+}
+
 const kTimeChartMarginRight = 24.0;
 const kTimeChartMarginTop = 18.0;
 const kTimeChartMarginBottom = 30.0;
@@ -312,6 +327,7 @@ class _TimeChartPlot extends StatelessWidget {
     required this.width,
     required this.height,
     required this.drawYAxisLabels,
+    this.plotMarginLeft,
     required this.axisStart,
     required this.axisEnd,
     required this.points,
@@ -335,6 +351,7 @@ class _TimeChartPlot extends StatelessWidget {
   final double width;
   final double height;
   final bool drawYAxisLabels;
+  final double? plotMarginLeft;
   final DateTime axisStart;
   final DateTime axisEnd;
   final List<TimeChartPoint> points;
@@ -397,7 +414,10 @@ class _TimeChartPlot extends StatelessWidget {
                 today: today,
                 targetValue: targetValue,
                 targetDate: targetDate,
-                drawYAxisLabels: drawYAxisLabels,
+                plotMarginLeft: _resolvePlotMarginLeft(
+                  drawYAxisLabels: drawYAxisLabels,
+                  plotMarginLeft: plotMarginLeft,
+                ),
                 colorScheme: colorScheme,
                 appColors: appColors,
                 seriesColor: seriesColor ?? colorScheme.primary,
@@ -414,7 +434,10 @@ class _TimeChartPlot extends StatelessWidget {
 
   TimeChartPlotBounds _plotBounds(double plotWidth) {
     return TimeChartPlotBounds(
-      left: drawYAxisLabels ? kTimeChartMarginLeft : 12.0,
+      left: _resolvePlotMarginLeft(
+        drawYAxisLabels: drawYAxisLabels,
+        plotMarginLeft: plotMarginLeft,
+      ),
       right: plotWidth - kTimeChartMarginRight,
       top: kTimeChartMarginTop,
       bottom: height - kTimeChartMarginBottom,
@@ -603,7 +626,7 @@ class TimeChartPainter extends CustomPainter {
     required this.today,
     required this.targetValue,
     required this.targetDate,
-    required this.drawYAxisLabels,
+    required this.plotMarginLeft,
     required this.colorScheme,
     required this.appColors,
     required this.seriesColor,
@@ -619,7 +642,7 @@ class TimeChartPainter extends CustomPainter {
   final DateTime? today;
   final TimeChartTargetValue? targetValue;
   final TimeChartTargetDate? targetDate;
-  final bool drawYAxisLabels;
+  final double plotMarginLeft;
   final ColorScheme colorScheme;
   final AppColors? appColors;
   final Color seriesColor;
@@ -629,7 +652,7 @@ class TimeChartPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     lineSegmentCount = 0;
-    final plotLeft = drawYAxisLabels ? kTimeChartMarginLeft : 12.0;
+    final plotLeft = plotMarginLeft;
     final plotRight = size.width - kTimeChartMarginRight;
     final plotTop = kTimeChartMarginTop;
     final plotBottom = size.height - kTimeChartMarginBottom;
@@ -761,7 +784,7 @@ class TimeChartPainter extends CustomPainter {
         today != oldDelegate.today ||
         targetValue != oldDelegate.targetValue ||
         targetDate != oldDelegate.targetDate ||
-        drawYAxisLabels != oldDelegate.drawYAxisLabels ||
+        plotMarginLeft != oldDelegate.plotMarginLeft ||
         colorScheme != oldDelegate.colorScheme ||
         seriesColor != oldDelegate.seriesColor;
   }

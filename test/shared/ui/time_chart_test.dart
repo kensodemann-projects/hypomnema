@@ -174,6 +174,33 @@ void main() {
   );
 
   testWidgets(
+    'Given a custom pinned y-axis, when the chart paints, then the plot hugs the axis column',
+    (tester) async {
+      await _pumpChart(
+        tester,
+        TimeChart(
+          chartPaintKey: _chartKey,
+          axisStart: DateTime(2026, 1, 1),
+          axisEnd: DateTime(2026, 1, 31),
+          points: points,
+          connectToNext: const [false, false],
+          yMin: 0.5,
+          yMax: 5.5,
+          yTicks: const [1, 2, 3, 4, 5],
+          xTicks: [TimeChartTick(date: DateTime(2026, 1, 1), label: 'Jan')],
+          pinYAxis: true,
+          pinnedYAxis: const SizedBox.shrink(),
+          height: 200,
+        ),
+        width: 600,
+      );
+      await tester.pumpAndSettle();
+
+      expect(_painter(tester).plotMarginLeft, 0);
+    },
+  );
+
+  testWidgets(
     'Given a plot wider than the viewport with a pinned axis, when the chart opens, then horizontal scroll starts at the recent end',
     (tester) async {
       await _pumpChart(
