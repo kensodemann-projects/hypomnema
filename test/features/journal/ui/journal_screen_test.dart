@@ -2532,6 +2532,40 @@ void main() {
   );
 
   testWidgets(
+    'Given a seeded journal on phone, when the Mood tab is selected, then the mood trend chart appears',
+    (tester) async {
+      await _pumpJournalScreen(
+        tester,
+        size: _phone,
+        repository: _seededJournal(),
+        clock: () => _goalNow,
+      );
+
+      await tester.tap(find.byKey(const Key('journal-tab-mood')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('mood-trend-chart')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Given a seeded journal on desktop, when the Mood Trend tab is selected, then the mood trend chart appears',
+    (tester) async {
+      await _pumpJournalScreen(
+        tester,
+        size: _desktop,
+        repository: _seededJournal(),
+        clock: () => _goalNow,
+      );
+
+      await tester.tap(find.byKey(const Key('journal-tab-mood')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('mood-trend-chart')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
     'Given a weekly goal with three entries this week, when the journal builds, then the pill matches the dashboard count and unit',
     (tester) async {
       final goal = JournalingGoal.parse(

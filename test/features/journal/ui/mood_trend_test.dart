@@ -3,7 +3,9 @@ import 'package:hypomnema/core/constants/layout.dart';
 import 'package:hypomnema/core/theme/app_theme.dart';
 import 'package:hypomnema/features/journal/domain/journal_entry.dart';
 import 'package:hypomnema/features/journal/domain/mood_trend.dart';
+import 'package:hypomnema/features/journal/ui/mood_swatch.dart';
 import 'package:hypomnema/features/journal/ui/mood_trend.dart';
+import 'package:hypomnema/shared/ui/time_chart.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/viewport.dart';
@@ -359,6 +361,54 @@ void main() {
 
       expect(find.byKey(const Key('mood-trend-period-detail')), findsNothing);
       expect(find.byKey(const Key('mood-trend-chart')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Given populated entries, when 1 year is selected, then weekly labels replace daily labels',
+    (tester) async {
+      await _pumpMoodTrend(tester, size: _desktop, entries: _trendEntries());
+
+      await tester.tap(find.text('1 year'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Last year, rounded'), findsOneWidget);
+      expect(find.text('Weeks with an entry'), findsOneWidget);
+      expect(find.textContaining('Weekly mood ·'), findsOneWidget);
+      expect(
+        find.text("One point per week: that week's average mood, rounded"),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'Given the dark theme on phone, when the mood trend builds, then the chart still appears',
+    (tester) async {
+      await _pumpMoodTrend(
+        tester,
+        size: _phone,
+        entries: _trendEntries(),
+        theme: AppTheme.dark,
+      );
+
+      expect(find.byKey(const Key('mood-trend-chart')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Given chart points on phone, when the mood trend builds, then mood swatches use the chart point size',
+    (tester) async {
+      await _pumpMoodTrend(tester, size: _phone, entries: _trendEntries());
+
+      final point = find.byKey(const Key('mood-chart-point-2026-11-14'));
+      expect(point, findsOneWidget);
+      expect(tester.getSize(point), const Size.square(kTimeChartMoodPointSize));
+
+      final swatch = tester.widget<MoodSwatch>(
+        find.descendant(of: point, matching: find.byType(MoodSwatch)),
+      );
+      expect(swatch.size, MoodSwatchSize.chartPoint);
     },
   );
 
