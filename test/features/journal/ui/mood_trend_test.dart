@@ -143,6 +143,39 @@ void main() {
   );
 
   testWidgets(
+    'Given a phone 90-day chart, when it builds, then the mood swatch y-axis is pinned and the chart does not scroll',
+    (tester) async {
+      await _pumpMoodTrend(tester, size: _phone, entries: _trendEntries());
+
+      await tester.tap(find.text('90 days'));
+      await tester.pumpAndSettle();
+
+      final chart = tester.widget<TimeChart>(
+        find.byKey(const Key('mood-trend-chart')),
+      );
+      expect(chart.pinYAxis, isTrue);
+      expect(chart.pixelsPerDay, isNull);
+      expect(chart.pinnedYAxis, isNotNull);
+
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is MoodSwatch && widget.size == MoodSwatchSize.chartAxis,
+        ),
+        findsNWidgets(5),
+      );
+
+      final scrollable = tester.widget<Scrollable>(
+        find.descendant(
+          of: find.byKey(const Key('mood-trend-chart')),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      expect(scrollable.controller!.position.maxScrollExtent, 0);
+    },
+  );
+
+  testWidgets(
     'Given a phone 30-day chart, when it builds, then horizontal scroll starts at the recent end',
     (tester) async {
       await _pumpMoodTrend(

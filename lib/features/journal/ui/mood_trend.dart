@@ -819,7 +819,8 @@ class _MoodTrendState extends State<MoodTrend> {
     ];
     final connect = trend.connectToNext;
     final today = DateTime(now.year, now.month, now.day);
-    final scroll = !desktop && _phoneChartScrolls(_range);
+    final phone = !desktop;
+    final scroll = phone && _phoneChartScrolls(_range);
     return TimeChart(
       key: const Key('mood-trend-chart'),
       axisStart: trend.bounds.axisStart,
@@ -838,11 +839,11 @@ class _MoodTrendState extends State<MoodTrend> {
       ),
       today: today,
       height: desktop ? 280 : 230,
-      pinYAxis: scroll,
+      pinYAxis: phone,
       pixelsPerDay: scroll
           ? (_range == MoodTrendRange.days30 ? 22.0 : 3.0)
           : null,
-      pinnedYAxis: scroll ? _phoneMoodYAxis(context) : null,
+      pinnedYAxis: phone ? _phoneMoodYAxis(context) : null,
       yTickWidget: desktop
           ? (context, tick) =>
                 MoodSwatch(mood: tick.round(), size: MoodSwatchSize.chartAxis)
