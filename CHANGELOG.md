@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.3.0] - 2026-12-27
+
+### Added
+- Create a once-per-day journaling goal on first sign-in. Show its progress on the Dashboard, as a pill in the journal, and on the Journaling Goal page, including streaks and period history. Change the count and period, and keep earlier periods under the setting that judged them.
+- Show a mood trend in the journal for the last 30 days, 90 days, or year. Daily or weekly average moods are plotted in their colors on a calendar-time axis, with gaps and a line break after 7 or more empty days. Tap a point to browse that period's entries.
+
+### Changed
+- Use the available desktop width on Journal Detail and Journaling Goal so those panes fill as the window grows.
+
+### Fixed
+- Keep Cancel and Save visible in the desktop journal editor when the window is short, by scrolling only the form body.
+
 ## [0.2.1] - 2026-12-06
 
 ### Fixed
