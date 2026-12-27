@@ -8,28 +8,17 @@ import 'package:hypomnema/features/journal/ui/mood_trend.dart';
 import 'package:hypomnema/shared/ui/time_chart.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../helpers/journal_entry_fixture.dart';
 import '../../../helpers/viewport.dart';
 
 final _now = DateTime(2026, 11, 14, 12);
 const _phone = Size(kDesktopLayoutMinWidth - 200, 800);
 const _desktop = Size(kDesktopLayoutMinWidth + 400, 800);
 
-JournalEntry _entry(String localDateTime, {int mood = 3}) {
-  return JournalEntry.restore(
-    id: localDateTime,
-    subject: 'Note',
-    mood: mood,
-    text: 'hello',
-    private: false,
-    localDateTime: localDateTime,
-    createdAt: DateTime.parse(localDateTime),
-  );
-}
-
 List<JournalEntry> _trendEntries() => [
-  _entry('2026-11-14T08:00:00', mood: 4),
-  _entry('2026-11-10T10:00:00', mood: 2),
-  _entry('2026-11-03T10:00:00', mood: 5),
+  journalEntryFixture(localDateTime: '2026-11-14T08:00:00', mood: 4),
+  journalEntryFixture(localDateTime: '2026-11-10T10:00:00', mood: 2),
+  journalEntryFixture(localDateTime: '2026-11-03T10:00:00', mood: 5),
 ];
 
 Future<void> _pumpMoodTrend(
@@ -127,7 +116,7 @@ void main() {
       await _pumpMoodTrend(
         tester,
         size: _phone,
-        entries: [_entry('2020-01-01T10:00:00')],
+        entries: [journalEntryFixture(localDateTime: '2020-01-01T10:00:00')],
       );
 
       expect(find.text('No moods yet'), findsOneWidget);
@@ -161,8 +150,9 @@ void main() {
         size: _phone,
         entries: [
           for (var day = 1; day <= 20; day++)
-            _entry(
-              '2026-11-${day.toString().padLeft(2, '0')}T10:00:00',
+            journalEntryFixture(
+              localDateTime:
+                  '2026-11-${day.toString().padLeft(2, '0')}T10:00:00',
               mood: 3,
             ),
         ],
@@ -223,7 +213,7 @@ void main() {
     'Given a private entry in the selected day on desktop, when the list row is shown, then detail stays covered until Show Content',
     (tester) async {
       final entries = [
-        _entry('2026-11-14T08:00:00', mood: 4),
+        journalEntryFixture(localDateTime: '2026-11-14T08:00:00', mood: 4),
         JournalEntry.restore(
           id: 'private-day',
           subject: 'Secret',
@@ -333,7 +323,7 @@ void main() {
         localDateTime: '2026-11-14T10:00:00',
         createdAt: DateTime.parse('2026-11-14T10:00:00'),
       );
-      final nov10 = _entry('2026-11-10T10:00:00');
+      final nov10 = journalEntryFixture(localDateTime: '2026-11-10T10:00:00');
       await _pumpMoodTrend(tester, size: _desktop, entries: [nov14, nov10]);
 
       await tester.tap(find.byKey(const Key('mood-chart-point-2026-11-14')));

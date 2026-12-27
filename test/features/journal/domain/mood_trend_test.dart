@@ -1,30 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hypomnema/features/journal/domain/journal_entry.dart';
 import 'package:hypomnema/features/journal/domain/mood_trend.dart';
 
-JournalEntry _entry({
-  required String localDateTime,
-  required int mood,
-  bool private = false,
-}) {
-  return JournalEntry.restore(
-    id: localDateTime,
-    subject: 'Note',
-    mood: mood,
-    text: 'hello',
-    private: private,
-    localDateTime: localDateTime,
-    createdAt: DateTime.utc(2026, 1, 1),
-  );
-}
+import '../../../helpers/journal_entry_fixture.dart';
 
 void main() {
   final now = DateTime(2026, 3, 15, 12);
 
   test('Given two moods that average halfway, when daily points are built, then the mood rounds half away from zero', () {
     final entries = [
-      _entry(localDateTime: '2026-03-15T10:00:00', mood: 1),
-      _entry(localDateTime: '2026-03-15T20:00:00', mood: 2),
+      journalEntryFixture(localDateTime: '2026-03-15T10:00:00', mood: 1),
+      journalEntryFixture(localDateTime: '2026-03-15T20:00:00', mood: 2),
     ];
 
     final trend = computeMoodTrend(
@@ -37,8 +22,8 @@ void main() {
 
     final roundedUp = computeMoodTrend(
       entries: [
-        _entry(localDateTime: '2026-03-14T10:00:00', mood: 2),
-        _entry(localDateTime: '2026-03-14T20:00:00', mood: 3),
+        journalEntryFixture(localDateTime: '2026-03-14T10:00:00', mood: 2),
+        journalEntryFixture(localDateTime: '2026-03-14T20:00:00', mood: 3),
       ],
       now: now,
       range: MoodTrendRange.days30,
@@ -48,8 +33,12 @@ void main() {
 
   test('Given a private entry, when the trend is computed, then it affects the average and entry count', () {
     final entries = [
-      _entry(localDateTime: '2026-03-15T10:00:00', mood: 5, private: true),
-      _entry(localDateTime: '2026-03-14T10:00:00', mood: 1),
+      journalEntryFixture(
+        localDateTime: '2026-03-15T10:00:00',
+        mood: 5,
+        private: true,
+      ),
+      journalEntryFixture(localDateTime: '2026-03-14T10:00:00', mood: 1),
     ];
 
     final trend = computeMoodTrend(
@@ -66,8 +55,8 @@ void main() {
   test('Given daily points six versus seven empty days apart, when lines are built, then only the shorter gap stays connected', () {
     final sixGap = computeMoodTrend(
       entries: [
-        _entry(localDateTime: '2026-03-01T10:00:00', mood: 3),
-        _entry(localDateTime: '2026-03-08T10:00:00', mood: 3),
+        journalEntryFixture(localDateTime: '2026-03-01T10:00:00', mood: 3),
+        journalEntryFixture(localDateTime: '2026-03-08T10:00:00', mood: 3),
       ],
       now: now,
       range: MoodTrendRange.days30,
@@ -76,8 +65,8 @@ void main() {
 
     final sevenGap = computeMoodTrend(
       entries: [
-        _entry(localDateTime: '2026-03-01T10:00:00', mood: 3),
-        _entry(localDateTime: '2026-03-10T10:00:00', mood: 3),
+        journalEntryFixture(localDateTime: '2026-03-01T10:00:00', mood: 3),
+        journalEntryFixture(localDateTime: '2026-03-10T10:00:00', mood: 3),
       ],
       now: now,
       range: MoodTrendRange.days30,
@@ -88,8 +77,8 @@ void main() {
   test('Given weekly points with empty days inside weeks versus a missing week, when lines are built, then adjacent weeks connect and a skipped week breaks', () {
     final sparseWeeks = computeMoodTrend(
       entries: [
-        _entry(localDateTime: '2026-03-01T10:00:00', mood: 4),
-        _entry(localDateTime: '2026-03-14T10:00:00', mood: 2),
+        journalEntryFixture(localDateTime: '2026-03-01T10:00:00', mood: 4),
+        journalEntryFixture(localDateTime: '2026-03-14T10:00:00', mood: 2),
       ],
       now: now,
       range: MoodTrendRange.days90,
@@ -103,9 +92,9 @@ void main() {
 
     final missingWeek = computeMoodTrend(
       entries: [
-        _entry(localDateTime: '2026-03-01T10:00:00', mood: 4),
-        _entry(localDateTime: '2026-03-15T10:00:00', mood: 2),
-        _entry(localDateTime: '2026-03-22T10:00:00', mood: 5),
+        journalEntryFixture(localDateTime: '2026-03-01T10:00:00', mood: 4),
+        journalEntryFixture(localDateTime: '2026-03-15T10:00:00', mood: 2),
+        journalEntryFixture(localDateTime: '2026-03-22T10:00:00', mood: 5),
       ],
       now: DateTime(2026, 3, 22, 12),
       range: MoodTrendRange.days90,
@@ -117,7 +106,9 @@ void main() {
   test('Given a weekly range whose first Sunday is before the day before rangeStart, when bounds are built, then axisStart is that Sunday', () {
     final yearEnd = DateTime(2026, 11, 14, 12);
     final trend = computeMoodTrend(
-      entries: [_entry(localDateTime: '2025-11-16T10:00:00', mood: 3)],
+      entries: [
+        journalEntryFixture(localDateTime: '2025-11-16T10:00:00', mood: 3),
+      ],
       now: yearEnd,
       range: MoodTrendRange.year1,
     );
@@ -130,8 +121,8 @@ void main() {
   test('Given entries on both sides of the range edge in the same week, when the weekly point is built, then only in-range moods count', () {
     final nowEdge = DateTime(2025, 12, 15, 12);
     final entries = [
-      _entry(localDateTime: '2025-09-15T10:00:00', mood: 1),
-      _entry(localDateTime: '2025-09-18T10:00:00', mood: 5),
+      journalEntryFixture(localDateTime: '2025-09-15T10:00:00', mood: 1),
+      journalEntryFixture(localDateTime: '2025-09-18T10:00:00', mood: 5),
     ];
 
     final trend = computeMoodTrend(
@@ -146,9 +137,9 @@ void main() {
 
   test('Given a 30-day range and scattered entries, when the trend is computed, then summaries and axis bounds match the contract', () {
     final entries = [
-      _entry(localDateTime: '2026-03-15T10:00:00', mood: 4),
-      _entry(localDateTime: '2026-03-10T10:00:00', mood: 2),
-      _entry(localDateTime: '2026-02-10T10:00:00', mood: 1),
+      journalEntryFixture(localDateTime: '2026-03-15T10:00:00', mood: 4),
+      journalEntryFixture(localDateTime: '2026-03-10T10:00:00', mood: 2),
+      journalEntryFixture(localDateTime: '2026-02-10T10:00:00', mood: 1),
     ];
 
     final trend = computeMoodTrend(
@@ -172,10 +163,10 @@ void main() {
 
   test('Given a selected day or week, when entries are listed, then only in-range moods are returned newest first', () {
     final entries = [
-      _entry(localDateTime: '2026-03-15T08:00:00', mood: 4),
-      _entry(localDateTime: '2026-03-15T20:00:00', mood: 5),
-      _entry(localDateTime: '2026-03-12T10:00:00', mood: 2),
-      _entry(localDateTime: '2026-03-09T10:00:00', mood: 1),
+      journalEntryFixture(localDateTime: '2026-03-15T08:00:00', mood: 4),
+      journalEntryFixture(localDateTime: '2026-03-15T20:00:00', mood: 5),
+      journalEntryFixture(localDateTime: '2026-03-12T10:00:00', mood: 2),
+      journalEntryFixture(localDateTime: '2026-03-09T10:00:00', mood: 1),
     ];
 
     final dayEntries = moodTrendEntriesForDay(
