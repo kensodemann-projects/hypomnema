@@ -2,7 +2,7 @@
 
 ## Summary
 
-Reviewed the resulting diff of [PR 100](https://github.com/kensodemann-projects/hypomnema/pull/100) against `main`: hosted Flutter packages, the Dart SDK constraint, npm packages for the prompt loader and Firestore rules tests, CI toolchain pins, the new project `update-deps` skill, `HIGH_LEVEL_PLAN.md` status updates, and `update-report.md`. Local `make web` and `make check` succeeded, the prompt loader verified 100 prompts against the Firestore emulator, and GitHub CI `format_analyze_test` passed with Flutter 3.50.4 and Java 25. The dependency and toolchain changes themselves look coherent. Request changes because the committed `update-report.md` still describes the earlier conservative update, including a `firebase_auth` rollback and majors left unapplied, while this branch actually took those upgrades. `CONTRIBUTING.md` also still omits the Java 25 and Flutter 3.50.4 requirements that `make check` now needs.
+Reviewed the resulting diff of [PR 100](https://github.com/kensodemann-projects/hypomnema/pull/100) against `main`: hosted Flutter packages, the Dart SDK constraint, npm packages for the prompt loader and Firestore rules tests, CI toolchain pins, the new project `update-deps` skill, and `HIGH_LEVEL_PLAN.md` status updates. Local `make web` and `make check` succeeded, the prompt loader verified 100 prompts against the Firestore emulator, and GitHub CI `format_analyze_test` passed with Flutter 3.50.4 and Java 25. The dependency and toolchain changes themselves look coherent. [DOC-001] is resolved: `update-report.md` is a transient skill artifact and has been removed from the branch. Request changes remains for [DOC-002]: `CONTRIBUTING.md` still omits the Java 25 and Flutter 3.50.4 requirements that `make check` now needs.
 
 ## Finding counts
 
@@ -20,6 +20,8 @@ Reviewed the resulting diff of [PR 100](https://github.com/kensodemann-projects/
 ## Findings
 
 ### [DOC-001]
+
+**Status:** Resolved. `update-report.md` is transient and should not have been left in the pull request. It has been removed from the branch.
 
 **Issue:** `update-report.md` does not describe the tree this pull request would merge. The report says `firebase_auth` 7.2.0 was rolled back to 7.1.0, `firebase-tools` moved only to 15.40.0, and `firebase-admin` 14.7.0, `firebase` 13.5.1, `@firebase/rules-unit-testing` 6.0.0, and `firebase-tools` 16.0.1 were not upgraded. It also says CI still sets up Java 21. The manifests, lockfiles, and workflow on this branch show the opposite: `firebase_auth` 7.2.0 with `firebase_auth_platform_interface` 9.3.0, those Firebase majors applied, and CI on Java 25.
 
@@ -76,6 +78,8 @@ Install the [Flutter SDK](https://docs.flutter.dev/get-started/install). This ap
 **Why:** Future `/update-deps` runs can follow this Flutter tree, including the prompt loader and rules tests, without treating the app as a generic Node project.
 
 ### [QST-001]
+
+**Status:** Answered. The report is a transient working file and should stay out of the pull request.
 
 **Issue:** `update-report.md` is new on this branch and was not on `main`. The skill writes that file at the repository root and overwrites it on the next run.
 
