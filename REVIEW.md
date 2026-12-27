@@ -15,12 +15,12 @@ Reviewed the resulting diff for the Mood Trend journal tab, domain calculations,
 | ------------------------------------------ | ----: |
 | 🔒 Security concerns (immediate attention) |     1 |
 | ⚡ Performance issues/optimizations        |     0 |
-| 🧹 Code cleanup and maintainability        |     7 |
+| 🧹 Code cleanup and maintainability        |     2 |
 | 📚 Documentation gaps                      |     0 |
 | ✅ Positive feedback                       |     4 |
 | 🚨 Critical blockers                       |     0 |
 | 💭 Questions for discussion                |     1 |
-| **Total**                                  |    13 |
+| **Total**                                  |     8 |
 
 ## Findings
 
@@ -55,43 +55,53 @@ Also call `_rememberViewedEntry` for the auto-selected first period entry in `_s
 
 ### [CLN-001]
 
-**Issue:** Mood Trend layout helpers are named `_phoneBody` / `_desktopBody`, and `_periodBody` inlines the phone tree while desktop extracts `_desktopPeriodListPane` and `_desktopPeriodDetailPane`. Empty-state padding also branches on `widget.desktop` inside one method. Workspace layout rules ask for `_phoneLayout` / `_desktopLayout`, symmetric pane helpers, and one extracted branch per form factor.
+**Status:** Complete
 
-**Suggestion:** Rename the populated shells to `_phoneLayout` and `_desktopLayout`. Extract `_phonePeriodLayout` / `_desktopPeriodLayout` and `_phonePeriodListPane` beside the existing desktop panes. Keep `build` as dispatch only.
+**Issue:** Mood Trend layout helpers were named `_phoneBody` / `_desktopBody`, the phone period tree was inlined, and empty-state padding branched on `widget.desktop` inside one method.
 
-**Why:** The journal screen already uses that split. Matching it keeps phone and desktop at the same abstraction level.
+**Recheck:** Populated shells are `_phoneLayout` and `_desktopLayout`. Empty states use `_phoneEmptyLayout` and `_desktopEmptyLayout`. Period views use `_phonePeriodLayout` / `_desktopPeriodLayout` and `_phonePeriodListPane` beside the desktop panes.
+
+**Why:** Phone and desktop now sit at the same abstraction level as the journal screen.
 
 ### [CLN-002]
 
-**Issue:** Chart points and axes copy mood fill colors and digit `TextStyle`s into `_ChartMoodPoint` and `_MoodAxisSwatch`. Issue #89 says mood colors come from `MoodSwatch`, points use the same look as `MoodSwatch`, and workspace text-role rules leave mood digit styles in `MoodSwatch`. `_ChartMoodPoint` also uses the same surface border in light and dark branches.
+**Status:** Complete
 
-**Suggestion:** Add compact chart sizes on `MoodSwatch` (16px point, 18px axis) and use that widget for points and axes. Keep the number on the swatch so color is never the only indicator.
+**Issue:** Chart points and axes copied mood fill colors and digit styles into `_ChartMoodPoint` and `_MoodAxisSwatch`.
 
-**Why:** One owner for mood color, radius, and digit style prevents the chart from drifting from the rest of the journal.
+**Recheck:** `MoodSwatch` now has `chartPoint` (16px) and `chartAxis` (18px). Mood Trend uses those sizes for points and axes. The duplicate chart swatch widgets are gone.
+
+**Why:** Mood color, radius, and digit style have one owner.
 
 ### [CLN-003]
 
-**Issue:** Several branches do no work. `_formatRangeLabel` passes `includeYear: start.year != end.year` on the same-year path, which is always false. Year and 90-day tick labels use `cursor.month == 1 ? _months[cursor.month - 1] : _months[cursor.month - 1]`. `moodTrendChartTicks` takes `now` and never reads it. `_phonePixelsPerDay` returns `12` for 90 days, which never scrolls.
+**Status:** Complete
 
-**Suggestion:** Drop the dead `includeYear` argument, use `_months[cursor.month - 1]` directly, remove unused `now`, and omit the unused 90-day pixels-per-day case.
+**Issue:** Several branches did no work: a same-year `includeYear` argument, identical month-label ternaries, unused `now` on `moodTrendChartTicks`, and a 90-day pixels-per-day value that never scrolled.
 
-**Why:** Dead branches hide the real tick and label rules and make later mock-up fixes harder.
+**Recheck:** `_formatRangeLabel` uses `_monthDay` without a dead `includeYear` flag on the same-year path. Month labels use `_monthAbbrev`. `moodTrendChartTicks` reads `now` for today. Phone scroll pixels are `22` for 30 days and `3` for 1 year, with no unused 90-day case.
+
+**Why:** The remaining tick and label branches do real work.
 
 ### [CLN-004]
 
-**Issue:** Tests cover domain averages, line breaks, empty states, phone scroll-to-end, and tapping a point. They do not open the Mood / Mood Trend tab from `JournalScreen`, assert x-axis tick labels, cover the 1-year range, check dark theme, or assert the 16px point size. `journal_screen_test.dart` only checks that the tab labels exist.
+**Status:** Complete
 
-**Suggestion:** Add a journal-screen test that taps `journal-tab-mood` and finds `mood-trend-chart`. Add tick-label cases for 30 days, 90 days, and 1 year using a fixed clock. Pump one dark-theme mood trend. Assert the rendered mood point size.
+**Issue:** Tests did not open the Mood / Mood Trend tab from `JournalScreen`, cover the 1-year range, check dark theme, or assert the 16px point size. Tick labels were later covered by the BLK-002 `moodTrendChartTicks` tests.
 
-**Why:** The mock-up and issue acceptance criteria are mostly visual. The current tests would still pass with the tick and point-size defects below.
+**Recheck:** Journal screen tests tap `journal-tab-mood` and find `mood-trend-chart` on phone and desktop. Mood trend tests select 1 year, pump the dark theme, and assert chart point size. Tick labels stay in the existing `moodTrendChartTicks` group.
+
+**Why:** The earlier coverage gaps for tab wiring, 1-year UI, dark theme, and point size are closed without repeating the tick-label cases.
 
 ### [CLN-005]
 
-**Issue:** `test/features/journal/domain/mood_trend_test.dart` and `test/features/journal/ui/mood_trend_test.dart` each define a local `_entry` helper around `JournalEntry.restore`. Workspace test layout asks for one shared fixture in `test/helpers/` when the same data appears in more than one file.
+**Status:** Complete
 
-**Suggestion:** Put a shared journal-entry fixture in `test/helpers/` and reuse it from the new mood-trend tests.
+**Issue:** The mood-trend domain and widget tests each defined a local `_entry` helper around `JournalEntry.restore`.
 
-**Why:** The two files already share the same restore shape, moods, and local timestamps.
+**Recheck:** `test/helpers/journal_entry_fixture.dart` holds `journalEntryFixture`, and both mood-trend test files use it for the shared restore shape.
+
+**Why:** The duplicated fixture now lives in one helper.
 
 ### [CLN-006]
 
