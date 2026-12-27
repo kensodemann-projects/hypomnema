@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-Install the [Flutter SDK](https://docs.flutter.dev/get-started/install). This app requires the Dart SDK constraint in `pubspec.yaml` (`^3.14.0`). `material_ui` requires Flutter `3.47.0` or newer.
+Install the [Flutter SDK](https://docs.flutter.dev/get-started/install). This app requires the Dart SDK constraint in `pubspec.yaml` (`^3.14.4`). `material_ui` requires Flutter `3.47.0` or newer.
 
 Check the toolchain before starting:
 
