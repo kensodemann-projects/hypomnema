@@ -7,7 +7,7 @@ Issue: #89 Mood trend
 
 ## Summary
 
-Reviewed the resulting diff for the Mood Trend journal tab, domain calculations, shared `TimeChart`, and tests. Root `PLAN.md` was ignored. The domain math, empty states, range switching, and phone/desktop shells are largely in place, and private entries are included in the averages. Rechecked BLK-001 through BLK-004 after the follow-up fixes: all four are satisfactorily fixed. Remaining open items are the earlier security, cleanup, and question findings.
+Re-reviewed the resulting diff for the Mood Trend journal tab, domain calculations, shared `TimeChart`, mock-up series stroke, and tests. Root `PLAN.md` was ignored. BLK-001 through BLK-004 and CLN-001 through CLN-007 are satisfactorily fixed, including the later phone 90-day pinned mood axis. One earlier security finding is still open, and the later pinned-axis hug leaves a weekly mood point able to overlap that axis. Request changes.
 
 ## Finding counts
 
@@ -19,14 +19,14 @@ Reviewed the resulting diff for the Mood Trend journal tab, domain calculations,
 | 📚 Documentation gaps                      |     0 |
 | ✅ Positive feedback                       |     4 |
 | 🚨 Critical blockers                       |     0 |
-| 💭 Questions for discussion                |     1 |
-| **Total**                                  |     7 |
+| 💭 Questions for discussion                |     0 |
+| **Total**                                  |     6 |
 
 ## Findings
 
 ### [SEC-001]
 
-**Issue:** On desktop, Mood Trend period detail keeps `_contentRevealed` after the selected entry is made private again. `JournalScreen` resets reveal state from the entry watch through `_rememberViewedEntry`. `MoodTrend` updates reveal state only when a list row is opened, and `_togglePeriodPrivacy` does not refresh `_revealEntryId` / `_revealEntryPrivate`. After Show Content, Make Public, then Make Private, the subject and text can remain visible.
+**Issue:** On desktop, Mood Trend period detail keeps `_contentRevealed` after the selected entry is made private again. `JournalScreen` resets reveal state from the entry watch through `_rememberViewedEntry`. `MoodTrend` updates reveal state only when a list row is opened or the selected id is reconciled, and `_togglePeriodPrivacy` does not refresh `_revealEntryId` / `_revealEntryPrivate`. After Show Content, Make Public, then Make Private, the subject and text can remain visible.
 
 **Suggestion:** Reconcile reveal state whenever `entries` changes, matching the journal detail pane:
 
@@ -115,11 +115,29 @@ Also call `_rememberViewedEntry` for the auto-selected first period entry in `_s
 
 ### [CLN-007]
 
-**Issue:** The phone mock-up keeps the pinned mood-swatch axis for 30 days, 90 days, and 1 year. Implementation pins that axis only when the chart scrolls. The 90-day phone chart draws numeric y labels instead.
+**Status:** Complete
 
-**Suggestion:** Pin `_phoneMoodYAxis` for every phone range. Keep horizontal scroll only for 30 days and 1 year.
+**Issue:** The phone mock-up keeps the pinned mood-swatch axis for 30 days, 90 days, and 1 year. Implementation pinned that axis only when the chart scrolls. The 90-day phone chart drew numeric y labels instead.
 
-**Why:** The 90-day phone mock-up still shows the color-and-number axis, and issue #89 asks the phone layout to match `mood-trend.html`.
+**Recheck:** Phone charts now pass `pinYAxis: true` and `_phoneMoodYAxis` for every range. Scroll stays limited to 30 days and 1 year. The 90-day phone test asserts five chart-axis swatches and a zero horizontal scroll extent.
+
+**Why:** The 90-day phone chart now keeps the color-and-number axis from `mood-trend.html`.
+
+### [CLN-008]
+
+**Issue:** After the phone chart pins a custom mood axis, `TimeChart` sets the plot left margin to `0`. A 16px mood point is centered on its date, so a weekly point that sits on `axisStart` is drawn 8px into the 30px axis column. Weekly ranges can place that first Sunday on `axisStart`, and the phone 90-day chart shows that left edge without scrolling. The phone mock-up keeps a 12px plot inset beside the pinned axis (`noYAxis` in `shared.js`).
+
+**Suggestion:** Keep the unlabeled 12px plot inset when the y-axis is pinned, matching the mock-up:
+
+```dart
+plotMarginLeft: widget.pinnedYAxis != null
+    ? kTimeChartPlotMarginLeftUnlabeled
+    : null,
+```
+
+Add a phone 90-day test that a weekly point on `axisStart` stays to the right of the pinned mood swatches.
+
+**Why:** Issue #89 asks the phone layout to match `mood-trend.html`. The first weekly swatch should stay on the plot, clear of the axis numbers.
 
 ### [POS-001]
 
@@ -159,7 +177,7 @@ Also call `_rememberViewedEntry` for the auto-selected first period entry in `_s
 
 **Issue:** Mock-up mood points are 16×16. `TimeChart._positionedPoint` always gave the point child an 8×8 box (`kTimeChartDefaultPointRadius * 2`). `_ChartMoodPoint` asked for 16×16, but the tight 8×8 constraints shrank it.
 
-**Recheck:** `TimeChart` now takes `pointSize`, Mood Trend passes `kTimeChartMoodPointSize` (16), and `_positionedPoint` lays the child out in that box. `_ChartMoodPoint` is 16×16. Default charts still use the 8×8 circle. `time_chart_test.dart` asserts the custom layout box. Mood trend, domain, and time chart tests passed.
+**Recheck:** `TimeChart` now takes `pointSize`, Mood Trend passes `kTimeChartMoodPointSize` (16), and `_positionedPoint` lays the child out in that box. Default charts still use the 8×8 circle. `time_chart_test.dart` asserts the custom layout box. Mood trend, domain, and time chart tests passed.
 
 **Why:** Points can now match the mock-up swatch and show the mood number at the intended size.
 
@@ -169,7 +187,7 @@ Also call `_rememberViewedEntry` for the auto-selected first period entry in `_s
 
 **Issue:** `moodTrendChartTicks` missed the mock-up x labels, could collapse the 30-day axis to a single tomorrow label, and could place month ticks before `axisStart`.
 
-**Recheck:** For 14 Nov 2026, 30-day ticks are `Oct 18`, `Oct 25`, `Nov 1`, `Nov 8`, `Nov 14`. Year-end 30-day ticks include today. 90-day ticks stay on or after `rangeStart`. 1-year ticks are `Dec`, `Feb`, `Apr`, `Jun`, `Aug`, `Oct`. A scan of 400 clocks found no empty tick lists and no ticks outside the axis. Tick tests cover those cases.
+**Recheck:** For 14 Nov 2026, 30-day ticks are `Oct 18`, `Oct 25`, `Nov 1`, `Nov 8`, `Nov 14`. Year-end 30-day ticks include today. 90-day ticks stay on or after `rangeStart`. 1-year ticks are `Dec`, `Feb`, `Apr`, `Jun`, `Aug`, `Oct`. Tick tests cover those cases.
 
 Desktop 90-day now labels `rangeStart` (`Aug 17` on that clock). The mock-up’s first 90-day tick is `Aug 16`, and the mock-up title also says `Aug 16 – Nov 14`. The implemented 90-day window is 90 inclusive local days, so `rangeStart` is `Aug 17`. That one-day mock-up difference is outside this blocker’s collapsed and off-axis tick defect.
 
@@ -197,8 +215,10 @@ Desktop 90-day now labels `rangeStart` (`Aug 17` on that clock). The mock-up’s
 
 ### [QST-001]
 
+**Status:** Complete
+
 **Issue:** Requirements say the 30-day and 1-year phone charts scroll with the mood axis pinned. The phone mock-up also pins that axis on the 90-day chart, which does not scroll.
 
-**Suggestion:** Confirm whether 90-day phone should keep the pinned mood swatches from `docs/ui-mockups/phone/mood-trend.html`, or numeric labels as currently implemented.
+**Recheck:** Phone 90-day now pins `_phoneMoodYAxis` and does not scroll. That matches `docs/ui-mockups/phone/mood-trend.html`.
 
-**Why:** The written pin rule and the mock-up differ for the non-scrolling range. The implementation followed the scroll rule only.
+**Why:** The later pin change answers the earlier question in favor of the mock-up.
