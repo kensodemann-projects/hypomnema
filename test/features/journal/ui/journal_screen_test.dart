@@ -2487,9 +2487,9 @@ void main() {
         Theme.of(tester.element(pill)).textTheme.labelLarge,
       );
       expect(find.text('Entries'), findsOneWidget);
+      expect(find.text('Mood'), findsOneWidget);
       expect(find.text('Goal'), findsOneWidget);
       expect(find.text('Journaling Goal'), findsNothing);
-      expect(find.text('Mood'), findsNothing);
       expect(find.text('Mood Trend'), findsNothing);
       expect(find.text(_emptyTitle), findsOneWidget);
     },
@@ -2522,11 +2522,46 @@ void main() {
       );
       expect(label.style?.color, colors.success);
       expect(find.text('Entries'), findsOneWidget);
+      expect(find.text('Mood Trend'), findsOneWidget);
       expect(find.text('Journaling Goal'), findsOneWidget);
       expect(find.text('Goal'), findsNothing);
-      expect(find.text('Mood Trend'), findsNothing);
+      expect(find.text('Mood'), findsNothing);
       expect(find.text('Early run'), findsWidgets);
       expect(find.byKey(_writeKey), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Given a seeded journal on phone, when the Mood tab is selected, then the mood trend chart appears',
+    (tester) async {
+      await _pumpJournalScreen(
+        tester,
+        size: _phone,
+        repository: _seededJournal(),
+        clock: () => _goalNow,
+      );
+
+      await tester.tap(find.byKey(const Key('journal-tab-mood')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('mood-trend-chart')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'Given a seeded journal on desktop, when the Mood Trend tab is selected, then the mood trend chart appears',
+    (tester) async {
+      await _pumpJournalScreen(
+        tester,
+        size: _desktop,
+        repository: _seededJournal(),
+        clock: () => _goalNow,
+      );
+
+      await tester.tap(find.byKey(const Key('journal-tab-mood')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('mood-trend-chart')), findsOneWidget);
     },
   );
 
@@ -2580,6 +2615,7 @@ void main() {
     final form = desktop ? 'desktop' : 'phone';
     final size = desktop ? _desktop : _phone;
     final goalLabel = desktop ? 'Journaling Goal' : 'Goal';
+    final moodLabel = desktop ? 'Mood Trend' : 'Mood';
 
     testWidgets(
       'Given the $form journal pill, when it is tapped, then the Goal tab reports selected',
@@ -2601,6 +2637,12 @@ void main() {
         );
         _expectJournalTab(
           tester,
+          tabKey: const Key('journal-tab-mood'),
+          label: moodLabel,
+          selected: Tristate.isFalse,
+        );
+        _expectJournalTab(
+          tester,
           tabKey: const Key('journal-tab-goal'),
           label: goalLabel,
           selected: Tristate.isFalse,
@@ -2619,6 +2661,12 @@ void main() {
           tester,
           tabKey: const Key('journal-tab-entries'),
           label: 'Entries',
+          selected: Tristate.isFalse,
+        );
+        _expectJournalTab(
+          tester,
+          tabKey: const Key('journal-tab-mood'),
+          label: moodLabel,
           selected: Tristate.isFalse,
         );
 

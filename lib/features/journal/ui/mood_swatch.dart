@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-enum MoodSwatchSize { regular, large }
+enum MoodSwatchSize { regular, large, chartPoint, chartAxis }
 
 class MoodSwatch extends StatelessWidget {
   MoodSwatch({
@@ -32,6 +32,8 @@ class MoodSwatch extends StatelessWidget {
     final (side, radius, fontSize) = switch (size) {
       MoodSwatchSize.regular => (28.0, 7.0, 15.0),
       MoodSwatchSize.large => (48.0, 12.0, 22.0),
+      MoodSwatchSize.chartPoint => (16.0, 4.0, 10.0),
+      MoodSwatchSize.chartAxis => (18.0, 5.0, 10.0),
     };
     final dark = Theme.of(context).brightness == Brightness.dark;
 
