@@ -15,8 +15,8 @@ Mock-ups are in [docs/ui-mockups](docs/ui-mockups). Open `desktop/index.html` or
 | 1 | App shell, sign-in, and sign-out | — | Feature | Complete |
 | 2 | Journal entries | 1 | Feature | Complete |
 | 3 | Release planning | 1 | Feature | Complete |
-| 4 | Journaling goal and dashboard | 2 | Feature | In Progress |
-| 5 | Mood trend | 2 | Task | |
+| 4 | Journaling goal and dashboard | 2 | Feature | Complete |
+| 5 | Mood trend | 2 | Task | Complete |
 | 6 | Frequency goals | 4 | Feature | |
 | 7 | Editing goals | 6 | Feature | |
 | 8 | Accumulation goals | 6 | Feature | |
@@ -108,7 +108,7 @@ Each shared piece is built with the first feature that needs it, and later featu
 
 ### 4. Journaling goal and dashboard
 
-**Status:** In Progress
+**Status:** Complete
 
 **Intent:** I want every user to get a once-per-day journaling goal on first sign-in, see its progress as the first panel on a dashboard, and change its count and period on the Journaling Goal page with the history rules for interrupted periods, so that journaling becomes a habit I can track (§3.3, §6.5, §7.1).
 
@@ -128,6 +128,8 @@ Each shared piece is built with the first feature that needs it, and later featu
 - Revisit using `provider` for dependency injection when the goals repository is created. The journal repository is still passed through constructors.
 
 ### 5. Mood trend
+
+**Status:** Complete
 
 **Intent:** I want a mood trend chart with 30-day, 90-day, and one-year ranges that plots daily or weekly average moods in their colors on a calendar-time axis, with gaps and line breaks after 7 or more empty days, so that I can see how my mood changes over time (§6.2, §7.3).
 

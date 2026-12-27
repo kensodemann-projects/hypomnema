@@ -2,7 +2,9 @@
 
 ## Prerequisites
 
-Install the [Flutter SDK](https://docs.flutter.dev/get-started/install). This app requires the Dart SDK constraint in `pubspec.yaml` (`^3.13.7`). `material_ui` requires Flutter `3.47.0` or newer.
+Install the [Flutter SDK](https://docs.flutter.dev/get-started/install). This app requires the Dart SDK constraint in `pubspec.yaml` (`^3.14.4`). CI pins Flutter `3.50.4`, which bundles that Dart SDK. `material_ui` requires Flutter `3.47.0` or newer.
+
+`make test` and `make check` run the Firestore emulator through the Firebase CLI pinned in `test/rules/`. That CLI requires Java 25. CI uses Node 26; `@firebase/rules-unit-testing` 6.0.0 requires Node `>=24.12.0`, and `firebase-admin` 14 requires Node 22 or newer.
 
 Check the toolchain before starting:
 
@@ -149,4 +151,4 @@ Follow the loop in [kensodemann/my-skills](https://github.com/kensodemann/my-ski
 6. **review-pull-request** writes `REVIEW.md` and does not post on the pull request.
 7. The human addresses that feedback with ordinary prompts. No skill owns that turn.
 
-**create-tests** and **update-deps** stay outside that loop. **create-tests** in that repository covers Vitest tests for behavior already in the codebase. **update-deps** takes patch and minor npm and pnpm updates. In this repository, tests are `flutter test` and dependencies are Dart packages.
+**create-tests** and **update-deps** stay outside that loop. **create-tests** in that repository covers Vitest tests for behavior already in the codebase. This repository's **update-deps** skill lives at `.grok/skills/update-deps`. It takes patch and minor updates for hosted packages in `pubspec.yaml`, a same-major Dart SDK constraint bump, and npm packages in `scripts/` and `test/rules/`. It leaves major upgrades unapplied and writes `update-report.md`.
