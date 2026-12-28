@@ -266,6 +266,94 @@ void _expectDetailMood(
   }
 }
 
+Finder _journalTabBar() {
+  return find.byElementPredicate((element) {
+    if (element.widget is! DecoratedBox) {
+      return false;
+    }
+    var hasEntries = false;
+    var hasMood = false;
+    var hasGoal = false;
+    void visit(Element child) {
+      final key = child.widget.key;
+      if (key == const Key('journal-tab-entries')) {
+        hasEntries = true;
+      } else if (key == const Key('journal-tab-mood')) {
+        hasMood = true;
+      } else if (key == const Key('journal-tab-goal')) {
+        hasGoal = true;
+      }
+      child.visitChildren(visit);
+    }
+
+    element.visitChildren(visit);
+    return hasEntries && hasMood && hasGoal;
+  });
+}
+
+BorderSide _journalTabUnderline(WidgetTester tester, Key tabKey) {
+  final box = tester.widget<DecoratedBox>(
+    find.descendant(
+      of: find.byKey(tabKey),
+      matching: find.byType(DecoratedBox),
+    ),
+  );
+  return (box.decoration as BoxDecoration).border!.bottom;
+}
+
+void _expectDesktopJournalTabBar(
+  WidgetTester tester, {
+  required Key selectedTab,
+}) {
+  final bar = tester.getRect(_journalTabBar());
+  final screen = tester.getSize(find.byType(JournalScreen));
+  expect(bar.width, screen.width);
+  expect(
+    tester.getTopLeft(find.byKey(const Key('journal-tab-entries'))).dx,
+    bar.left + 20,
+  );
+  expect(bar.right - bar.left, bar.width);
+
+  expect(find.text('Entries'), findsOneWidget);
+  expect(find.text('Mood Trend'), findsOneWidget);
+  expect(find.text('Journaling Goal'), findsOneWidget);
+  expect(
+    find.descendant(
+      of: find.byKey(const Key('journal-tab-entries')),
+      matching: find.byIcon(Icons.list),
+    ),
+    findsOneWidget,
+  );
+  expect(
+    find.descendant(
+      of: find.byKey(const Key('journal-tab-mood')),
+      matching: find.byIcon(Icons.show_chart),
+    ),
+    findsOneWidget,
+  );
+  expect(
+    find.descendant(
+      of: find.byKey(const Key('journal-tab-goal')),
+      matching: find.byIcon(Icons.flag),
+    ),
+    findsOneWidget,
+  );
+
+  final scheme = Theme.of(tester.element(_journalTabBar())).colorScheme;
+  for (final tabKey in [
+    const Key('journal-tab-entries'),
+    const Key('journal-tab-mood'),
+    const Key('journal-tab-goal'),
+  ]) {
+    final underline = _journalTabUnderline(tester, tabKey);
+    expect(underline.width, 3);
+    expect(
+      underline.color,
+      tabKey == selectedTab ? scheme.primary : Colors.transparent,
+    );
+  }
+}
+
 void _expectJournalTab(
   WidgetTester tester, {
   required Key tabKey,
@@ -2492,6 +2580,67 @@ void main() {
       expect(find.text('Journaling Goal'), findsNothing);
       expect(find.text('Mood Trend'), findsNothing);
       expect(find.text(_emptyTitle), findsOneWidget);
+    },
+  );
+
+  for (final theme in [AppTheme.light, AppTheme.dark]) {
+    testWidgets(
+      'Given a ${theme.brightness.name} desktop journal, when each tab is selected, then the tab bar spans the content width and the tabs stay left-justified',
+      (tester) async {
+        await _pumpJournalScreen(
+          tester,
+          size: _desktop,
+          theme: theme,
+          repository: _seededJournal(),
+          goal: _dayGoal(),
+          clock: () => _goalNow,
+        );
+
+        _expectDesktopJournalTabBar(
+          tester,
+          selectedTab: const Key('journal-tab-entries'),
+        );
+
+        await tester.tap(find.byKey(const Key('journal-tab-mood')));
+        await tester.pumpAndSettle();
+        _expectDesktopJournalTabBar(
+          tester,
+          selectedTab: const Key('journal-tab-mood'),
+        );
+
+        await tester.tap(find.byKey(const Key('journal-tab-goal')));
+        await tester.pumpAndSettle();
+        _expectDesktopJournalTabBar(
+          tester,
+          selectedTab: const Key('journal-tab-goal'),
+        );
+      },
+    );
+  }
+
+  testWidgets(
+    'Given a phone journal, when the screen builds, then the tabs still share the bar equally',
+    (tester) async {
+      await _pumpJournalScreen(
+        tester,
+        size: _phone,
+        repository: _seededJournal(),
+      );
+
+      expect(find.text('Entries'), findsOneWidget);
+      expect(find.text('Mood'), findsOneWidget);
+      expect(find.text('Goal'), findsOneWidget);
+
+      final bar = tester.getRect(_journalTabBar());
+      final entries = tester.getSize(
+        find.byKey(const Key('journal-tab-entries')),
+      );
+      final mood = tester.getSize(find.byKey(const Key('journal-tab-mood')));
+      final goal = tester.getSize(find.byKey(const Key('journal-tab-goal')));
+      expect(bar.width, tester.getSize(find.byType(JournalScreen)).width);
+      expect(entries.width, mood.width);
+      expect(mood.width, goal.width);
+      expect(entries.width + mood.width + goal.width, bar.width);
     },
   );
 
