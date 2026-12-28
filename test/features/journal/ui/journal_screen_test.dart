@@ -282,11 +282,14 @@ void _expectDesktopJournalTabBar(
 }) {
   final bar = tester.getRect(find.byKey(const Key('journal-tabs')));
   final screen = tester.getSize(find.byType(JournalScreen));
+  final entries = tester.getRect(find.byKey(const Key('journal-tab-entries')));
+  final mood = tester.getRect(find.byKey(const Key('journal-tab-mood')));
+  final goal = tester.getRect(find.byKey(const Key('journal-tab-goal')));
   expect(bar.width, screen.width);
-  expect(
-    tester.getTopLeft(find.byKey(const Key('journal-tab-entries'))).dx,
-    bar.left + 20,
-  );
+  expect(entries.left, bar.left + 20);
+  expect(mood.left, entries.right);
+  expect(goal.left, mood.right);
+  expect(goal.right, lessThan(bar.right - 20));
 
   expect(find.text('Entries'), findsOneWidget);
   expect(find.text('Mood Trend'), findsOneWidget);
