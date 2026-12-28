@@ -549,6 +549,7 @@ class _JournalScreenState extends State<JournalScreen> {
       children: children,
     );
     return DecoratedBox(
+      key: const Key('journal-tabs'),
       decoration: BoxDecoration(
         color: scheme.surface,
         border: Border(

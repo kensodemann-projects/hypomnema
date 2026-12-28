@@ -13,12 +13,12 @@ Reviewed the resulting diff for stretching the desktop Journal tab bar so it spa
 | ------------------------------------------ | ----: |
 | 🔒 Security concerns (immediate attention) |     0 |
 | ⚡ Performance issues/optimizations        |     0 |
-| 🧹 Code cleanup and maintainability        |     2 |
+| 🧹 Code cleanup and maintainability        |     1 |
 | 📚 Documentation gaps                      |     0 |
 | ✅ Positive feedback                       |     3 |
 | 🚨 Critical blockers                       |     0 |
 | 💭 Questions for discussion                |     0 |
-| **Total**                                  |     5 |
+| **Total**                                  |     4 |
 
 ## Findings
 
@@ -43,6 +43,8 @@ expect(
 **Why:** A tautological expectation makes the helper look stricter than it is and can hide a missing check later.
 
 [CLN-002]
+
+**Status:** Complete
 
 **Issue:** `_journalTabBar` finds the bar by walking every `DecoratedBox` and looking for the three tab keys. The desktop header already uses `Key('journal-header')`, and the tab bar itself has no key.
 

@@ -266,31 +266,6 @@ void _expectDetailMood(
   }
 }
 
-Finder _journalTabBar() {
-  return find.byElementPredicate((element) {
-    if (element.widget is! DecoratedBox) {
-      return false;
-    }
-    var hasEntries = false;
-    var hasMood = false;
-    var hasGoal = false;
-    void visit(Element child) {
-      final key = child.widget.key;
-      if (key == const Key('journal-tab-entries')) {
-        hasEntries = true;
-      } else if (key == const Key('journal-tab-mood')) {
-        hasMood = true;
-      } else if (key == const Key('journal-tab-goal')) {
-        hasGoal = true;
-      }
-      child.visitChildren(visit);
-    }
-
-    element.visitChildren(visit);
-    return hasEntries && hasMood && hasGoal;
-  });
-}
-
 BorderSide _journalTabUnderline(WidgetTester tester, Key tabKey) {
   final box = tester.widget<DecoratedBox>(
     find.descendant(
@@ -305,7 +280,7 @@ void _expectDesktopJournalTabBar(
   WidgetTester tester, {
   required Key selectedTab,
 }) {
-  final bar = tester.getRect(_journalTabBar());
+  final bar = tester.getRect(find.byKey(const Key('journal-tabs')));
   final screen = tester.getSize(find.byType(JournalScreen));
   expect(bar.width, screen.width);
   expect(
@@ -338,7 +313,8 @@ void _expectDesktopJournalTabBar(
     findsOneWidget,
   );
 
-  final scheme = Theme.of(tester.element(_journalTabBar())).colorScheme;
+  final scheme = Theme.of(tester.element(find.byKey(const Key('journal-tabs'))))
+      .colorScheme;
   for (final tabKey in [
     const Key('journal-tab-entries'),
     const Key('journal-tab-mood'),
@@ -2630,7 +2606,7 @@ void main() {
       expect(find.text('Mood'), findsOneWidget);
       expect(find.text('Goal'), findsOneWidget);
 
-      final bar = tester.getRect(_journalTabBar());
+      final bar = tester.getRect(find.byKey(const Key('journal-tabs')));
       final entries = tester.getSize(
         find.byKey(const Key('journal-tab-entries')),
       );
