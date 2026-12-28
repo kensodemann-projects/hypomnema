@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.3.1] - 2026-12-28
+
+### Fixed
+- Stretch the phone Mood summary cards to one shared height and center each card's content, so Avg mood, Entries, and Days or Weeks line up.
+- Stretch the desktop Journal tab bar across the content area, with Entries, Mood Trend, and Journaling Goal left-justified.
+
 ## [0.3.0] - 2026-12-27
 
 ### Added
