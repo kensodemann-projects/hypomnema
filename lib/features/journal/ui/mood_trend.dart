@@ -679,60 +679,66 @@ class _MoodTrendState extends State<MoodTrend> {
   Widget _phoneSummaryRow(BuildContext context, MoodTrendResult trend) {
     final summary = trend.summary;
     final theme = Theme.of(context);
-    return Row(
-      children: [
-        Expanded(
-          child: _trendCard(
-            context,
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              children: [
-                MoodSwatch(
-                  mood: summary.averageMood,
-                  size: MoodSwatchSize.large,
-                ),
-                const SizedBox(height: 6),
-                Text('Avg mood', style: theme.textTheme.labelMedium),
-              ],
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: _trendCard(
+              context,
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  MoodSwatch(
+                    mood: summary.averageMood,
+                    size: MoodSwatchSize.large,
+                  ),
+                  const SizedBox(height: 6),
+                  Text('Avg mood', style: theme.textTheme.labelMedium),
+                ],
+              ),
             ),
           ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _trendCard(
-            context,
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              children: [
-                Text(
-                  '${summary.entryCount}',
-                  style: theme.textTheme.titleLarge,
-                ),
-                Text('Entries', style: theme.textTheme.labelMedium),
-              ],
+          const SizedBox(width: 8),
+          Expanded(
+            child: _trendCard(
+              context,
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    '${summary.entryCount}',
+                    style: theme.textTheme.titleLarge,
+                  ),
+                  Text('Entries', style: theme.textTheme.labelMedium),
+                ],
+              ),
             ),
           ),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: _trendCard(
-            context,
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              children: [
-                Text(
-                  '${summary.periodsWithEntry}',
-                  style: theme.textTheme.titleLarge,
-                ),
-                Text(
-                  _range.usesWeeklyPoints ? 'Weeks' : 'Days',
-                  style: theme.textTheme.labelMedium,
-                ),
-              ],
+          const SizedBox(width: 8),
+          Expanded(
+            child: _trendCard(
+              context,
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    '${summary.periodsWithEntry}',
+                    style: theme.textTheme.titleLarge,
+                  ),
+                  Text(
+                    _range.usesWeeklyPoints ? 'Weeks' : 'Days',
+                    style: theme.textTheme.labelMedium,
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 

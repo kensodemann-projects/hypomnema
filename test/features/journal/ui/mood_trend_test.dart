@@ -67,6 +67,32 @@ List<String> _tickLabels({
   ).map((tick) => tick.label).toList();
 }
 
+Finder _phoneSummaryCard(String label) {
+  return find
+      .ancestor(of: find.text(label), matching: find.byType(DecoratedBox))
+      .first;
+}
+
+Rect _phoneSummaryContentRect(WidgetTester tester, Finder card) {
+  final content = find.descendant(
+    of: card,
+    matching: find.byWidgetPredicate(
+      (widget) => widget is MoodSwatch || widget is Text,
+    ),
+  );
+  var rect = tester.getRect(content.at(0));
+  for (var index = 1; index < content.evaluate().length; index++) {
+    rect = rect.expandToInclude(tester.getRect(content.at(index)));
+  }
+  return rect;
+}
+
+String _phoneRangeButton(MoodTrendRange range) => switch (range) {
+  MoodTrendRange.days30 => '30 days',
+  MoodTrendRange.days90 => '90 days',
+  MoodTrendRange.year1 => '1 year',
+};
+
 void main() {
   testWidgets(
     'Given populated entries on phone, when the mood trend builds, then summaries, chart, and notes appear',
@@ -82,6 +108,92 @@ void main() {
       expect(find.text('Private entries are included.'), findsOneWidget);
     },
   );
+
+  for (final theme in [AppTheme.light, AppTheme.dark]) {
+    for (final range in MoodTrendRange.values) {
+      final periodLabel = range.usesWeeklyPoints ? 'Weeks' : 'Days';
+      testWidgets(
+        'Given populated entries on a ${theme.brightness.name} phone, when ${_phoneRangeButton(range)} is selected, then the summary cards share one height',
+        (tester) async {
+          await _pumpMoodTrend(
+            tester,
+            size: _phone,
+            entries: _trendEntries(),
+            theme: theme,
+          );
+
+          if (range != MoodTrendRange.days30) {
+            await tester.tap(find.text(_phoneRangeButton(range)));
+            await tester.pumpAndSettle();
+          }
+
+          final summary = computeMoodTrend(
+            entries: _trendEntries(),
+            now: _now,
+            range: range,
+          ).summary;
+          final avgCard = _phoneSummaryCard('Avg mood');
+          final entriesCard = _phoneSummaryCard('Entries');
+          final periodCard = _phoneSummaryCard(periodLabel);
+
+          expect(find.text('Avg mood'), findsOneWidget);
+          expect(find.text('Entries'), findsOneWidget);
+          expect(find.text(periodLabel), findsOneWidget);
+          expect(
+            find.descendant(
+              of: avgCard,
+              matching: find.byWidgetPredicate(
+                (widget) =>
+                    widget is MoodSwatch && widget.size == MoodSwatchSize.large,
+              ),
+            ),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(
+              of: entriesCard,
+              matching: find.text('${summary.entryCount}'),
+            ),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(
+              of: periodCard,
+              matching: find.text('${summary.periodsWithEntry}'),
+            ),
+            findsOneWidget,
+          );
+
+          final avgSize = tester.getSize(avgCard);
+          final entriesSize = tester.getSize(entriesCard);
+          final periodSize = tester.getSize(periodCard);
+          expect(entriesSize.height, avgSize.height);
+          expect(periodSize.height, avgSize.height);
+          expect(entriesSize.width, avgSize.width);
+          expect(periodSize.width, avgSize.width);
+
+          final avgRect = tester.getRect(avgCard);
+          final entriesRect = tester.getRect(entriesCard);
+          final periodRect = tester.getRect(periodCard);
+          expect(entriesRect.left - avgRect.right, 8);
+          expect(periodRect.left - entriesRect.right, 8);
+
+          expect(
+            _phoneSummaryContentRect(tester, avgCard).center.dy,
+            closeTo(avgRect.center.dy, 0.5),
+          );
+          expect(
+            _phoneSummaryContentRect(tester, entriesCard).center.dy,
+            closeTo(entriesRect.center.dy, 0.5),
+          );
+          expect(
+            _phoneSummaryContentRect(tester, periodCard).center.dy,
+            closeTo(periodRect.center.dy, 0.5),
+          );
+        },
+      );
+    }
+  }
 
   testWidgets(
     'Given populated entries on desktop, when the mood trend builds, then desktop summary labels and chart title appear',
