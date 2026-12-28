@@ -292,6 +292,7 @@ class _JournalScreenState extends State<JournalScreen> {
 
   Widget _desktopLayout(BuildContext context, ColorScheme scheme) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _desktopHeader(context, scheme),
         _desktopTabs(context, scheme),
@@ -548,6 +549,7 @@ class _JournalScreenState extends State<JournalScreen> {
       children: children,
     );
     return DecoratedBox(
+      key: const Key('journal-tabs'),
       decoration: BoxDecoration(
         color: scheme.surface,
         border: Border(
