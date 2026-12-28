@@ -312,7 +312,6 @@ void _expectDesktopJournalTabBar(
     tester.getTopLeft(find.byKey(const Key('journal-tab-entries'))).dx,
     bar.left + 20,
   );
-  expect(bar.right - bar.left, bar.width);
 
   expect(find.text('Entries'), findsOneWidget);
   expect(find.text('Mood Trend'), findsOneWidget);

@@ -13,16 +13,18 @@ Reviewed the resulting diff for stretching the desktop Journal tab bar so it spa
 | ------------------------------------------ | ----: |
 | 🔒 Security concerns (immediate attention) |     0 |
 | ⚡ Performance issues/optimizations        |     0 |
-| 🧹 Code cleanup and maintainability        |     3 |
+| 🧹 Code cleanup and maintainability        |     2 |
 | 📚 Documentation gaps                      |     0 |
 | ✅ Positive feedback                       |     3 |
 | 🚨 Critical blockers                       |     0 |
 | 💭 Questions for discussion                |     0 |
-| **Total**                                  |     6 |
+| **Total**                                  |     5 |
 
 ## Findings
 
 [CLN-001]
+
+**Status:** Complete
 
 **Issue:** `_expectDesktopJournalTabBar` asserts `expect(bar.right - bar.left, bar.width)`. A `Rect`'s width is already `right - left`, so this check always passes and does not add coverage for the bar's bottom edge.
 
