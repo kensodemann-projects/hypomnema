@@ -291,9 +291,6 @@ void _expectDesktopJournalTabBar(
   expect(goal.left, mood.right);
   expect(goal.right, lessThan(bar.right - 20));
 
-  expect(find.text('Entries'), findsOneWidget);
-  expect(find.text('Mood Trend'), findsOneWidget);
-  expect(find.text('Journaling Goal'), findsOneWidget);
   expect(
     find.descendant(
       of: find.byKey(const Key('journal-tab-entries')),
@@ -312,6 +309,27 @@ void _expectDesktopJournalTabBar(
     find.descendant(
       of: find.byKey(const Key('journal-tab-goal')),
       matching: find.byIcon(Icons.flag),
+    ),
+    findsOneWidget,
+  );
+  expect(
+    find.descendant(
+      of: find.byKey(const Key('journal-tab-entries')),
+      matching: find.text('Entries'),
+    ),
+    findsOneWidget,
+  );
+  expect(
+    find.descendant(
+      of: find.byKey(const Key('journal-tab-mood')),
+      matching: find.text('Mood Trend'),
+    ),
+    findsOneWidget,
+  );
+  expect(
+    find.descendant(
+      of: find.byKey(const Key('journal-tab-goal')),
+      matching: find.text('Journaling Goal'),
     ),
     findsOneWidget,
   );
