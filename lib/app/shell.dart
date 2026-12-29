@@ -1,11 +1,11 @@
 import 'package:hypomnema/app/dashboard_screen.dart';
 import 'package:hypomnema/core/constants/layout.dart';
 import 'package:hypomnema/features/auth/data/auth_service.dart';
-import 'package:provider/provider.dart';
 import 'package:hypomnema/features/goals/domain/journaling_goal.dart';
 import 'package:hypomnema/features/journal/ui/journal_screen.dart';
 import 'package:hypomnema/shared/ui/confirmation_dialog.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 class _NavDestination {
   const _NavDestination({

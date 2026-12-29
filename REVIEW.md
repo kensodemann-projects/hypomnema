@@ -6,7 +6,7 @@ Scope: resulting diff against `main`, excluding root `PLAN.md`
 
 ## Summary
 
-This review covers the provider migration that publishes `AuthService`, `JournalEntryRepository`, `PromptRepository`, and `GoalRepository` from `AppServices`, then reads those instances from the auth gate, login, shell, dashboard, and journal. The composition root is in good shape: Firebase implementations stay in `main`, constructor passing of the four services is gone from the named screens, and widget tests mostly receive the same fakes through `TestAppServices`. Request changes. Journal and dashboard watches subscribe with `context.read` inside `didChangeDependencies`, so they never listen to the repository provider. Combined with `TestAppServices` allocating default fakes in `build`, a rebuild can leave a screen watching one repository while writes go to another. Restore a real subscription, keep default test fakes stable across rebuilds, and add coverage for repository replacement.
+This review covers the provider migration that publishes `AuthService`, `JournalEntryRepository`, `PromptRepository`, and `GoalRepository` from `AppServices`, then reads those instances from the auth gate, login, shell, dashboard, and journal. The composition root is in good shape: Firebase implementations stay in `main`, constructor passing of the four services is gone from the named screens, and widget tests mostly receive the same fakes through `TestAppServices`. Request changes. CLN-001 is complete: `shell.dart` and `login_screen.dart` now put `provider` after `material_ui`, matching the other migrated files. Journal and dashboard watches subscribe with `context.read` inside `didChangeDependencies`, so they never listen to the repository provider. Combined with `TestAppServices` allocating default fakes in `build`, a rebuild can leave a screen watching one repository while writes go to another. Restore a real subscription, keep default test fakes stable across rebuilds, and add coverage for repository replacement.
 
 ## Finding counts
 
@@ -26,6 +26,8 @@ This review covers the provider migration that publishes `AuthService`, `Journal
 ### 🧹 Code cleanup and maintainability
 
 **[CLN-001]**
+
+**Status:** complete
 
 **Issue:** `lib/app/shell.dart` and `lib/features/auth/ui/login_screen.dart` insert `package:provider/provider.dart` in the middle of the `package:hypomnema/...` imports. The other migrated files put `provider` after `material_ui`.
 
