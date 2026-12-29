@@ -6,7 +6,7 @@ Scope: resulting diff against `main`, excluding root `PLAN.md`
 
 ## Summary
 
-This review covers the provider migration that publishes `AuthService`, `JournalEntryRepository`, `PromptRepository`, and `GoalRepository` from `AppServices`, then reads those instances from the auth gate, login, shell, dashboard, and journal. The composition root is in good shape: Firebase implementations stay in `main`, constructor passing of the four services is gone from the named screens, and widget tests mostly receive the same fakes through `TestAppServices`. Request changes. CLN-001 is complete: `shell.dart` and `login_screen.dart` now put `provider` after `material_ui`, matching the other migrated files. CLN-002 is complete: `UnusedAuthService` lives in `test/helpers/`, `TestAppServices` defaults to it, and the unused journal and dashboard auth stubs are gone. CLN-003 is complete: `_submit` is gone, and `_openEditor` saves through the repository it already reads from context. BLK-001 is complete: dashboard, journal, and phone-entry `build` methods watch `JournalEntryRepository`, rebind in `didChangeDependencies`, and replacement tests cover the dashboard panel and journal list. `TestAppServices` still allocates default fakes in `build`, so a rebuild can still install a new repository identity. Keep those default test fakes stable across rebuilds.
+This review covers the provider migration that publishes `AuthService`, `JournalEntryRepository`, `PromptRepository`, and `GoalRepository` from `AppServices`, then reads those instances from the auth gate, login, shell, dashboard, and journal. The composition root is in good shape: Firebase implementations stay in `main`, constructor passing of the four services is gone from the named screens, and widget tests mostly receive the same fakes through `TestAppServices`. Request changes. CLN-001 is complete: `shell.dart` and `login_screen.dart` now put `provider` after `material_ui`, matching the other migrated files. CLN-002 is complete: `UnusedAuthService` lives in `test/helpers/`, `TestAppServices` defaults to it, and the unused journal and dashboard auth stubs are gone. CLN-003 is complete: `_submit` is gone, and `_openEditor` saves through the repository it already reads from context. BLK-001 is complete: dashboard, journal, and phone-entry `build` methods watch `JournalEntryRepository`, rebind in `didChangeDependencies`, and replacement tests cover the dashboard panel and journal list. QST-001 is resolved: this is the first change associated with item 6, and features 7 through 12 had inaccurate statuses. BLK-002 is complete: `TestAppServices` creates omitted fakes once and reuses them across rebuilds, and a dashboard test checks that a default repository stays the same and that a later save still updates the watch.
 
 ## Finding counts
 
@@ -163,6 +163,8 @@ Apply the same subscription in `_DashboardScreenState`, `_JournalScreenState`, a
 
 **[BLK-002]**
 
+**Status:** complete
+
 **Issue:** `TestAppServices.build` creates `FakeJournalEntryRepository()`, `FakePromptRepository()`, and `FakeGoalRepository()` whenever the caller omits those arguments. `test/app/app_test.dart` does that in `_mainAppTree`. The existing test `when MainApp rebuilds with the same auth service` pumps that tree twice. Each pump installs new default fakes. Because of [BLK-001], the dashboard keeps watching the first fake. A probe that saved through the repository found after the second pump left the panel at `0 of 1`.
 
 **Suggestion:** Create omitted fakes once and reuse them for the lifetime of the helper:
@@ -200,8 +202,12 @@ Callers that need a specific fake should keep passing it, as the journal and das
 
 **[QST-001]**
 
+**Status:** resolved
+
 **Issue:** The resulting diff also updates `HIGH_LEVEL_PLAN.md`: feature 6 moves to In progress, and features 7 through 12 change from Ready for planning to Ready for development. Issue #110 asks only for provider wiring.
 
 **Suggestion:** Confirm whether that status rename belongs on this branch or on a separate planning change. If it stays, the In progress mark for feature 6 is enough to show that work has started.
 
 **Why:** Reviewers can then treat the provider diff on its own, and the plan wording change can be accepted or moved without blocking the service migration.
+
+**Resolution:** The status change belongs on this branch. This is the first change associated with item 6, and features 7 through 12 had inaccurate statuses.

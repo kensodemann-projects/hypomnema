@@ -6,7 +6,9 @@ import 'package:hypomnema/app/shell.dart';
 import 'package:hypomnema/core/constants/layout.dart';
 import 'package:hypomnema/core/theme/app_theme.dart';
 import 'package:hypomnema/features/goals/domain/journaling_goal.dart';
+import 'package:hypomnema/features/journal/data/journal_entry_repository.dart';
 import 'package:hypomnema/features/journal/domain/journal_entry.dart';
+import 'package:provider/provider.dart';
 import 'package:hypomnema/features/journal/ui/journal_editor.dart';
 import 'package:hypomnema/features/journal/ui/mood_swatch.dart';
 import 'package:material_ui/material_ui.dart';
@@ -119,6 +121,60 @@ void main() {
 
       expect(find.text('1 of 1'), findsOneWidget);
       expect(find.byKey(const Key('journaling-today')), findsOneWidget);
+      expect(find.text('No entries yet'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'Given TestAppServices rebuilds with default fakes, when an entry is saved, then the dashboard watch still updates',
+    (tester) async {
+      late VoidCallback rebuildHarness;
+      late JournalEntryRepository repositoryBefore;
+      setLogicalViewportSize(tester, _phone);
+      await tester.pumpWidget(
+        StatefulBuilder(
+          builder: (context, setState) {
+            rebuildHarness = () => setState(() {});
+            return TestAppServices(
+              child: MaterialApp(
+                theme: AppTheme.light,
+                home: Scaffold(
+                  body: DashboardScreen(
+                    goal: JournalingGoal.create(now: _saturday),
+                    goalFailed: false,
+                    onOpenJournal: () {},
+                    clock: () => _saturday,
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      );
+      await tester.pumpAndSettle();
+      repositoryBefore = tester
+          .element(find.byType(DashboardScreen))
+          .read<JournalEntryRepository>();
+      expect(find.text('0 of 1'), findsOneWidget);
+
+      rebuildHarness();
+      await tester.pump();
+
+      final repositoryAfter = tester
+          .element(find.byType(DashboardScreen))
+          .read<JournalEntryRepository>();
+      expect(identical(repositoryBefore, repositoryAfter), isTrue);
+
+      final journal = repositoryBefore as FakeJournalEntryRepository;
+      await journal.save(
+        subject: 'Morning',
+        mood: 4,
+        text: 'Hello',
+        private: false,
+      );
+      await tester.pumpAndSettle();
+
+      expect(journal.saves.length, 1);
       expect(find.text('No entries yet'), findsNothing);
     },
   );

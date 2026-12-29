@@ -10,7 +10,7 @@ import 'fake_journal_entry_repository.dart';
 import 'fake_prompt_repository.dart';
 import 'unused_auth_service.dart';
 
-class TestAppServices extends StatelessWidget {
+class TestAppServices extends StatefulWidget {
   const TestAppServices({
     this.authService,
     this.journalEntries,
@@ -27,13 +27,24 @@ class TestAppServices extends StatelessWidget {
   final Widget child;
 
   @override
+  State<TestAppServices> createState() => _TestAppServicesState();
+}
+
+class _TestAppServicesState extends State<TestAppServices> {
+  late final JournalEntryRepository _journalEntries =
+      widget.journalEntries ?? FakeJournalEntryRepository();
+  late final PromptRepository _prompts =
+      widget.prompts ?? FakePromptRepository();
+  late final GoalRepository _goals = widget.goals ?? FakeGoalRepository();
+
+  @override
   Widget build(BuildContext context) {
     return AppServices(
-      authService: authService ?? const UnusedAuthService(),
-      journalEntries: journalEntries ?? FakeJournalEntryRepository(),
-      prompts: prompts ?? FakePromptRepository(),
-      goals: goals ?? FakeGoalRepository(),
-      child: child,
+      authService: widget.authService ?? const UnusedAuthService(),
+      journalEntries: widget.journalEntries ?? _journalEntries,
+      prompts: widget.prompts ?? _prompts,
+      goals: widget.goals ?? _goals,
+      child: widget.child,
     );
   }
 }
