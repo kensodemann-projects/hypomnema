@@ -8,10 +8,11 @@ import 'package:material_ui/material_ui.dart';
 import 'fake_goal_repository.dart';
 import 'fake_journal_entry_repository.dart';
 import 'fake_prompt_repository.dart';
+import 'unused_auth_service.dart';
 
 class TestAppServices extends StatelessWidget {
   const TestAppServices({
-    required this.authService,
+    this.authService,
     this.journalEntries,
     this.prompts,
     this.goals,
@@ -19,7 +20,7 @@ class TestAppServices extends StatelessWidget {
     super.key,
   });
 
-  final AuthService authService;
+  final AuthService? authService;
   final JournalEntryRepository? journalEntries;
   final PromptRepository? prompts;
   final GoalRepository? goals;
@@ -28,7 +29,7 @@ class TestAppServices extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppServices(
-      authService: authService,
+      authService: authService ?? const UnusedAuthService(),
       journalEntries: journalEntries ?? FakeJournalEntryRepository(),
       prompts: prompts ?? FakePromptRepository(),
       goals: goals ?? FakeGoalRepository(),

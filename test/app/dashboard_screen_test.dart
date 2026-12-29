@@ -5,7 +5,6 @@ import 'package:hypomnema/app/dashboard_screen.dart';
 import 'package:hypomnema/app/shell.dart';
 import 'package:hypomnema/core/constants/layout.dart';
 import 'package:hypomnema/core/theme/app_theme.dart';
-import 'package:hypomnema/features/auth/data/auth_service.dart';
 import 'package:hypomnema/features/goals/domain/journaling_goal.dart';
 import 'package:hypomnema/features/journal/domain/journal_entry.dart';
 import 'package:hypomnema/features/journal/ui/journal_editor.dart';
@@ -16,23 +15,6 @@ import '../helpers/app_services.dart';
 import '../helpers/fake_goal_repository.dart';
 import '../helpers/fake_journal_entry_repository.dart';
 import '../helpers/viewport.dart';
-
-class _FakeAuthService implements AuthService {
-  @override
-  Stream<bool> get signedIn => const Stream.empty();
-
-  @override
-  Future<void> signInWithEmailAndPassword({
-    required String email,
-    required String password,
-  }) async {}
-
-  @override
-  Future<void> sendPasswordResetEmail({required String email}) async {}
-
-  @override
-  Future<void> signOut() async {}
-}
 
 final _saturday = DateTime(2026, 11, 14, 12);
 final _phone = Size(kDesktopLayoutMinWidth - 200, 800);
@@ -62,7 +44,6 @@ Future<void> _pumpDashboard(
   setLogicalViewportSize(tester, size);
   await tester.pumpWidget(
     TestAppServices(
-      authService: _FakeAuthService(),
       journalEntries: repository ?? FakeJournalEntryRepository(),
       child: MaterialApp(
         theme: theme ?? AppTheme.light,
@@ -325,7 +306,6 @@ void main() {
       setLogicalViewportSize(tester, _phone);
       await tester.pumpWidget(
         TestAppServices(
-          authService: _FakeAuthService(),
           journalEntries: repository,
           child: MaterialApp(
             theme: AppTheme.light,
@@ -379,7 +359,6 @@ void main() {
       setLogicalViewportSize(tester, _phone);
       await tester.pumpWidget(
         TestAppServices(
-          authService: _FakeAuthService(),
           journalEntries: entries,
           goals: goals,
           child: MaterialApp(

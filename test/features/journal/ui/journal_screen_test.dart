@@ -4,7 +4,6 @@ import 'dart:ui' show CheckedState, SemanticsAction, Tristate;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hypomnema/core/constants/layout.dart';
 import 'package:hypomnema/core/theme/app_theme.dart';
-import 'package:hypomnema/features/auth/data/auth_service.dart';
 import 'package:hypomnema/features/goals/domain/journaling_goal.dart';
 import 'package:hypomnema/features/journal/domain/journal_entry.dart';
 import 'package:hypomnema/features/journal/domain/journal_list.dart';
@@ -432,23 +431,6 @@ final _goalNow = DateTime(2026, 11, 14, 12);
 
 JournalingGoal _dayGoal() => JournalingGoal.create(now: _goalNow);
 
-class _FakeAuthService implements AuthService {
-  @override
-  Stream<bool> get signedIn => const Stream.empty();
-
-  @override
-  Future<void> signInWithEmailAndPassword({
-    required String email,
-    required String password,
-  }) async {}
-
-  @override
-  Future<void> sendPasswordResetEmail({required String email}) async {}
-
-  @override
-  Future<void> signOut() async {}
-}
-
 Future<FakeJournalEntryRepository> _pumpJournalScreen(
   WidgetTester tester, {
   required Size size,
@@ -467,7 +449,6 @@ Future<FakeJournalEntryRepository> _pumpJournalScreen(
   setLogicalViewportSize(tester, size);
   await tester.pumpWidget(
     TestAppServices(
-      authService: _FakeAuthService(),
       journalEntries: entries,
       prompts: promptRepository,
       goals: goals,
@@ -3901,7 +3882,6 @@ void main() {
       setLogicalViewportSize(tester, _phone);
       await tester.pumpWidget(
         TestAppServices(
-          authService: _FakeAuthService(),
           goals: goals,
           child: MaterialApp(
             theme: AppTheme.light,
@@ -3947,7 +3927,6 @@ void main() {
       setLogicalViewportSize(tester, _phone);
       await tester.pumpWidget(
         TestAppServices(
-          authService: _FakeAuthService(),
           goals: goals,
           child: MaterialApp(
             theme: AppTheme.light,

@@ -137,7 +137,7 @@ Future<void> pumpShell(
   setLogicalViewportSize(tester, size);
   await tester.pumpWidget(
     TestAppServices(
-      authService: authService ?? _FakeAuthService(),
+      authService: authService,
       journalEntries: journalEntries ?? FakeJournalEntryRepository(),
       goals: goals ?? FakeGoalRepository(clock: clock ?? () => _dashboardClock),
       child: MaterialApp(
@@ -847,7 +847,6 @@ void main() {
       );
       await tester.pumpWidget(
         TestAppServices(
-          authService: _FakeAuthService(),
           goals: goals,
           child: MaterialApp(
             theme: AppTheme.light,
