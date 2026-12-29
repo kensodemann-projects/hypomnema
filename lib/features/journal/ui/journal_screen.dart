@@ -104,19 +104,23 @@ class _JournalScreenState extends State<JournalScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final repository = context.read<JournalEntryRepository>();
-    if (_watchedRepository != repository) {
-      _watchedRepository = repository;
-      _subscription?.cancel();
-      _cachedEntries = null;
-      _watchFailed = false;
-      _reportedWatchError = false;
-      _contentRevealed = false;
-      _revealEntryId = null;
-      _revealEntryPrivate = false;
-      _historyPages = 1;
-      _listenEntries(repository);
+    _syncEntryWatch(context.read<JournalEntryRepository>());
+  }
+
+  void _syncEntryWatch(JournalEntryRepository repository) {
+    if (_watchedRepository == repository) {
+      return;
     }
+    _watchedRepository = repository;
+    _subscription?.cancel();
+    _cachedEntries = null;
+    _watchFailed = false;
+    _reportedWatchError = false;
+    _contentRevealed = false;
+    _revealEntryId = null;
+    _revealEntryPrivate = false;
+    _historyPages = 1;
+    _listenEntries(repository);
   }
 
   @override
@@ -1513,6 +1517,7 @@ class _JournalScreenState extends State<JournalScreen> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<JournalEntryRepository>();
     final scheme = Theme.of(context).colorScheme;
     if (desktopLayoutFor(context)) {
       return Scaffold(body: _desktopLayout(context, scheme));
@@ -1557,12 +1562,16 @@ class _PhoneEntryScreenState extends State<_PhoneEntryScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final repository = context.read<JournalEntryRepository>();
-    if (_watchedRepository != repository) {
-      _watchedRepository = repository;
-      _subscription?.cancel();
-      _listenEntries(repository);
+    _syncEntryWatch(context.read<JournalEntryRepository>());
+  }
+
+  void _syncEntryWatch(JournalEntryRepository repository) {
+    if (_watchedRepository == repository) {
+      return;
     }
+    _watchedRepository = repository;
+    _subscription?.cancel();
+    _listenEntries(repository);
   }
 
   void _listenEntries(JournalEntryRepository repository) {
@@ -1627,6 +1636,7 @@ class _PhoneEntryScreenState extends State<_PhoneEntryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<JournalEntryRepository>();
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final metrics = theme.extension<AppMetrics>()!;

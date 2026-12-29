@@ -106,6 +106,24 @@ void main() {
   );
 
   testWidgets(
+    'Given a replaced journal repository, when the dashboard rebuilds, then the panel follows the new instance',
+    (tester) async {
+      await _pumpDashboard(tester, size: _phone);
+      expect(find.text('0 of 1'), findsOneWidget);
+
+      await _pumpDashboard(
+        tester,
+        size: _phone,
+        repository: FakeJournalEntryRepository(entries: [_todayEntry()]),
+      );
+
+      expect(find.text('1 of 1'), findsOneWidget);
+      expect(find.byKey(const Key('journaling-today')), findsOneWidget);
+      expect(find.text('No entries yet'), findsNothing);
+    },
+  );
+
+  testWidgets(
     'Given a desktop width just above the layout min, when the panel builds, then it stays one column across the padded body',
     (tester) async {
       await _pumpDashboard(

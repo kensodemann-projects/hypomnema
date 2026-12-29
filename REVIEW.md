@@ -6,7 +6,7 @@ Scope: resulting diff against `main`, excluding root `PLAN.md`
 
 ## Summary
 
-This review covers the provider migration that publishes `AuthService`, `JournalEntryRepository`, `PromptRepository`, and `GoalRepository` from `AppServices`, then reads those instances from the auth gate, login, shell, dashboard, and journal. The composition root is in good shape: Firebase implementations stay in `main`, constructor passing of the four services is gone from the named screens, and widget tests mostly receive the same fakes through `TestAppServices`. Request changes. CLN-001 is complete: `shell.dart` and `login_screen.dart` now put `provider` after `material_ui`, matching the other migrated files. CLN-002 is complete: `UnusedAuthService` lives in `test/helpers/`, `TestAppServices` defaults to it, and the unused journal and dashboard auth stubs are gone. CLN-003 is complete: `_submit` is gone, and `_openEditor` saves through the repository it already reads from context. Journal and dashboard watches subscribe with `context.read` inside `didChangeDependencies`, so they never listen to the repository provider. Combined with `TestAppServices` allocating default fakes in `build`, a rebuild can leave a screen watching one repository while writes go to another. Restore a real subscription, keep default test fakes stable across rebuilds, and add coverage for repository replacement.
+This review covers the provider migration that publishes `AuthService`, `JournalEntryRepository`, `PromptRepository`, and `GoalRepository` from `AppServices`, then reads those instances from the auth gate, login, shell, dashboard, and journal. The composition root is in good shape: Firebase implementations stay in `main`, constructor passing of the four services is gone from the named screens, and widget tests mostly receive the same fakes through `TestAppServices`. Request changes. CLN-001 is complete: `shell.dart` and `login_screen.dart` now put `provider` after `material_ui`, matching the other migrated files. CLN-002 is complete: `UnusedAuthService` lives in `test/helpers/`, `TestAppServices` defaults to it, and the unused journal and dashboard auth stubs are gone. CLN-003 is complete: `_submit` is gone, and `_openEditor` saves through the repository it already reads from context. BLK-001 is complete: dashboard, journal, and phone-entry `build` methods watch `JournalEntryRepository`, rebind in `didChangeDependencies`, and replacement tests cover the dashboard panel and journal list. `TestAppServices` still allocates default fakes in `build`, so a rebuild can still install a new repository identity. Keep those default test fakes stable across rebuilds.
 
 ## Finding counts
 
@@ -119,6 +119,8 @@ Future<void> _submit({
 ### 🚨 Critical blockers
 
 **[BLK-001]**
+
+**Status:** complete
 
 **Issue:** Dashboard, journal, and phone-entry watches rebind in `didChangeDependencies` with `context.read<JournalEntryRepository>()`. `read` does not subscribe, so a later repository instance does not call `didChangeDependencies` or rebuild those states. The previous code rebound in `didUpdateWidget` when the constructor repository changed. A probe that pumped `DashboardScreen` with repository A, then repository B seeded with one entry, still showed `0 of 1`. The pull request description says watches rebind when the provided repository instance changes; that path does not run.
 

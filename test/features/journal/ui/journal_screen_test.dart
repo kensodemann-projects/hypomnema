@@ -534,6 +534,23 @@ FakeJournalEntryRepository _seededJournal() {
 
 void main() {
   testWidgets(
+    'Given a replaced journal repository, when JournalScreen rebuilds, then the list follows the new instance',
+    (tester) async {
+      await _pumpJournalScreen(tester, size: _phone);
+      expect(find.text(_emptyTitle), findsOneWidget);
+
+      await _pumpJournalScreen(
+        tester,
+        size: _phone,
+        repository: _seededJournal(),
+      );
+
+      expect(find.text(_emptyTitle), findsNothing);
+      expect(find.text('Early run'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
     'Given an empty phone journal, when Write your first entry is tapped, then the full-screen editor opens and Close returns to the empty journal',
     (tester) async {
       await _pumpJournalScreen(tester, size: _phone);

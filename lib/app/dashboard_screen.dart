@@ -64,15 +64,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final repository = context.read<JournalEntryRepository>();
-    if (_watchedRepository != repository) {
-      _watchedRepository = repository;
-      _subscription?.cancel();
-      _cachedEntries = null;
-      _watchFailed = false;
-      _reportedWatchError = false;
-      _listenEntries(repository);
+    _syncEntryWatch(context.read<JournalEntryRepository>());
+  }
+
+  void _syncEntryWatch(JournalEntryRepository repository) {
+    if (_watchedRepository == repository) {
+      return;
     }
+    _watchedRepository = repository;
+    _subscription?.cancel();
+    _cachedEntries = null;
+    _watchFailed = false;
+    _reportedWatchError = false;
+    _listenEntries(repository);
   }
 
   @override
@@ -180,6 +184,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<JournalEntryRepository>();
     if (desktopLayoutFor(context)) {
       return _desktopLayout(context);
     }
