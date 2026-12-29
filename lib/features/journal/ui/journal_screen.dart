@@ -184,21 +184,6 @@ class _JournalScreenState extends State<JournalScreen> {
     _reportWatchError();
   }
 
-  Future<void> _submit(
-    JournalEntryRepository repository, {
-    required String subject,
-    required int mood,
-    required String text,
-    required bool private,
-  }) async {
-    await repository.save(
-      subject: subject,
-      mood: mood,
-      text: text,
-      private: private,
-    );
-  }
-
   void _openEditor(BuildContext context, {JournalEntry? entry}) {
     final repository = context.read<JournalEntryRepository>();
     final prompts = context.read<PromptRepository>();
@@ -210,8 +195,7 @@ class _JournalScreenState extends State<JournalScreen> {
     }) async {
       final editing = entry;
       if (editing == null) {
-        await _submit(
-          repository,
+        await repository.save(
           subject: subject,
           mood: mood,
           text: text,
