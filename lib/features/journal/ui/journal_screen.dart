@@ -19,6 +19,7 @@ import 'package:hypomnema/features/journal/ui/mood_trend.dart';
 import 'package:hypomnema/shared/ui/empty_state.dart';
 import 'package:hypomnema/shared/ui/form_fields.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 const _emptyTitle = 'Start your journal';
 const _emptyMessage =
@@ -54,21 +55,15 @@ String _capitalizeFirstWord(String value) {
 
 class JournalScreen extends StatefulWidget {
   const JournalScreen({
-    required this.repository,
-    required this.prompts,
     this.goal,
     this.goalFailed = false,
-    this.goals,
     this.onGoalChanged,
     this.clock = _currentTime,
     super.key,
   });
 
-  final JournalEntryRepository repository;
-  final PromptRepository prompts;
   final JournalingGoal? goal;
   final bool goalFailed;
-  final GoalRepository? goals;
   final ValueChanged<JournalingGoal>? onGoalChanged;
   final DateTime Function() clock;
 
@@ -80,6 +75,7 @@ class JournalScreen extends StatefulWidget {
 
 class _JournalScreenState extends State<JournalScreen> {
   StreamSubscription<List<JournalEntry>>? _subscription;
+  JournalEntryRepository? _watchedRepository;
   List<JournalEntry>? _cachedEntries;
   var _watchFailed = false;
   var _reportedWatchError = false;
@@ -102,14 +98,15 @@ class _JournalScreenState extends State<JournalScreen> {
       text: widget.goal?.count.toString() ?? '',
     );
     _draftPeriod = widget.goal?.period ?? JournalingPeriod.day;
-    _listenEntries();
     _reportGoalError();
   }
 
   @override
-  void didUpdateWidget(JournalScreen oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.repository != widget.repository) {
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final repository = context.read<JournalEntryRepository>();
+    if (_watchedRepository != repository) {
+      _watchedRepository = repository;
       _subscription?.cancel();
       _cachedEntries = null;
       _watchFailed = false;
@@ -118,8 +115,13 @@ class _JournalScreenState extends State<JournalScreen> {
       _revealEntryId = null;
       _revealEntryPrivate = false;
       _historyPages = 1;
-      _listenEntries();
+      _listenEntries(repository);
     }
+  }
+
+  @override
+  void didUpdateWidget(JournalScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
     if (widget.goalFailed && !oldWidget.goalFailed) {
       _reportedGoalError = false;
       _reportGoalError();
@@ -142,8 +144,8 @@ class _JournalScreenState extends State<JournalScreen> {
     _draftPeriod = goal?.period ?? JournalingPeriod.day;
   }
 
-  void _listenEntries() {
-    _subscription = widget.repository.watch().listen(
+  void _listenEntries(JournalEntryRepository repository) {
+    _subscription = repository.watch().listen(
       _onEntries,
       onError: _onWatchError,
     );
@@ -182,13 +184,14 @@ class _JournalScreenState extends State<JournalScreen> {
     _reportWatchError();
   }
 
-  Future<void> _submit({
+  Future<void> _submit(
+    JournalEntryRepository repository, {
     required String subject,
     required int mood,
     required String text,
     required bool private,
   }) async {
-    await widget.repository.save(
+    await repository.save(
       subject: subject,
       mood: mood,
       text: text,
@@ -197,6 +200,8 @@ class _JournalScreenState extends State<JournalScreen> {
   }
 
   void _openEditor(BuildContext context, {JournalEntry? entry}) {
+    final repository = context.read<JournalEntryRepository>();
+    final prompts = context.read<PromptRepository>();
     Future<void> submit({
       required String subject,
       required int mood,
@@ -206,6 +211,7 @@ class _JournalScreenState extends State<JournalScreen> {
       final editing = entry;
       if (editing == null) {
         await _submit(
+          repository,
           subject: subject,
           mood: mood,
           text: text,
@@ -213,7 +219,7 @@ class _JournalScreenState extends State<JournalScreen> {
         );
         return;
       }
-      await widget.repository.update(
+      await repository.update(
         entry: editing,
         subject: subject,
         mood: mood,
@@ -226,7 +232,7 @@ class _JournalScreenState extends State<JournalScreen> {
       context: context,
       desktop: desktopLayoutFor(context),
       onSubmit: submit,
-      loadPrompts: widget.prompts.load,
+      loadPrompts: prompts.load,
       entry: entry,
     );
   }
@@ -235,7 +241,6 @@ class _JournalScreenState extends State<JournalScreen> {
     Navigator.of(context, rootNavigator: true).push(
       MaterialPageRoute<void>(
         builder: (context) => _PhoneEntryScreen(
-          repository: widget.repository,
           entry: entry,
           clock: widget.clock,
           onEdit: _openEditor,
@@ -867,7 +872,7 @@ class _JournalScreenState extends State<JournalScreen> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final preview = _previewText(desktop: desktop);
-    final canSave = _canSave && widget.goals != null && !_savingGoal;
+    final canSave = _canSave && !_savingGoal;
     return _goalCard(
       context,
       key: const Key('journal-goal-change'),
@@ -1022,9 +1027,9 @@ class _JournalScreenState extends State<JournalScreen> {
   }
 
   Future<void> _saveChange() async {
-    final goals = widget.goals;
+    final goals = context.read<GoalRepository>();
     final count = _parsedCount;
-    if (goals == null || count == null || !_canSave) {
+    if (count == null || !_canSave) {
       return;
     }
     setState(() => _savingGoal = true);
@@ -1500,13 +1505,14 @@ class _JournalScreenState extends State<JournalScreen> {
   }
 
   Future<void> _togglePrivacy(JournalEntry entry) {
+    final repository = context.read<JournalEntryRepository>();
     return _togglePrivacyWhileIdle(
       updating: _privacyUpdating,
       begin: () => setState(() => _privacyUpdating = true),
       end: () => setState(() => _privacyUpdating = false),
       isMounted: () => mounted,
       context: context,
-      repository: widget.repository,
+      repository: repository,
       entry: entry,
     );
   }
@@ -1535,13 +1541,11 @@ class _JournalScreenState extends State<JournalScreen> {
 
 class _PhoneEntryScreen extends StatefulWidget {
   const _PhoneEntryScreen({
-    required this.repository,
     required this.entry,
     required this.clock,
     required this.onEdit,
   });
 
-  final JournalEntryRepository repository;
   final JournalEntry entry;
   final DateTime Function() clock;
   final void Function(BuildContext context, {JournalEntry? entry}) onEdit;
@@ -1552,6 +1556,7 @@ class _PhoneEntryScreen extends StatefulWidget {
 
 class _PhoneEntryScreenState extends State<_PhoneEntryScreen> {
   StreamSubscription<List<JournalEntry>>? _subscription;
+  JournalEntryRepository? _watchedRepository;
   late JournalEntry _entry;
   var _closed = false;
   var _contentRevealed = false;
@@ -1565,7 +1570,21 @@ class _PhoneEntryScreenState extends State<_PhoneEntryScreen> {
     _entry = widget.entry;
     _revealEntryId = _entry.id;
     _revealEntryPrivate = _entry.private;
-    _subscription = widget.repository.watch().listen(
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final repository = context.read<JournalEntryRepository>();
+    if (_watchedRepository != repository) {
+      _watchedRepository = repository;
+      _subscription?.cancel();
+      _listenEntries(repository);
+    }
+  }
+
+  void _listenEntries(JournalEntryRepository repository) {
+    _subscription = repository.watch().listen(
       _onEntries,
       onError: _onWatchError,
     );
@@ -1614,13 +1633,14 @@ class _PhoneEntryScreenState extends State<_PhoneEntryScreen> {
   }
 
   Future<void> _togglePrivacy(JournalEntry entry) {
+    final repository = context.read<JournalEntryRepository>();
     return _togglePrivacyWhileIdle(
       updating: _privacyUpdating,
       begin: () => setState(() => _privacyUpdating = true),
       end: () => setState(() => _privacyUpdating = false),
       isMounted: () => mounted,
       context: context,
-      repository: widget.repository,
+      repository: repository,
       entry: entry,
     );
   }

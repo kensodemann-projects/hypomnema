@@ -1,11 +1,8 @@
 import 'package:hypomnema/app/dashboard_screen.dart';
 import 'package:hypomnema/core/constants/layout.dart';
 import 'package:hypomnema/features/auth/data/auth_service.dart';
-import 'package:hypomnema/features/goals/data/goal_repository.dart';
 import 'package:provider/provider.dart';
 import 'package:hypomnema/features/goals/domain/journaling_goal.dart';
-import 'package:hypomnema/features/journal/data/journal_entry_repository.dart';
-import 'package:hypomnema/features/journal/data/prompt_repository.dart';
 import 'package:hypomnema/features/journal/ui/journal_screen.dart';
 import 'package:hypomnema/shared/ui/confirmation_dialog.dart';
 import 'package:material_ui/material_ui.dart';
@@ -88,9 +85,6 @@ class _ShellState extends State<Shell> {
   }
 
   List<_NavDestination> _destinations() {
-    final journalEntries = context.read<JournalEntryRepository>();
-    final prompts = context.read<PromptRepository>();
-    final goals = context.read<GoalRepository>();
     return [
       _NavDestination(
         label: 'Dashboard',
@@ -106,11 +100,8 @@ class _ShellState extends State<Shell> {
         label: 'Journal',
         icon: Icons.menu_book,
         build: (context) => JournalScreen(
-          repository: journalEntries,
-          prompts: prompts,
           goal: widget.goal,
           goalFailed: widget.goalFailed,
-          goals: goals,
           onGoalChanged: widget.onGoalChanged,
           clock: widget.clock,
         ),

@@ -4,6 +4,7 @@ import 'dart:ui' show CheckedState, SemanticsAction, Tristate;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hypomnema/core/constants/layout.dart';
 import 'package:hypomnema/core/theme/app_theme.dart';
+import 'package:hypomnema/features/auth/data/auth_service.dart';
 import 'package:hypomnema/features/goals/domain/journaling_goal.dart';
 import 'package:hypomnema/features/journal/domain/journal_entry.dart';
 import 'package:hypomnema/features/journal/domain/journal_list.dart';
@@ -12,6 +13,7 @@ import 'package:hypomnema/features/journal/ui/journal_screen.dart';
 import 'package:hypomnema/features/journal/ui/mood_swatch.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../helpers/app_services.dart';
 import '../../../helpers/fake_goal_repository.dart';
 import '../../../helpers/fake_journal_entry_repository.dart';
 import '../../../helpers/fake_prompt_repository.dart';
@@ -430,6 +432,23 @@ final _goalNow = DateTime(2026, 11, 14, 12);
 
 JournalingGoal _dayGoal() => JournalingGoal.create(now: _goalNow);
 
+class _FakeAuthService implements AuthService {
+  @override
+  Stream<bool> get signedIn => const Stream.empty();
+
+  @override
+  Future<void> signInWithEmailAndPassword({
+    required String email,
+    required String password,
+  }) async {}
+
+  @override
+  Future<void> sendPasswordResetEmail({required String email}) async {}
+
+  @override
+  Future<void> signOut() async {}
+}
+
 Future<FakeJournalEntryRepository> _pumpJournalScreen(
   WidgetTester tester, {
   required Size size,
@@ -447,16 +466,19 @@ Future<FakeJournalEntryRepository> _pumpJournalScreen(
   final promptRepository = prompts ?? FakePromptRepository();
   setLogicalViewportSize(tester, size);
   await tester.pumpWidget(
-    MaterialApp(
-      theme: theme ?? AppTheme.light,
-      home: JournalScreen(
-        repository: entries,
-        prompts: promptRepository,
-        goal: goal,
-        goalFailed: goalFailed,
-        goals: goals,
-        onGoalChanged: onGoalChanged,
-        clock: clock ?? DateTime.now,
+    TestAppServices(
+      authService: _FakeAuthService(),
+      journalEntries: entries,
+      prompts: promptRepository,
+      goals: goals,
+      child: MaterialApp(
+        theme: theme ?? AppTheme.light,
+        home: JournalScreen(
+          goal: goal,
+          goalFailed: goalFailed,
+          onGoalChanged: onGoalChanged,
+          clock: clock ?? DateTime.now,
+        ),
       ),
     ),
   );
@@ -3878,19 +3900,20 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
       setLogicalViewportSize(tester, _phone);
       await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.light,
-          home: StatefulBuilder(
-            builder: (context, setState) {
-              return JournalScreen(
-                repository: FakeJournalEntryRepository(),
-                prompts: FakePromptRepository(),
-                goal: goal,
-                goals: goals,
-                clock: () => _goalNow,
-                onGoalChanged: (saved) => setState(() => goal = saved),
-              );
-            },
+        TestAppServices(
+          authService: _FakeAuthService(),
+          goals: goals,
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: StatefulBuilder(
+              builder: (context, setState) {
+                return JournalScreen(
+                  goal: goal,
+                  clock: () => _goalNow,
+                  onGoalChanged: (saved) => setState(() => goal = saved),
+                );
+              },
+            ),
           ),
         ),
       );
@@ -3923,19 +3946,20 @@ void main() {
       final goals = FakeGoalRepository(clock: () => _goalNow)..savedGoal = goal;
       setLogicalViewportSize(tester, _phone);
       await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.light,
-          home: StatefulBuilder(
-            builder: (context, setState) {
-              return JournalScreen(
-                repository: FakeJournalEntryRepository(),
-                prompts: FakePromptRepository(),
-                goal: goal,
-                goals: goals,
-                clock: () => _goalNow,
-                onGoalChanged: (saved) => setState(() => goal = saved),
-              );
-            },
+        TestAppServices(
+          authService: _FakeAuthService(),
+          goals: goals,
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: StatefulBuilder(
+              builder: (context, setState) {
+                return JournalScreen(
+                  goal: goal,
+                  clock: () => _goalNow,
+                  onGoalChanged: (saved) => setState(() => goal = saved),
+                );
+              },
+            ),
           ),
         ),
       );
