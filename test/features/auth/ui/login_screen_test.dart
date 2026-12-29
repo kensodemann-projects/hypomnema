@@ -9,6 +9,7 @@ import 'package:hypomnema/features/auth/data/auth_service.dart';
 import 'package:hypomnema/features/auth/ui/login_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../helpers/app_services.dart';
 import '../../../helpers/viewport.dart';
 
 class _RecordingAuthService implements AuthService {
@@ -72,11 +73,14 @@ Future<void> pumpLoginScreen(
 }) async {
   setLogicalViewportSize(tester, size);
   await tester.pumpWidget(
-    MaterialApp(
-      key: ValueKey(theme?.brightness),
-      theme: theme ?? AppTheme.light,
-      themeAnimationStyle: AnimationStyle.noAnimation,
-      home: LoginScreen(authService: authService, versionLabel: versionLabel),
+    TestAppServices(
+      authService: authService,
+      child: MaterialApp(
+        key: ValueKey(theme?.brightness),
+        theme: theme ?? AppTheme.light,
+        themeAnimationStyle: AnimationStyle.noAnimation,
+        home: LoginScreen(versionLabel: versionLabel),
+      ),
     ),
   );
 }

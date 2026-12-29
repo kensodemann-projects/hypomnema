@@ -4,6 +4,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, kDebugMode, kIsWeb;
 import 'package:hypomnema/app/app.dart';
+import 'package:hypomnema/app/app_services.dart';
 import 'package:hypomnema/core/utils/release_version.dart';
 import 'package:hypomnema/features/auth/data/auth_service.dart';
 import 'package:hypomnema/features/goals/data/goal_repository.dart';
@@ -35,7 +36,7 @@ Future<void> main() async {
   }
   final packageInfo = await packageInfoFuture;
   runApp(
-    MainApp(
+    AppServices(
       authService: FirebaseAuthService(),
       journalEntries: FirestoreJournalEntryRepository(
         firestore: FirebaseFirestore.instance,
@@ -46,7 +47,7 @@ Future<void> main() async {
         firestore: FirebaseFirestore.instance,
         firebaseAuth: FirebaseAuth.instance,
       ),
-      versionLabel: releaseVersionLabel(packageInfo.version),
+      child: MainApp(versionLabel: releaseVersionLabel(packageInfo.version)),
     ),
   );
 }

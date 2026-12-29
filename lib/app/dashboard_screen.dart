@@ -11,6 +11,7 @@ import 'package:hypomnema/features/journal/domain/journal_entry.dart';
 import 'package:hypomnema/features/journal/ui/journal_editor.dart';
 import 'package:hypomnema/features/journal/ui/mood_swatch.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 const _goalFailed = 'The journaling goal could not be loaded.';
 const _entriesFailed = 'The entries could not be loaded.';
@@ -30,8 +31,6 @@ class DashboardScreen extends StatefulWidget {
   const DashboardScreen({
     required this.goal,
     required this.goalFailed,
-    required this.journalEntries,
-    required this.prompts,
     required this.onOpenJournal,
     this.clock = _currentTime,
     super.key,
@@ -39,8 +38,6 @@ class DashboardScreen extends StatefulWidget {
 
   final JournalingGoal? goal;
   final bool goalFailed;
-  final JournalEntryRepository journalEntries;
-  final PromptRepository prompts;
   final VoidCallback onOpenJournal;
   final DateTime Function() clock;
 
@@ -52,6 +49,7 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   StreamSubscription<List<JournalEntry>>? _subscription;
+  JournalEntryRepository? _watchedRepository;
   List<JournalEntry>? _cachedEntries;
   var _watchFailed = false;
   var _reportedWatchError = false;
@@ -60,20 +58,30 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   void initState() {
     super.initState();
-    _listenEntries();
     _reportGoalError();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncEntryWatch(context.read<JournalEntryRepository>());
+  }
+
+  void _syncEntryWatch(JournalEntryRepository repository) {
+    if (_watchedRepository == repository) {
+      return;
+    }
+    _watchedRepository = repository;
+    _subscription?.cancel();
+    _cachedEntries = null;
+    _watchFailed = false;
+    _reportedWatchError = false;
+    _listenEntries(repository);
   }
 
   @override
   void didUpdateWidget(DashboardScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.journalEntries != widget.journalEntries) {
-      _subscription?.cancel();
-      _cachedEntries = null;
-      _watchFailed = false;
-      _reportedWatchError = false;
-      _listenEntries();
-    }
     if (widget.goalFailed && !oldWidget.goalFailed) {
       _reportedGoalError = false;
       _reportGoalError();
@@ -86,8 +94,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     super.dispose();
   }
 
-  void _listenEntries() {
-    _subscription = widget.journalEntries.watch().listen(
+  void _listenEntries(JournalEntryRepository repository) {
+    _subscription = repository.watch().listen(
       _onEntries,
       onError: _onWatchError,
     );
@@ -151,6 +159,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   void _openWrite(BuildContext context) {
+    final journalEntries = context.read<JournalEntryRepository>();
+    final prompts = context.read<PromptRepository>();
     openJournalEditor(
       context: context,
       desktop: desktopLayoutFor(context),
@@ -161,19 +171,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
             required String text,
             required bool private,
           }) async {
-            await widget.journalEntries.save(
+            await journalEntries.save(
               subject: subject,
               mood: mood,
               text: text,
               private: private,
             );
           },
-      loadPrompts: widget.prompts.load,
+      loadPrompts: prompts.load,
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    context.watch<JournalEntryRepository>();
     if (desktopLayoutFor(context)) {
       return _desktopLayout(context);
     }

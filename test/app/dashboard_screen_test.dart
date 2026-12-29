@@ -5,34 +5,18 @@ import 'package:hypomnema/app/dashboard_screen.dart';
 import 'package:hypomnema/app/shell.dart';
 import 'package:hypomnema/core/constants/layout.dart';
 import 'package:hypomnema/core/theme/app_theme.dart';
-import 'package:hypomnema/features/auth/data/auth_service.dart';
 import 'package:hypomnema/features/goals/domain/journaling_goal.dart';
+import 'package:hypomnema/features/journal/data/journal_entry_repository.dart';
 import 'package:hypomnema/features/journal/domain/journal_entry.dart';
 import 'package:hypomnema/features/journal/ui/journal_editor.dart';
 import 'package:hypomnema/features/journal/ui/mood_swatch.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
+import '../helpers/app_services.dart';
 import '../helpers/fake_goal_repository.dart';
 import '../helpers/fake_journal_entry_repository.dart';
-import '../helpers/fake_prompt_repository.dart';
 import '../helpers/viewport.dart';
-
-class _FakeAuthService implements AuthService {
-  @override
-  Stream<bool> get signedIn => const Stream.empty();
-
-  @override
-  Future<void> signInWithEmailAndPassword({
-    required String email,
-    required String password,
-  }) async {}
-
-  @override
-  Future<void> sendPasswordResetEmail({required String email}) async {}
-
-  @override
-  Future<void> signOut() async {}
-}
 
 final _saturday = DateTime(2026, 11, 14, 12);
 final _phone = Size(kDesktopLayoutMinWidth - 200, 800);
@@ -61,18 +45,19 @@ Future<void> _pumpDashboard(
 }) async {
   setLogicalViewportSize(tester, size);
   await tester.pumpWidget(
-    MaterialApp(
-      theme: theme ?? AppTheme.light,
-      home: Scaffold(
-        body: DashboardScreen(
-          goal: goalFailed
-              ? null
-              : goal ?? JournalingGoal.create(now: _saturday),
-          goalFailed: goalFailed,
-          journalEntries: repository ?? FakeJournalEntryRepository(),
-          prompts: FakePromptRepository(),
-          onOpenJournal: onOpenJournal ?? () {},
-          clock: () => _saturday,
+    TestAppServices(
+      journalEntries: repository ?? FakeJournalEntryRepository(),
+      child: MaterialApp(
+        theme: theme ?? AppTheme.light,
+        home: Scaffold(
+          body: DashboardScreen(
+            goal: goalFailed
+                ? null
+                : goal ?? JournalingGoal.create(now: _saturday),
+            goalFailed: goalFailed,
+            onOpenJournal: onOpenJournal ?? () {},
+            clock: () => _saturday,
+          ),
         ),
       ),
     ),
@@ -119,6 +104,78 @@ void main() {
       expect(find.byKey(const Key('journaling-today')), findsNothing);
       expect(find.text('Add Goal'), findsNothing);
       expect(find.text('No goals yet'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'Given a replaced journal repository, when the dashboard rebuilds, then the panel follows the new instance',
+    (tester) async {
+      await _pumpDashboard(tester, size: _phone);
+      expect(find.text('0 of 1'), findsOneWidget);
+
+      await _pumpDashboard(
+        tester,
+        size: _phone,
+        repository: FakeJournalEntryRepository(entries: [_todayEntry()]),
+      );
+
+      expect(find.text('1 of 1'), findsOneWidget);
+      expect(find.byKey(const Key('journaling-today')), findsOneWidget);
+      expect(find.text('No entries yet'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'Given TestAppServices rebuilds with default fakes, when an entry is saved, then the dashboard watch still updates',
+    (tester) async {
+      late VoidCallback rebuildHarness;
+      late JournalEntryRepository repositoryBefore;
+      setLogicalViewportSize(tester, _phone);
+      await tester.pumpWidget(
+        StatefulBuilder(
+          builder: (context, setState) {
+            rebuildHarness = () => setState(() {});
+            return TestAppServices(
+              child: MaterialApp(
+                theme: AppTheme.light,
+                home: Scaffold(
+                  body: DashboardScreen(
+                    goal: JournalingGoal.create(now: _saturday),
+                    goalFailed: false,
+                    onOpenJournal: () {},
+                    clock: () => _saturday,
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      );
+      await tester.pumpAndSettle();
+      repositoryBefore = tester
+          .element(find.byType(DashboardScreen))
+          .read<JournalEntryRepository>();
+      expect(find.text('0 of 1'), findsOneWidget);
+
+      rebuildHarness();
+      await tester.pump();
+
+      final repositoryAfter = tester
+          .element(find.byType(DashboardScreen))
+          .read<JournalEntryRepository>();
+      expect(identical(repositoryBefore, repositoryAfter), isTrue);
+
+      final journal = repositoryBefore as FakeJournalEntryRepository;
+      await journal.save(
+        subject: 'Morning',
+        mood: 4,
+        text: 'Hello',
+        private: false,
+      );
+      await tester.pumpAndSettle();
+
+      expect(journal.saves.length, 1);
+      expect(find.text('No entries yet'), findsNothing);
     },
   );
 
@@ -322,16 +379,17 @@ void main() {
       final repository = FakeJournalEntryRepository()..holdWatch = hold;
       setLogicalViewportSize(tester, _phone);
       await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.light,
-          home: Scaffold(
-            body: DashboardScreen(
-              goal: JournalingGoal.create(now: _saturday),
-              goalFailed: false,
-              journalEntries: repository,
-              prompts: FakePromptRepository(),
-              onOpenJournal: () {},
-              clock: () => _saturday,
+        TestAppServices(
+          journalEntries: repository,
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: Scaffold(
+              body: DashboardScreen(
+                goal: JournalingGoal.create(now: _saturday),
+                goalFailed: false,
+                onOpenJournal: () {},
+                clock: () => _saturday,
+              ),
             ),
           ),
         ),
@@ -374,21 +432,21 @@ void main() {
       );
       setLogicalViewportSize(tester, _phone);
       await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.light,
-          home: StatefulBuilder(
-            builder: (context, setState) {
-              return Shell(
-                authService: _FakeAuthService(),
-                journalEntries: entries,
-                prompts: FakePromptRepository(),
-                goal: goal,
-                goalFailed: false,
-                goals: goals,
-                clock: () => _saturday,
-                onGoalChanged: (saved) => setState(() => goal = saved),
-              );
-            },
+        TestAppServices(
+          journalEntries: entries,
+          goals: goals,
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: StatefulBuilder(
+              builder: (context, setState) {
+                return Shell(
+                  goal: goal,
+                  goalFailed: false,
+                  clock: () => _saturday,
+                  onGoalChanged: (saved) => setState(() => goal = saved),
+                );
+              },
+            ),
           ),
         ),
       );

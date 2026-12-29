@@ -12,6 +12,7 @@ import 'package:hypomnema/features/journal/ui/journal_screen.dart';
 import 'package:hypomnema/features/journal/ui/mood_swatch.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../helpers/app_services.dart';
 import '../../../helpers/fake_goal_repository.dart';
 import '../../../helpers/fake_journal_entry_repository.dart';
 import '../../../helpers/fake_prompt_repository.dart';
@@ -447,16 +448,18 @@ Future<FakeJournalEntryRepository> _pumpJournalScreen(
   final promptRepository = prompts ?? FakePromptRepository();
   setLogicalViewportSize(tester, size);
   await tester.pumpWidget(
-    MaterialApp(
-      theme: theme ?? AppTheme.light,
-      home: JournalScreen(
-        repository: entries,
-        prompts: promptRepository,
-        goal: goal,
-        goalFailed: goalFailed,
-        goals: goals,
-        onGoalChanged: onGoalChanged,
-        clock: clock ?? DateTime.now,
+    TestAppServices(
+      journalEntries: entries,
+      prompts: promptRepository,
+      goals: goals,
+      child: MaterialApp(
+        theme: theme ?? AppTheme.light,
+        home: JournalScreen(
+          goal: goal,
+          goalFailed: goalFailed,
+          onGoalChanged: onGoalChanged,
+          clock: clock ?? DateTime.now,
+        ),
       ),
     ),
   );
@@ -530,6 +533,23 @@ FakeJournalEntryRepository _seededJournal() {
 }
 
 void main() {
+  testWidgets(
+    'Given a replaced journal repository, when JournalScreen rebuilds, then the list follows the new instance',
+    (tester) async {
+      await _pumpJournalScreen(tester, size: _phone);
+      expect(find.text(_emptyTitle), findsOneWidget);
+
+      await _pumpJournalScreen(
+        tester,
+        size: _phone,
+        repository: _seededJournal(),
+      );
+
+      expect(find.text(_emptyTitle), findsNothing);
+      expect(find.text('Early run'), findsOneWidget);
+    },
+  );
+
   testWidgets(
     'Given an empty phone journal, when Write your first entry is tapped, then the full-screen editor opens and Close returns to the empty journal',
     (tester) async {
@@ -3878,19 +3898,19 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
       setLogicalViewportSize(tester, _phone);
       await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.light,
-          home: StatefulBuilder(
-            builder: (context, setState) {
-              return JournalScreen(
-                repository: FakeJournalEntryRepository(),
-                prompts: FakePromptRepository(),
-                goal: goal,
-                goals: goals,
-                clock: () => _goalNow,
-                onGoalChanged: (saved) => setState(() => goal = saved),
-              );
-            },
+        TestAppServices(
+          goals: goals,
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: StatefulBuilder(
+              builder: (context, setState) {
+                return JournalScreen(
+                  goal: goal,
+                  clock: () => _goalNow,
+                  onGoalChanged: (saved) => setState(() => goal = saved),
+                );
+              },
+            ),
           ),
         ),
       );
@@ -3923,19 +3943,19 @@ void main() {
       final goals = FakeGoalRepository(clock: () => _goalNow)..savedGoal = goal;
       setLogicalViewportSize(tester, _phone);
       await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.light,
-          home: StatefulBuilder(
-            builder: (context, setState) {
-              return JournalScreen(
-                repository: FakeJournalEntryRepository(),
-                prompts: FakePromptRepository(),
-                goal: goal,
-                goals: goals,
-                clock: () => _goalNow,
-                onGoalChanged: (saved) => setState(() => goal = saved),
-              );
-            },
+        TestAppServices(
+          goals: goals,
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: StatefulBuilder(
+              builder: (context, setState) {
+                return JournalScreen(
+                  goal: goal,
+                  clock: () => _goalNow,
+                  onGoalChanged: (saved) => setState(() => goal = saved),
+                );
+              },
+            ),
           ),
         ),
       );

@@ -1,13 +1,11 @@
 import 'package:hypomnema/app/dashboard_screen.dart';
 import 'package:hypomnema/core/constants/layout.dart';
 import 'package:hypomnema/features/auth/data/auth_service.dart';
-import 'package:hypomnema/features/goals/data/goal_repository.dart';
 import 'package:hypomnema/features/goals/domain/journaling_goal.dart';
-import 'package:hypomnema/features/journal/data/journal_entry_repository.dart';
-import 'package:hypomnema/features/journal/data/prompt_repository.dart';
 import 'package:hypomnema/features/journal/ui/journal_screen.dart';
 import 'package:hypomnema/shared/ui/confirmation_dialog.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 class _NavDestination {
   const _NavDestination({
@@ -23,23 +21,15 @@ class _NavDestination {
 
 class Shell extends StatefulWidget {
   const Shell({
-    required this.authService,
-    required this.journalEntries,
-    required this.prompts,
     required this.goal,
     required this.goalFailed,
-    required this.goals,
     this.onGoalChanged,
     this.clock = _currentTime,
     super.key,
   });
 
-  final AuthService authService;
-  final JournalEntryRepository journalEntries;
-  final PromptRepository prompts;
   final JournalingGoal? goal;
   final bool goalFailed;
-  final GoalRepository goals;
   final ValueChanged<JournalingGoal>? onGoalChanged;
   final DateTime Function() clock;
 
@@ -63,8 +53,9 @@ class _ShellState extends State<Shell> {
     if (!confirmed || !mounted) {
       return;
     }
+    final auth = context.read<AuthService>();
     try {
-      await widget.authService.signOut();
+      await auth.signOut();
     } on AuthException {
       if (!mounted) {
         return;
@@ -101,8 +92,6 @@ class _ShellState extends State<Shell> {
         build: (context) => DashboardScreen(
           goal: widget.goal,
           goalFailed: widget.goalFailed,
-          journalEntries: widget.journalEntries,
-          prompts: widget.prompts,
           onOpenJournal: _openJournal,
           clock: widget.clock,
         ),
@@ -111,11 +100,8 @@ class _ShellState extends State<Shell> {
         label: 'Journal',
         icon: Icons.menu_book,
         build: (context) => JournalScreen(
-          repository: widget.journalEntries,
-          prompts: widget.prompts,
           goal: widget.goal,
           goalFailed: widget.goalFailed,
-          goals: widget.goals,
           onGoalChanged: widget.onGoalChanged,
           clock: widget.clock,
         ),

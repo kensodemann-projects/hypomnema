@@ -17,13 +17,13 @@ Mock-ups are in [docs/ui-mockups](docs/ui-mockups). Open `desktop/index.html` or
 | 3 | Release planning | 1 | Feature | Complete |
 | 4 | Journaling goal and dashboard | 2 | Feature | Complete |
 | 5 | Mood trend | 2 | Task | Complete |
-| 6 | Frequency goals | 4 | Feature | Ready for planning |
-| 7 | Editing goals | 6 | Feature | Ready for planning |
-| 8 | Accumulation goals | 6 | Feature | Ready for planning |
-| 9 | Target value goals | 6, 5 (chart) | Feature | Ready for planning |
-| 10 | Avoidance goals | 6 | Feature | Ready for planning |
-| 11 | Resources | 6 | Task | Ready for planning |
-| 12 | Archive and delete goals | 6 | Feature | Ready for planning |
+| 6 | Frequency goals | 4 | Feature | In progress |
+| 7 | Editing goals | 6 | Feature | Ready for development |
+| 8 | Accumulation goals | 6 | Feature | Ready for development |
+| 9 | Target value goals | 6, 5 (chart) | Feature | Ready for development |
+| 10 | Avoidance goals | 6 | Feature | Ready for development |
+| 11 | Resources | 6 | Task | Ready for development |
+| 12 | Archive and delete goals | 6 | Feature | Ready for development |
 
 **Why this order:** The journal comes first because it is self-contained and sets up the patterns every later feature uses: a Firestore collection with security rules, a list-and-detail screen in both layouts, and the 24-hour edit window. The personal release process comes next, once there is a usable feature to install, and before the rest of the product, so later features can be built and installed on personal devices. It depends on the app from feature 1, not on the journal's data. The journaling goal then adds the calendar period engine (day, week, month) and the dashboard, which frequency goals reuse. Frequency goals introduce goal records, the entry form, and entry corrections, so the other goal types only add what is unique to them. After feature 6, features 7 through 12 can be worked on in parallel, except that target value goals reuse the chart from the mood trend.
 
@@ -147,7 +147,7 @@ Each shared piece is built with the first feature that needs it, and later featu
 
 ### 6. Frequency goals
 
-**Status:** Ready for planning
+**Status:** In progress
 
 **Intent:** I want to add a frequency goal (a count per day, week, or month), log it from its dashboard panel with Done or Add details, open its details to see period history, streaks, and entries, and edit or delete an entry within 24 hours with confirmation, so that I can track habits like "exercise 4 times per week" (§3.1–§3.3, §4, §7.1, §7.2).
 
@@ -170,7 +170,7 @@ Each shared piece is built with the first feature that needs it, and later featu
 
 ### 7. Editing goals
 
-**Status:** Ready for planning
+**Status:** Ready for development
 
 **Intent:** I want to edit a goal according to its status, changing every field while it is upcoming and only the name, description, and target going forward while it is active, with past periods judged against the target in effect at the time, so that I can adjust goals without rewriting my history (§3.4, §8 Target history).
 
@@ -188,7 +188,7 @@ Each shared piece is built with the first feature that needs it, and later featu
 
 ### 8. Accumulation goals
 
-**Status:** Ready for planning
+**Status:** Ready for development
 
 **Intent:** I want to add an accumulation goal (an amount and unit per day, week, or month), log amounts from a short entry form with the value focused, and see each period's total against the target in its details, so that I can track goals like "read 300 pages per month" (§3.2, §7.1, §7.2).
 
@@ -207,7 +207,7 @@ Each shared piece is built with the first feature that needs it, and later featu
 
 ### 9. Target value goals
 
-**Status:** Ready for planning
+**Status:** Ready for development
 
 **Intent:** I want to add a target value goal (a starting value, target value, unit, and target date), log values, see progress and a chart with the target and date marked, and have the goal become Achieved when it reaches the target or Missed and closed when the date passes, so that I can track goals like "lose 20 pounds by Dec 31" (§3.2, §3.5, §7.1, §7.2).
 
@@ -228,7 +228,7 @@ Each shared piece is built with the first feature that needs it, and later featu
 
 ### 10. Avoidance goals
 
-**Status:** Ready for planning
+**Status:** Ready for development
 
 **Intent:** I want to add an avoidance goal, open-ended or with a streak target and optionally starting in the past, answer "Did you slip today?" on its panel, record slips with the three slip options when the goal has a target, and see current and longest streaks with a day-by-day calendar, so that I can track goals like "no alcohol" or "Dry January" (§3.2, §3.5, §7.1, §7.2).
 
@@ -252,7 +252,7 @@ Each shared piece is built with the first feature that needs it, and later featu
 
 ### 11. Resources
 
-**Status:** Ready for planning
+**Status:** Ready for development
 
 **Intent:** I want to add, view, edit, and delete resources on a goal (a required subject, an optional URL, and an optional description), newest first and read-only once the goal is archived, so that I can keep reference material next to each goal (§5, §7.2).
 
@@ -269,7 +269,7 @@ Each shared piece is built with the first feature that needs it, and later featu
 
 ### 12. Archive and delete goals
 
-**Status:** Ready for planning
+**Status:** Ready for development
 
 **Intent:** I want to archive a goal permanently, after a warning that it can't be undone, and browse archived goals read-only in the Archive, and to delete any upcoming, active, or archived goal after confirming, so that my dashboard holds only the goals I'm working on (§3.5, §7.2, §7.4).
 
