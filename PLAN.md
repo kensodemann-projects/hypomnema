@@ -32,7 +32,7 @@ Issue: [#110](https://github.com/kensodemann-projects/hypomnema/issues/110) (OPE
 | Order | Step       | Status | Files |
 | ----- | ---------- | ------ | ----- |
 | 1     | [STEP-001] | complete | `pubspec.yaml`, then `pubspec.lock`, then `lib/app/app_services.dart`, then `lib/main.dart`, then `lib/app/app.dart`, then `lib/features/auth/ui/login_screen.dart`, then `test/helpers/app_services.dart`, then `test/app/app_test.dart`, then `test/features/auth/ui/login_screen_test.dart` |
-| 2     | [STEP-002] |        | `lib/app/shell.dart`, then `lib/app/dashboard_screen.dart`, then `test/app/shell_test.dart`, then `test/app/dashboard_screen_test.dart` |
+| 2     | [STEP-002] | complete | `lib/app/shell.dart`, then `lib/app/dashboard_screen.dart`, then `test/app/shell_test.dart`, then `test/app/dashboard_screen_test.dart` |
 | 3     | [STEP-003] |        | `lib/features/journal/ui/journal_screen.dart`, then `lib/app/shell.dart`, then `test/features/journal/ui/journal_screen_test.dart` |
 
 **Commit gate** — the agent commits each implementation step after the gate succeeds. A spot-check does not replace the gate.
@@ -92,7 +92,7 @@ flutter test test/app/app_test.dart test/features/auth/ui/login_screen_test.dart
 
 ## [STEP-002] Read services in the shell and dashboard
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** `Shell` and `DashboardScreen` take none of the four services as constructor arguments. Sign-out, the dashboard journaling panel, write-from-dashboard, and a saved goal change still work on phone and desktop. Shell and dashboard tests supply the same fakes through `AppServices`.
 

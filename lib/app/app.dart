@@ -4,8 +4,6 @@ import 'package:hypomnema/features/auth/data/auth_service.dart';
 import 'package:hypomnema/features/auth/ui/login_screen.dart';
 import 'package:hypomnema/features/goals/data/goal_repository.dart';
 import 'package:hypomnema/features/goals/domain/journaling_goal.dart';
-import 'package:hypomnema/features/journal/data/journal_entry_repository.dart';
-import 'package:hypomnema/features/journal/data/prompt_repository.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -106,12 +104,8 @@ class _SignedInShellState extends State<_SignedInShell> {
   @override
   Widget build(BuildContext context) {
     return Shell(
-      authService: context.read<AuthService>(),
-      journalEntries: context.read<JournalEntryRepository>(),
-      prompts: context.read<PromptRepository>(),
       goal: _goal,
       goalFailed: _goalFailed,
-      goals: context.read<GoalRepository>(),
       onGoalChanged: (goal) {
         setState(() {
           _goal = goal;

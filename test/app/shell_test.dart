@@ -13,9 +13,9 @@ import 'package:hypomnema/features/journal/domain/journal_entry.dart';
 import 'package:hypomnema/features/journal/ui/journal_editor.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../helpers/app_services.dart';
 import '../helpers/fake_goal_repository.dart';
 import '../helpers/fake_journal_entry_repository.dart';
-import '../helpers/fake_prompt_repository.dart';
 import '../helpers/viewport.dart';
 
 final _dashboardClock = DateTime(2026, 11, 14, 12);
@@ -136,18 +136,18 @@ Future<void> pumpShell(
 }) async {
   setLogicalViewportSize(tester, size);
   await tester.pumpWidget(
-    MaterialApp(
-      theme: AppTheme.light,
-      home: Shell(
-        authService: authService ?? _FakeAuthService(),
-        journalEntries: journalEntries ?? FakeJournalEntryRepository(),
-        prompts: FakePromptRepository(),
-        goal: goal ?? JournalingGoal.create(now: _dashboardClock),
-        goalFailed: goalFailed,
-        goals:
-            goals ?? FakeGoalRepository(clock: clock ?? () => _dashboardClock),
-        onGoalChanged: onGoalChanged,
-        clock: clock ?? () => _dashboardClock,
+    TestAppServices(
+      authService: authService ?? _FakeAuthService(),
+      journalEntries: journalEntries ?? FakeJournalEntryRepository(),
+      goals: goals ?? FakeGoalRepository(clock: clock ?? () => _dashboardClock),
+      child: MaterialApp(
+        theme: AppTheme.light,
+        home: Shell(
+          goal: goal ?? JournalingGoal.create(now: _dashboardClock),
+          goalFailed: goalFailed,
+          onGoalChanged: onGoalChanged,
+          clock: clock ?? () => _dashboardClock,
+        ),
       ),
     ),
   );
@@ -846,21 +846,21 @@ void main() {
         const Size(kDesktopLayoutMinWidth - 200, 800),
       );
       await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.light,
-          home: StatefulBuilder(
-            builder: (context, setState) {
-              return Shell(
-                authService: _FakeAuthService(),
-                journalEntries: FakeJournalEntryRepository(),
-                prompts: FakePromptRepository(),
-                goal: goal,
-                goalFailed: false,
-                goals: goals,
-                clock: () => _dashboardClock,
-                onGoalChanged: (saved) => setState(() => goal = saved),
-              );
-            },
+        TestAppServices(
+          authService: _FakeAuthService(),
+          goals: goals,
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: StatefulBuilder(
+              builder: (context, setState) {
+                return Shell(
+                  goal: goal,
+                  goalFailed: false,
+                  clock: () => _dashboardClock,
+                  onGoalChanged: (saved) => setState(() => goal = saved),
+                );
+              },
+            ),
           ),
         ),
       );
