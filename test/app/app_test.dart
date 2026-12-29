@@ -12,9 +12,8 @@ import 'package:hypomnema/features/goals/data/goal_repository.dart';
 import 'package:hypomnema/features/goals/domain/journaling_goal.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../helpers/app_services.dart';
 import '../helpers/fake_goal_repository.dart';
-import '../helpers/fake_journal_entry_repository.dart';
-import '../helpers/fake_prompt_repository.dart';
 import '../helpers/viewport.dart';
 
 const _insetPadding = FakeViewPadding(left: 9, top: 24, right: 13, bottom: 48);
@@ -41,6 +40,14 @@ Finder _scaffoldIn(Type scaffoldHost) {
   );
 }
 
+Widget _mainAppTree({required AuthService authService, GoalRepository? goals}) {
+  return TestAppServices(
+    authService: authService,
+    goals: goals,
+    child: const MainApp(versionLabel: 'v0.1.1'),
+  );
+}
+
 Future<void> _pumpMainApp(
   WidgetTester tester, {
   required Size size,
@@ -50,12 +57,9 @@ Future<void> _pumpMainApp(
   setLogicalViewportSize(tester, size);
   _applyViewInsets(tester);
   await tester.pumpWidget(
-    MainApp(
+    _mainAppTree(
       authService: _authEmitting(signedIn),
-      journalEntries: FakeJournalEntryRepository(),
-      prompts: FakePromptRepository(),
       goals: goals ?? FakeGoalRepository(),
-      versionLabel: 'v0.1.1',
     ),
   );
   await tester.pumpAndSettle();
@@ -152,15 +156,7 @@ Future<_FakeAuthService> _openSignOutDialog(
 }) async {
   final auth = _authEmitting(true);
   setLogicalViewportSize(tester, size);
-  await tester.pumpWidget(
-    MainApp(
-      authService: auth,
-      journalEntries: FakeJournalEntryRepository(),
-      prompts: FakePromptRepository(),
-      goals: FakeGoalRepository(),
-      versionLabel: 'v0.1.1',
-    ),
-  );
+  await tester.pumpWidget(_mainAppTree(authService: auth));
   await tester.pumpAndSettle();
   await tester.tap(_chromeLabel(chromeKey, 'Journal'));
   await tester.pumpAndSettle();
@@ -212,15 +208,7 @@ void main() {
       tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
 
       // When
-      await tester.pumpWidget(
-        MainApp(
-          authService: _authEmitting(true),
-          journalEntries: FakeJournalEntryRepository(),
-          prompts: FakePromptRepository(),
-          goals: FakeGoalRepository(),
-          versionLabel: 'v0.1.1',
-        ),
-      );
+      await tester.pumpWidget(_mainAppTree(authService: _authEmitting(true)));
       await tester.pumpAndSettle();
 
       // Then
@@ -242,15 +230,7 @@ void main() {
       tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
 
       // When
-      await tester.pumpWidget(
-        MainApp(
-          authService: _authEmitting(true),
-          journalEntries: FakeJournalEntryRepository(),
-          prompts: FakePromptRepository(),
-          goals: FakeGoalRepository(),
-          versionLabel: 'v0.1.1',
-        ),
-      );
+      await tester.pumpWidget(_mainAppTree(authService: _authEmitting(true)));
       await tester.pumpAndSettle();
 
       // Then
@@ -269,28 +249,12 @@ void main() {
         tester,
         const Size(kDesktopLayoutMinWidth - 200, 800),
       );
-      await tester.pumpWidget(
-        MainApp(
-          authService: auth,
-          journalEntries: FakeJournalEntryRepository(),
-          prompts: FakePromptRepository(),
-          goals: FakeGoalRepository(),
-          versionLabel: 'v0.1.1',
-        ),
-      );
+      await tester.pumpWidget(_mainAppTree(authService: auth));
       await tester.pumpAndSettle();
       expectPhoneShellExists();
 
       // When
-      await tester.pumpWidget(
-        MainApp(
-          authService: auth,
-          journalEntries: FakeJournalEntryRepository(),
-          prompts: FakePromptRepository(),
-          goals: FakeGoalRepository(),
-          versionLabel: 'v0.1.1',
-        ),
-      );
+      await tester.pumpWidget(_mainAppTree(authService: auth));
       await tester.pump();
 
       // Then
@@ -312,13 +276,7 @@ void main() {
 
       // When
       await tester.pumpWidget(
-        MainApp(
-          authService: _authEmitting(true),
-          journalEntries: FakeJournalEntryRepository(),
-          prompts: FakePromptRepository(),
-          goals: goals,
-          versionLabel: 'v0.1.1',
-        ),
+        _mainAppTree(authService: _authEmitting(true), goals: goals),
       );
       await tester.pumpAndSettle();
 
@@ -345,12 +303,9 @@ void main() {
 
       // When
       await tester.pumpWidget(
-        MainApp(
+        _mainAppTree(
           authService: _authEmitting(true),
-          journalEntries: FakeJournalEntryRepository(),
-          prompts: FakePromptRepository(),
           goals: ThrowingGoalRepository(),
-          versionLabel: 'v0.1.1',
         ),
       );
       await tester.pumpAndSettle();
@@ -372,15 +327,7 @@ void main() {
       );
 
       // When
-      await tester.pumpWidget(
-        MainApp(
-          authService: auth,
-          journalEntries: FakeJournalEntryRepository(),
-          prompts: FakePromptRepository(),
-          goals: goals,
-          versionLabel: 'v0.1.1',
-        ),
-      );
+      await tester.pumpWidget(_mainAppTree(authService: auth, goals: goals));
 
       // Then
       expect(goals.ensureCalls, 0);
@@ -407,15 +354,7 @@ void main() {
       );
 
       // When
-      await tester.pumpWidget(
-        MainApp(
-          authService: auth,
-          journalEntries: FakeJournalEntryRepository(),
-          prompts: FakePromptRepository(),
-          goals: goals,
-          versionLabel: 'v0.1.1',
-        ),
-      );
+      await tester.pumpWidget(_mainAppTree(authService: auth, goals: goals));
       await tester.pumpAndSettle();
 
       // Then
@@ -437,15 +376,7 @@ void main() {
         tester,
         const Size(kDesktopLayoutMinWidth - 200, 800),
       );
-      await tester.pumpWidget(
-        MainApp(
-          authService: auth,
-          journalEntries: FakeJournalEntryRepository(),
-          prompts: FakePromptRepository(),
-          goals: goals,
-          versionLabel: 'v0.1.1',
-        ),
-      );
+      await tester.pumpWidget(_mainAppTree(authService: auth, goals: goals));
       await tester.pumpAndSettle();
       expect(goals.ensureCalls, 0);
 

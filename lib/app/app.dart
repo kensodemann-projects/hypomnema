@@ -7,21 +7,11 @@ import 'package:hypomnema/features/goals/domain/journaling_goal.dart';
 import 'package:hypomnema/features/journal/data/journal_entry_repository.dart';
 import 'package:hypomnema/features/journal/data/prompt_repository.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:provider/provider.dart';
 
 class MainApp extends StatelessWidget {
-  const MainApp({
-    required this.authService,
-    required this.journalEntries,
-    required this.prompts,
-    required this.goals,
-    required this.versionLabel,
-    super.key,
-  });
+  const MainApp({required this.versionLabel, super.key});
 
-  final AuthService authService;
-  final JournalEntryRepository journalEntries;
-  final PromptRepository prompts;
-  final GoalRepository goals;
   final String versionLabel;
 
   @override
@@ -36,34 +26,19 @@ class MainApp extends StatelessWidget {
           child: SafeArea(child: child ?? const SizedBox.shrink()),
         );
       },
-      home: _AuthGate(
-        authService: authService,
-        journalEntries: journalEntries,
-        prompts: prompts,
-        goals: goals,
-        versionLabel: versionLabel,
-      ),
+      home: _AuthGate(versionLabel: versionLabel),
     );
   }
 }
 
 class _AuthGate extends StatelessWidget {
-  const _AuthGate({
-    required this.authService,
-    required this.journalEntries,
-    required this.prompts,
-    required this.goals,
-    required this.versionLabel,
-  });
+  const _AuthGate({required this.versionLabel});
 
-  final AuthService authService;
-  final JournalEntryRepository journalEntries;
-  final PromptRepository prompts;
-  final GoalRepository goals;
   final String versionLabel;
 
   @override
   Widget build(BuildContext context) {
+    final authService = context.read<AuthService>();
     return StreamBuilder<bool>(
       stream: authService.signedIn,
       builder: (context, snapshot) {
@@ -76,34 +51,16 @@ class _AuthGate extends StatelessWidget {
           );
         }
         if (signedIn) {
-          return _SignedInShell(
-            authService: authService,
-            journalEntries: journalEntries,
-            prompts: prompts,
-            goals: goals,
-          );
+          return const _SignedInShell();
         }
-        return LoginScreen(
-          authService: authService,
-          versionLabel: versionLabel,
-        );
+        return LoginScreen(versionLabel: versionLabel);
       },
     );
   }
 }
 
 class _SignedInShell extends StatefulWidget {
-  const _SignedInShell({
-    required this.authService,
-    required this.journalEntries,
-    required this.prompts,
-    required this.goals,
-  });
-
-  final AuthService authService;
-  final JournalEntryRepository journalEntries;
-  final PromptRepository prompts;
-  final GoalRepository goals;
+  const _SignedInShell();
 
   @override
   State<_SignedInShell> createState() => _SignedInShellState();
@@ -112,16 +69,22 @@ class _SignedInShell extends StatefulWidget {
 class _SignedInShellState extends State<_SignedInShell> {
   JournalingGoal? _goal;
   var _goalFailed = false;
+  var _ensureStarted = false;
 
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_ensureStarted) {
+      return;
+    }
+    _ensureStarted = true;
     _ensureJournalingGoal();
   }
 
   Future<void> _ensureJournalingGoal() async {
+    final goals = context.read<GoalRepository>();
     try {
-      final goal = await widget.goals.ensureJournalingGoal();
+      final goal = await goals.ensureJournalingGoal();
       if (!mounted) {
         return;
       }
@@ -143,12 +106,12 @@ class _SignedInShellState extends State<_SignedInShell> {
   @override
   Widget build(BuildContext context) {
     return Shell(
-      authService: widget.authService,
-      journalEntries: widget.journalEntries,
-      prompts: widget.prompts,
+      authService: context.read<AuthService>(),
+      journalEntries: context.read<JournalEntryRepository>(),
+      prompts: context.read<PromptRepository>(),
       goal: _goal,
       goalFailed: _goalFailed,
-      goals: widget.goals,
+      goals: context.read<GoalRepository>(),
       onGoalChanged: (goal) {
         setState(() {
           _goal = goal;

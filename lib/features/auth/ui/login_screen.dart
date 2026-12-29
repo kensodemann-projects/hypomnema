@@ -3,6 +3,7 @@ import 'package:hypomnema/core/constants/layout.dart';
 import 'package:hypomnema/core/theme/app_theme.dart';
 import 'package:hypomnema/features/auth/data/auth_service.dart';
 import 'package:hypomnema/features/auth/ui/hypomnema_logo.dart';
+import 'package:provider/provider.dart';
 import 'package:hypomnema/features/auth/ui/login_snackbar.dart';
 import 'package:hypomnema/shared/ui/form_fields.dart';
 import 'package:material_ui/material_ui.dart';
@@ -46,13 +47,8 @@ const _resetFailedMessage = 'A reset link could not be sent. Try again.';
 const _signInFailedMessage = 'Authentication failed.';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({
-    required this.authService,
-    required this.versionLabel,
-    super.key,
-  });
+  const LoginScreen({required this.versionLabel, super.key});
 
-  final AuthService authService;
   final String versionLabel;
 
   @override
@@ -106,9 +102,10 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _signIn() async {
+    final auth = context.read<AuthService>();
     setState(() => _submitting = true);
     try {
-      await widget.authService.signInWithEmailAndPassword(
+      await auth.signInWithEmailAndPassword(
         email: _emailController.text.trim(),
         password: _passwordController.text,
       );
@@ -146,11 +143,10 @@ class _LoginScreenState extends State<LoginScreen> {
       setState(() => _emailError = emailError);
       return;
     }
+    final auth = context.read<AuthService>();
     setState(() => _submitting = true);
     try {
-      await widget.authService.sendPasswordResetEmail(
-        email: _emailController.text.trim(),
-      );
+      await auth.sendPasswordResetEmail(email: email);
       if (!mounted) {
         return;
       }

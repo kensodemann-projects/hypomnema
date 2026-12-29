@@ -31,7 +31,7 @@ Issue: [#110](https://github.com/kensodemann-projects/hypomnema/issues/110) (OPE
 
 | Order | Step       | Status | Files |
 | ----- | ---------- | ------ | ----- |
-| 1     | [STEP-001] |        | `pubspec.yaml`, then `pubspec.lock`, then `lib/app/app_services.dart`, then `lib/main.dart`, then `lib/app/app.dart`, then `lib/features/auth/ui/login_screen.dart`, then `test/helpers/app_services.dart`, then `test/app/app_test.dart`, then `test/features/auth/ui/login_screen_test.dart` |
+| 1     | [STEP-001] | complete | `pubspec.yaml`, then `pubspec.lock`, then `lib/app/app_services.dart`, then `lib/main.dart`, then `lib/app/app.dart`, then `lib/features/auth/ui/login_screen.dart`, then `test/helpers/app_services.dart`, then `test/app/app_test.dart`, then `test/features/auth/ui/login_screen_test.dart` |
 | 2     | [STEP-002] |        | `lib/app/shell.dart`, then `lib/app/dashboard_screen.dart`, then `test/app/shell_test.dart`, then `test/app/dashboard_screen_test.dart` |
 | 3     | [STEP-003] |        | `lib/features/journal/ui/journal_screen.dart`, then `lib/app/shell.dart`, then `test/features/journal/ui/journal_screen_test.dart` |
 
@@ -46,7 +46,7 @@ make check
 
 ## [STEP-001] Provide the four services above the app
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** `provider` is a dependency. `main` publishes the four services with `AppServices` and constructs `MainApp` with `versionLabel` only. `_AuthGate`, `_SignedInShell`, and `LoginScreen` read those services from context. Sign-in, a restored session, sign-out, and journaling-goal ensure still work. `test/app/app_test.dart` and `test/features/auth/ui/login_screen_test.dart` supply the same fakes through `AppServices`.
 
