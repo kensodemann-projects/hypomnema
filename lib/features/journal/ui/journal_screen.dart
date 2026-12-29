@@ -1505,14 +1505,12 @@ class _JournalScreenState extends State<JournalScreen> {
   }
 
   Future<void> _togglePrivacy(JournalEntry entry) {
-    final repository = context.read<JournalEntryRepository>();
     return _togglePrivacyWhileIdle(
       updating: _privacyUpdating,
       begin: () => setState(() => _privacyUpdating = true),
       end: () => setState(() => _privacyUpdating = false),
       isMounted: () => mounted,
       context: context,
-      repository: repository,
       entry: entry,
     );
   }
@@ -1633,14 +1631,12 @@ class _PhoneEntryScreenState extends State<_PhoneEntryScreen> {
   }
 
   Future<void> _togglePrivacy(JournalEntry entry) {
-    final repository = context.read<JournalEntryRepository>();
     return _togglePrivacyWhileIdle(
       updating: _privacyUpdating,
       begin: () => setState(() => _privacyUpdating = true),
       end: () => setState(() => _privacyUpdating = false),
       isMounted: () => mounted,
       context: context,
-      repository: repository,
       entry: entry,
     );
   }
@@ -1766,7 +1762,6 @@ Future<void> _togglePrivacyWhileIdle({
   required VoidCallback end,
   required bool Function() isMounted,
   required BuildContext context,
-  required JournalEntryRepository repository,
   required JournalEntry entry,
 }) async {
   if (updating) {
@@ -1774,7 +1769,7 @@ Future<void> _togglePrivacyWhileIdle({
   }
   begin();
   try {
-    await _toggleEntryPrivacy(context, repository, entry);
+    await _toggleEntryPrivacy(context, entry);
   } finally {
     if (isMounted()) {
       end();
@@ -1784,9 +1779,9 @@ Future<void> _togglePrivacyWhileIdle({
 
 Future<void> _toggleEntryPrivacy(
   BuildContext context,
-  JournalEntryRepository repository,
   JournalEntry entry,
 ) async {
+  final repository = context.read<JournalEntryRepository>();
   try {
     await repository.update(
       entry: entry,
