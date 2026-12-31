@@ -41,7 +41,7 @@ Issue: [#111](https://github.com/kensodemann-projects/hypomnema/issues/111) (OPE
 
 | Order | Step       | Status | Files |
 | ----- | ---------- | ------ | ----- |
-| 1     | [STEP-001] |        | `lib/features/goals/domain/frequency_goal.dart`, then `test/features/goals/domain/frequency_goal_test.dart` |
+| 1     | [STEP-001] | complete | `lib/features/goals/domain/frequency_goal.dart`, then `test/features/goals/domain/frequency_goal_test.dart` |
 | 2     | [STEP-002] |        | `lib/features/goals/domain/tracking_entry.dart`, then `test/features/goals/domain/tracking_entry_test.dart` |
 | 3     | [STEP-003] |        | `lib/features/goals/domain/frequency_goal_progress.dart`, then `test/features/goals/domain/frequency_goal_progress_test.dart` |
 | 4     | [STEP-004] |        | `lib/features/goals/data/goal_repository.dart`, then `test/features/goals/data/goal_repository_test.dart`, then `test/helpers/fake_goal_repository.dart`, then `test/rules/journal_entries.test.js` |
@@ -59,7 +59,7 @@ make check
 
 ## [STEP-001] Define the frequency goal
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** A frequency goal created from a name, optional description, count, period, start date, and clock instant stores those values, type `frequency`, and `createdAt` in UTC. Restore accepts a stored record with those fields. Upcoming and Active follow the start date and the local day of `now`. An invalid name, count, period, start date, type, or description is rejected. The journaling id `journaling` is rejected as a frequency-goal id.
 
