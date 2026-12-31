@@ -42,7 +42,7 @@ Issue: [#111](https://github.com/kensodemann-projects/hypomnema/issues/111) (OPE
 | Order | Step       | Status | Files |
 | ----- | ---------- | ------ | ----- |
 | 1     | [STEP-001] | complete | `lib/features/goals/domain/frequency_goal.dart`, then `test/features/goals/domain/frequency_goal_test.dart` |
-| 2     | [STEP-002] |        | `lib/features/goals/domain/tracking_entry.dart`, then `test/features/goals/domain/tracking_entry_test.dart` |
+| 2     | [STEP-002] | complete | `lib/features/goals/domain/tracking_entry.dart`, then `test/features/goals/domain/tracking_entry_test.dart` |
 | 3     | [STEP-003] |        | `lib/features/goals/domain/frequency_goal_progress.dart`, then `test/features/goals/domain/frequency_goal_progress_test.dart` |
 | 4     | [STEP-004] |        | `lib/features/goals/data/goal_repository.dart`, then `test/features/goals/data/goal_repository_test.dart`, then `test/helpers/fake_goal_repository.dart`, then `test/rules/journal_entries.test.js` |
 | 5     | [STEP-005] |        | `lib/features/goals/data/tracking_entry_repository.dart`, then `test/features/goals/data/tracking_entry_repository_test.dart`, then `test/rules/journal_entries.test.js` |
@@ -94,7 +94,7 @@ flutter test test/features/goals/domain/frequency_goal_test.dart
 
 ## [STEP-002] Define the tracking entry
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** A tracking entry stores the entered local date and time, an optional one-line memo, and UTC `createdAt`. Restore accepts that stored shape. An empty id, a bad local date-time, or a memo that is not one line is rejected. Revise can change the local date-time and memo and leaves `createdAt` unchanged.
 
