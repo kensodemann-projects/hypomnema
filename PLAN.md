@@ -43,7 +43,7 @@ Issue: [#111](https://github.com/kensodemann-projects/hypomnema/issues/111) (OPE
 | ----- | ---------- | ------ | ----- |
 | 1     | [STEP-001] | complete | `lib/features/goals/domain/frequency_goal.dart`, then `test/features/goals/domain/frequency_goal_test.dart` |
 | 2     | [STEP-002] | complete | `lib/features/goals/domain/tracking_entry.dart`, then `test/features/goals/domain/tracking_entry_test.dart` |
-| 3     | [STEP-003] |        | `lib/features/goals/domain/frequency_goal_progress.dart`, then `test/features/goals/domain/frequency_goal_progress_test.dart` |
+| 3     | [STEP-003] | complete | `lib/features/goals/domain/frequency_goal_progress.dart`, then `test/features/goals/domain/frequency_goal_progress_test.dart` |
 | 4     | [STEP-004] |        | `lib/features/goals/data/goal_repository.dart`, then `test/features/goals/data/goal_repository_test.dart`, then `test/helpers/fake_goal_repository.dart`, then `test/rules/journal_entries.test.js` |
 | 5     | [STEP-005] |        | `lib/features/goals/data/tracking_entry_repository.dart`, then `test/features/goals/data/tracking_entry_repository_test.dart`, then `test/rules/journal_entries.test.js` |
 | 6     | [STEP-006] |        | `lib/app/app_services.dart`, then `lib/main.dart`, then `test/helpers/fake_tracking_entry_repository.dart`, then `test/helpers/app_services.dart` |
@@ -129,7 +129,7 @@ flutter test test/features/goals/domain/tracking_entry_test.dart
 
 ## [STEP-003] Calculate frequency progress from entries
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** Period results, current and longest streaks, current-period count, and Today are calculated from the goal's current count, period, start date, and the entries' local dates. An Upcoming goal has no judged periods. Extra entries in a met period still count. Nothing in this step writes Firestore.
 
