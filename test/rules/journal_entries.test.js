@@ -13,6 +13,7 @@ import {
   getDoc,
   setDoc,
   setLogLevel,
+  Timestamp,
   updateDoc,
 } from "firebase/firestore";
 
@@ -172,5 +173,64 @@ describe("journaling goal rules", { concurrency: 1 }, () => {
 
     await assertFails(getDoc(reference));
     await assertFails(setDoc(reference, journalingGoal));
+  });
+});
+
+const frequencyGoal = {
+  name: "Exercise",
+  type: "frequency",
+  count: 4,
+  period: "week",
+  startDate: "2026-12-07",
+  createdAt: Timestamp.fromDate(new Date("2026-12-07T12:00:00Z")),
+};
+
+describe("frequency goal rules", { concurrency: 1 }, () => {
+  before(async () => {
+    testEnv = await initializeTestEnvironment({
+      projectId: "kws-hypomnema",
+      firestore: { rules },
+    });
+  });
+
+  after(async () => {
+    await testEnv.cleanup();
+  });
+
+  beforeEach(async () => {
+    await testEnv.clearFirestore();
+  });
+
+  test("Alice can create, read, update, and delete her frequency goal", async () => {
+    const alice = testEnv.authenticatedContext("alice").firestore();
+    const reference = doc(alice, "users/alice/goals/goal-1");
+
+    await assertSucceeds(setDoc(reference, frequencyGoal));
+    await assertSucceeds(getDoc(reference));
+    await assertSucceeds(updateDoc(reference, { count: 5 }));
+    await assertSucceeds(deleteDoc(reference));
+  });
+
+  test("Bob cannot read or write Alice's frequency goal", async () => {
+    const alice = testEnv.authenticatedContext("alice").firestore();
+    await assertSucceeds(
+      setDoc(doc(alice, "users/alice/goals/goal-1"), frequencyGoal),
+    );
+
+    const bob = testEnv.authenticatedContext("bob").firestore();
+    const reference = doc(bob, "users/alice/goals/goal-1");
+
+    await assertFails(getDoc(reference));
+    await assertFails(setDoc(reference, frequencyGoal));
+    await assertFails(updateDoc(reference, { count: 5 }));
+    await assertFails(deleteDoc(reference));
+  });
+
+  test("a signed-out person cannot read or write a frequency goal", async () => {
+    const signedOut = testEnv.unauthenticatedContext().firestore();
+    const reference = doc(signedOut, "users/alice/goals/goal-1");
+
+    await assertFails(getDoc(reference));
+    await assertFails(setDoc(reference, frequencyGoal));
   });
 });

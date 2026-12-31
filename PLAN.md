@@ -44,7 +44,7 @@ Issue: [#111](https://github.com/kensodemann-projects/hypomnema/issues/111) (OPE
 | 1     | [STEP-001] | complete | `lib/features/goals/domain/frequency_goal.dart`, then `test/features/goals/domain/frequency_goal_test.dart` |
 | 2     | [STEP-002] | complete | `lib/features/goals/domain/tracking_entry.dart`, then `test/features/goals/domain/tracking_entry_test.dart` |
 | 3     | [STEP-003] | complete | `lib/features/goals/domain/frequency_goal_progress.dart`, then `test/features/goals/domain/frequency_goal_progress_test.dart` |
-| 4     | [STEP-004] |        | `lib/features/goals/data/goal_repository.dart`, then `test/features/goals/data/goal_repository_test.dart`, then `test/helpers/fake_goal_repository.dart`, then `test/rules/journal_entries.test.js` |
+| 4     | [STEP-004] | complete | `lib/features/goals/data/goal_repository.dart`, then `test/features/goals/data/goal_repository_test.dart`, then `test/helpers/fake_goal_repository.dart`, then `test/rules/journal_entries.test.js` |
 | 5     | [STEP-005] |        | `lib/features/goals/data/tracking_entry_repository.dart`, then `test/features/goals/data/tracking_entry_repository_test.dart`, then `test/rules/journal_entries.test.js` |
 | 6     | [STEP-006] |        | `lib/app/app_services.dart`, then `lib/main.dart`, then `test/helpers/fake_tracking_entry_repository.dart`, then `test/helpers/app_services.dart` |
 
@@ -163,7 +163,7 @@ flutter test test/features/goals/domain/frequency_goal_progress_test.dart
 
 ## [STEP-004] Store frequency goals
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** A signed-in user can create, list, read, update, and delete frequency goals under `users/{uid}/goals`. Creation stores the contract fields and a new document id. Listing returns frequency goals in `createdAt` order and omits the journaling document. The journaling document stays `journaling`. Another user and a signed-out caller cannot read or write a frequency goal. `ensureJournalingGoal` still reads and writes only the journaling document.
 
