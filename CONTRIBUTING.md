@@ -61,7 +61,10 @@ The APK is `build/app/outputs/flutter-apk/app-release.apk`. The macOS app is `bu
 
 `firestore.rules` is the source of truth for security rules on the `(default)` database in project `kws-hypomnema`. `firestore.indexes.json` is the source of truth for composite indexes. `firebase.json` points the emulator and deploy at both files. `make emulators` loads the rules, so a local debug run enforces the same rules as production. The emulator does not enforce composite indexes the way production does; a query can work locally and still need an index in Firebase.
 
-Edit `firestore.rules` and `firestore.indexes.json` in the repository. Do not edit rules or indexes only in the Firebase console. The next publish overwrites the console copy.
+Edit `firestore.rules` and `firestore.indexes.json` in the repository. Do not edit rules or indexes only in the Firebase console. Publishing treats a console edit differently for each:
+
+- **Rules:** `make publish-rules` overwrites the console copy with `firestore.rules`.
+- **Indexes:** `make publish-indexes` creates any index in `firestore.indexes.json` that the project does not have. It does not overwrite or silently remove an index that exists only in the console. The Firebase CLI lists those indexes and asks whether to delete them, and the default answer is no. Add an index you want to keep to `firestore.indexes.json`. Answer yes only when the listed indexes are no longer needed.
 
 Publish from the repository root after `firebase login`, with an account that can deploy to `kws-hypomnema`. This uses the same Firebase CLI as `make emulators`:
 
