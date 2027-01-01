@@ -246,7 +246,7 @@ bool _isDateTime(String value) {
   if (match == null) {
     return false;
   }
-  final parsed = DateTime(
+  final parsed = DateTime.utc(
     int.parse(match[1]!),
     int.parse(match[2]!),
     int.parse(match[3]!),

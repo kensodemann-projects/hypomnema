@@ -28,6 +28,8 @@ Checks run locally: `flutter analyze` reported no issues, all 600 Flutter tests 
 
 **[CLN-001]**
 
+**Status:** ✅ Complete. `_isStoredLocalDateTime` in `tracking_entry.dart` and `_isDateTime` in `calendar_period.dart` now validate in UTC, each with a regression test. CI runs the tests with `TZ=America/Chicago` so those tests can fail there. The same older check in `JournalEntry` is unchanged and remains a possible follow-up.
+
 **Issue:** `_isStoredLocalDateTime` in `lib/features/goals/domain/tracking_entry.dart` (lines 110-124) validates a stored wall-clock time by building a local `DateTime`. The result depends on the time zone of the device reading the entry. A time that falls in that zone's spring-forward gap is shifted by an hour, no longer matches, and is rejected.
 
 Restoring `2027-03-14T02:30:00` under different `TZ` values gave:

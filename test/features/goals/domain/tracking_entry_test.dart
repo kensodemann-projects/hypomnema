@@ -103,6 +103,16 @@ void main() {
     );
   });
 
+  test('Given a spring-forward gap wall clock 2027-03-14T02:30:00, when an entry is restored, then it is accepted', () {
+    final entry = TrackingEntry.restore(
+      id: 'entry-1',
+      localDateTime: '2027-03-14T02:30:00',
+      createdAt: DateTime.utc(2027, 3, 14, 12),
+    );
+
+    expect(entry.localDateTime, '2027-03-14T02:30:00');
+  });
+
   test('Given an impossible localDateTime string, when an entry is restored, then InvalidTrackingEntryException is thrown', () {
     expect(
       () => TrackingEntry.restore(
