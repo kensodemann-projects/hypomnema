@@ -46,7 +46,7 @@ Issue: [#111](https://github.com/kensodemann-projects/hypomnema/issues/111) (OPE
 | 3     | [STEP-003] | complete | `lib/features/goals/domain/frequency_goal_progress.dart`, then `test/features/goals/domain/frequency_goal_progress_test.dart` |
 | 4     | [STEP-004] | complete | `lib/features/goals/data/goal_repository.dart`, then `test/features/goals/data/goal_repository_test.dart`, then `test/helpers/fake_goal_repository.dart`, then `test/rules/journal_entries.test.js` |
 | 5     | [STEP-005] | complete | `lib/features/goals/data/tracking_entry_repository.dart`, then `test/features/goals/data/tracking_entry_repository_test.dart`, then `test/rules/journal_entries.test.js` |
-| 6     | [STEP-006] |        | `lib/app/app_services.dart`, then `lib/main.dart`, then `test/helpers/fake_tracking_entry_repository.dart`, then `test/helpers/app_services.dart` |
+| 6     | [STEP-006] | complete | `lib/app/app_services.dart`, then `lib/main.dart`, then `test/helpers/fake_tracking_entry_repository.dart`, then `test/helpers/app_services.dart` |
 
 **Commit gate** — the agent commits each implementation step after the gate succeeds. A spot-check does not replace the gate.
 
@@ -248,7 +248,7 @@ npm --prefix test/rules exec -- firebase --config firebase.rules-test.json emula
 
 ## [STEP-006] Supply the tracking-entries repository with provider
 
-**Status:**
+**Status:** complete
 
 **Acceptance criteria:** `provider` supplies `GoalRepository` and `TrackingEntryRepository`. `main` constructs `FirestoreTrackingEntryRepository`. Existing screens still build. No screen lists or edits frequency goals or tracking entries yet.
 
