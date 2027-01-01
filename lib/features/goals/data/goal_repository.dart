@@ -226,7 +226,9 @@ class FirestoreGoalRepository implements GoalRepository {
       throw const InvalidFrequencyGoalException();
     }
     final reference = _goalsCollection(uid).doc(id);
-    final entries = await reference.collection('entries').get();
+    final entries = await reference
+        .collection('entries')
+        .get(const GetOptions(source: Source.server));
     final batch = _firestore.batch();
     for (final entry in entries.docs) {
       batch.delete(entry.reference);
