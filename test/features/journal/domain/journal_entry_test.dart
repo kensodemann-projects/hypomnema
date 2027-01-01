@@ -264,6 +264,20 @@ void main() {
     );
   });
 
+  test('Given a spring-forward gap wall clock 2027-03-14T02:30:00, when an entry is restored, then it is accepted', () {
+    final entry = JournalEntry.restore(
+      id: 'entry-1',
+      subject: 'Note',
+      mood: 3,
+      text: 'hello',
+      private: false,
+      localDateTime: '2027-03-14T02:30:00',
+      createdAt: now,
+    );
+
+    expect(entry.localDateTime, '2027-03-14T02:30:00');
+  });
+
   test('Given an impossible localDateTime, when an entry is restored, then InvalidJournalEntryException is thrown', () {
     // Given, when, then
     expect(

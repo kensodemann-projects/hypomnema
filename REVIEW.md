@@ -6,7 +6,7 @@ Previous review: `c1932c9`
 
 ## Summary
 
-This re-review covers the full diff against `main`, with most attention on the changes made since the first review. **Recommendation: approve**, once the GitHub check passes. The blocker and all six cleanup findings are resolved, the fixes introduced no new defects that I found, and the acceptance criteria in issue #111 are met. Two non-blocking items remain, both about wall-clock times that fall in a daylight saving gap: an older check in `JournalEntry` that this pull request does not touch, and a question about how a later form will edit an entry's time.
+This re-review covers the full diff against `main`, with most attention on the changes made since the first review. **Recommendation: approve**, once the GitHub check passes. The blocker and all six cleanup findings are resolved, the fixes introduced no new defects that I found, and the acceptance criteria in issue #111 are met. One non-blocking item remains: how a later form will edit an entry's time when only the memo changes.
 
 Checks run locally at `af0c797`: `make web` and `make check` succeeded, including 610 Flutter tests and 15 Firestore rules tests. The GitHub `format_analyze_test` check was still pending when this was written. It will be the first check of this commit with `TZ=America/Chicago` on the CI runner.
 
@@ -20,12 +20,12 @@ These counts cover findings in this re-review. Resolved findings are listed sepa
 | ------------------------------------------ | ----: |
 | 🔒 Security concerns (immediate attention) |     0 |
 | ⚡ Performance issues/optimizations        |     0 |
-| 🧹 Code cleanup and maintainability        |     1 |
+| 🧹 Code cleanup and maintainability        |     0 |
 | 📚 Documentation gaps                      |     0 |
 | ✅ Positive feedback                       |     2 |
 | 🚨 Critical blockers                       |     0 |
 | 💭 Questions for discussion                |     1 |
-| **Total**                                  |     4 |
+| **Total**                                  |     3 |
 
 ## Resolved from the previous review
 
@@ -36,22 +36,13 @@ These counts cover findings in this re-review. Resolved findings are listed sepa
 | CLN-002 | Goal descriptions keep their line breaks. The one-line rule now applies only to the entry memo. |
 | CLN-003 | `deleteFrequencyGoal` reads entries with `Source.server`, so it no longer relies on a partial local cache. |
 | CLN-004 | Updating a missing entry throws `InvalidTrackingEntryException` in both the Firestore repository and the fake. The fake goal repository also refuses to delete `journaling`. |
-| CLN-005 | The goal models share `calendar_date.dart` and `tryParseJournalingPeriod`. The three repository tests share `test/helpers/fake_firebase.dart`. The redundant `wall` comparison is gone. |
+| CLN-005 | Goals and journal share `lib/core/utils/calendar_date.dart` and `tryParseJournalingPeriod`. The three repository tests share `test/helpers/fake_firebase.dart`. The redundant `wall` comparison is gone. |
 | CLN-006 | Tests cover the `provider` wiring, the `createdAt` tie-break, both signed-out streams, and the `journaling` guard on read, update, and delete. |
+| CLN-007 | `calendar_date.dart` lives in `lib/core/utils/`. `JournalEntry` restores wall-clock strings with shared `isStoredLocalDateTime`, and a regression test covers the spring-forward gap time. |
 
 ## Findings
 
 Numbering continues from the previous review, so an earlier tag never refers to a different finding.
-
-### 🧹 Code cleanup and maintainability
-
-**[CLN-007]**
-
-**Issue:** `JournalEntry` still has the time zone problem that CLN-001 fixed for tracking entries. `_isStoredLocalDateTime` in `lib/features/journal/domain/journal_entry.dart` builds a local `DateTime`. Restoring a journal entry stored as `2027-03-14T02:30:00` is accepted under `TZ=UTC` and throws `InvalidJournalEntryException` under `TZ=America/Chicago`. This predates the pull request, which does not change that file, so it does not block the merge.
-
-**Suggestion:** Open a separate bug and change `DateTime(` to `DateTime.utc(` in that function, with a regression test. The CI time zone setting added here means the test can fail there. If the fix should reuse `isStoredLocalDateTime`, move `calendar_date.dart` to `lib/core/utils/` first, so the journal feature does not depend on the goals feature for a general date helper.
-
-**Why:** `FirestoreJournalEntryRepository.watch` maps every document in the snapshot, so one such entry makes the whole journal stream fail on that device. Unlike tracking entries, the journal is already in use.
 
 ### ✅ Positive feedback
 

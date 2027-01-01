@@ -1,4 +1,4 @@
-import 'package:hypomnema/features/goals/domain/calendar_date.dart';
+import 'package:hypomnema/core/utils/calendar_date.dart';
 import 'package:hypomnema/features/goals/domain/calendar_period.dart';
 import 'package:hypomnema/features/goals/domain/frequency_goal.dart';
 import 'package:hypomnema/features/goals/domain/tracking_entry.dart';

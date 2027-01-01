@@ -1,4 +1,4 @@
-import 'package:hypomnema/features/goals/domain/calendar_date.dart';
+import 'package:hypomnema/core/utils/calendar_date.dart';
 
 class InvalidJournalingGoalException implements Exception {
   const InvalidJournalingGoalException();

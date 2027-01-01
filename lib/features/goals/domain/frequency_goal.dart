@@ -1,4 +1,4 @@
-import 'package:hypomnema/features/goals/domain/calendar_date.dart';
+import 'package:hypomnema/core/utils/calendar_date.dart';
 import 'package:hypomnema/features/goals/domain/journaling_goal.dart';
 
 class InvalidFrequencyGoalException implements Exception {
