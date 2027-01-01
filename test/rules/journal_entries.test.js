@@ -234,3 +234,62 @@ describe("frequency goal rules", { concurrency: 1 }, () => {
     await assertFails(setDoc(reference, frequencyGoal));
   });
 });
+
+const trackingEntry = {
+  localDateTime: "2026-12-07T21:15:00",
+  createdAt: Timestamp.fromDate(new Date("2026-12-08T15:00:00Z")),
+};
+
+describe("tracking entry rules", { concurrency: 1 }, () => {
+  before(async () => {
+    testEnv = await initializeTestEnvironment({
+      projectId: "kws-hypomnema",
+      firestore: { rules },
+    });
+  });
+
+  after(async () => {
+    await testEnv.cleanup();
+  });
+
+  beforeEach(async () => {
+    await testEnv.clearFirestore();
+  });
+
+  test("Alice can create, read, update, and delete her tracking entry", async () => {
+    const alice = testEnv.authenticatedContext("alice").firestore();
+    const reference = doc(alice, "users/alice/goals/goal-1/entries/entry-1");
+
+    await assertSucceeds(setDoc(reference, trackingEntry));
+    await assertSucceeds(getDoc(reference));
+    await assertSucceeds(
+      updateDoc(reference, { memo: "felt good", localDateTime: "2026-12-06T18:30:00" }),
+    );
+    await assertSucceeds(deleteDoc(reference));
+  });
+
+  test("Bob cannot read or write Alice's tracking entry", async () => {
+    const alice = testEnv.authenticatedContext("alice").firestore();
+    await assertSucceeds(
+      setDoc(doc(alice, "users/alice/goals/goal-1/entries/entry-1"), trackingEntry),
+    );
+
+    const bob = testEnv.authenticatedContext("bob").firestore();
+    const reference = doc(bob, "users/alice/goals/goal-1/entries/entry-1");
+
+    await assertFails(getDoc(reference));
+    await assertFails(setDoc(reference, trackingEntry));
+    await assertFails(
+      updateDoc(reference, { memo: "felt good", localDateTime: "2026-12-06T18:30:00" }),
+    );
+    await assertFails(deleteDoc(reference));
+  });
+
+  test("a signed-out person cannot read or write a tracking entry", async () => {
+    const signedOut = testEnv.unauthenticatedContext().firestore();
+    const reference = doc(signedOut, "users/alice/goals/goal-1/entries/entry-1");
+
+    await assertFails(getDoc(reference));
+    await assertFails(setDoc(reference, trackingEntry));
+  });
+});
