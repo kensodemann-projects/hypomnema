@@ -1,14 +1,14 @@
 # Re-review: PR #120 — Store frequency goals and tracking entries
 
 Pull request: https://github.com/kensodemann-projects/hypomnema/pull/120
-Reviewed at: `af0c797`, against `main` and issue #111
+Reviewed at: `af0c797`, with follow-up fixes checked at `1dbf0ed`, against `main` and issue #111
 Previous review: `c1932c9`
 
 ## Summary
 
-This re-review covers the full diff against `main`, with most attention on the changes made since the first review. **Recommendation: approve**, once the GitHub check passes. The blocker and all six cleanup findings are resolved, the fixes introduced no new defects that I found, and the acceptance criteria in issue #111 are met. One non-blocking item remains: how a later form will edit an entry's time when only the memo changes.
+This re-review covers the full diff against `main`, with most attention on the changes made since the first review. **Recommendation: approve.** The blocker, all seven cleanup findings, and the one discussion question are resolved, the fixes introduced no new defects that I found, and the acceptance criteria in issue #111 are met. No findings remain open.
 
-Checks run locally at `af0c797`: `make web` and `make check` succeeded, including 610 Flutter tests and 15 Firestore rules tests. The GitHub `format_analyze_test` check was still pending when this was written. It will be the first check of this commit with `TZ=America/Chicago` on the CI runner.
+Checks run locally at `af0c797`: `make web` and `make check` succeeded, including 610 Flutter tests and 15 Firestore rules tests. The GitHub `format_analyze_test` check passed at `1dbf0ed`, with the tests running under `TZ=America/Chicago`.
 
 **Before release:** run `make publish-indexes` before shipping a screen that lists tracking entries. This review did not check which indexes are deployed.
 
@@ -24,10 +24,10 @@ These counts cover findings in this re-review. Resolved findings are listed sepa
 | 📚 Documentation gaps                      |     0 |
 | ✅ Positive feedback                       |     2 |
 | 🚨 Critical blockers                       |     0 |
-| 💭 Questions for discussion                |     1 |
-| **Total**                                  |     3 |
+| 💭 Questions for discussion                |     0 |
+| **Total**                                  |     2 |
 
-## Resolved from the previous review
+## Resolved findings
 
 | Finding | Resolution |
 | ------- | ---------- |
@@ -39,6 +39,7 @@ These counts cover findings in this re-review. Resolved findings are listed sepa
 | CLN-005 | Goals and journal share `lib/core/utils/calendar_date.dart` and `tryParseJournalingPeriod`. The three repository tests share `test/helpers/fake_firebase.dart`. The redundant `wall` comparison is gone. |
 | CLN-006 | Tests cover the `provider` wiring, the `createdAt` tie-break, both signed-out streams, and the `journaling` guard on read, update, and delete. |
 | CLN-007 | `calendar_date.dart` lives in `lib/core/utils/`. `JournalEntry` restores wall-clock strings with shared `isStoredLocalDateTime`, and a regression test covers the spring-forward gap time. |
+| QST-001 | Deferred to issue #114, which builds the entry form. A [design note](https://github.com/kensodemann-projects/hypomnema/issues/114#issuecomment-8286814443) there says a memo-only edit must leave the stored time unchanged, and covers the repository, fake, form, and tests. |
 
 ## Findings
 
@@ -61,28 +62,3 @@ Numbering continues from the previous review, so an earlier tag never refers to 
 **Suggestion:** Use the same pattern for other operations that must refuse to write.
 
 **Why:** A test that checks only the exception would still pass if the document were changed before the error was thrown.
-
-### 💭 Questions for discussion
-
-**[QST-001]**
-
-**Issue:** How should the later entry form edit only a memo? `TrackingEntryRepository.update` and `TrackingEntry.revise` require a `DateTime`, while the stored value is wall-clock text. A form would have to parse that text into a local `DateTime` and pass it back. For a time in the reading device's daylight saving gap, that changes the value. Under `TZ=America/Chicago`, revising only the memo of an entry stored at `2027-03-14T02:30:00` moved it to `2027-03-14T03:30:00`.
-
-**Suggestion:** Decide this when the entry form is built. One option is to make the time optional and keep the stored text when it is omitted:
-
-```dart
-TrackingEntry revise({DateTime? localDateTime, String? memo}) {
-  return TrackingEntry._(
-    id: id,
-    localDateTime: localDateTime == null
-        ? this.localDateTime
-        : _storedLocalDateTimeFromLocal(localDateTime),
-    memo: _normalizeMemo(memo),
-    createdAt: createdAt,
-  );
-}
-```
-
-`TrackingEntryRepository.update` and its fake would need the same optional parameter.
-
-**Why:** The case is rare and nothing calls `update` yet, so it does not need to hold up this pull request. Correcting a memo should still not change when the activity was logged.
