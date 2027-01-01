@@ -57,19 +57,24 @@ After a successful run, run `/finish-release`. It writes `CHANGELOG.md`, makes o
 
 The APK is `build/app/outputs/flutter-apk/app-release.apk`. The macOS app is `build/macos/Build/Products/Release/hypomnema.app`.
 
-## Firestore rules
+## Firestore rules and indexes
 
-`firestore.rules` is the source of truth for the `(default)` database in project `kws-hypomnema`. `firebase.json` points the emulator and deploy at that file. `make emulators` loads it, so a local debug run enforces the same rules as production.
+`firestore.rules` is the source of truth for security rules on the `(default)` database in project `kws-hypomnema`. `firestore.indexes.json` is the source of truth for composite indexes. `firebase.json` points the emulator and deploy at both files. `make emulators` loads the rules, so a local debug run enforces the same rules as production. The emulator does not enforce composite indexes the way production does; a query can work locally and still need an index in Firebase.
 
-Edit `firestore.rules` in the repository. Do not edit the rules in the Firebase console. The next publish overwrites the console copy.
+Edit `firestore.rules` and `firestore.indexes.json` in the repository. Do not edit rules or indexes only in the Firebase console. The next publish overwrites the console copy.
 
-Publish from the repository root after `firebase login`, with an account that can deploy rules to `kws-hypomnema`. This uses the same Firebase CLI as `make emulators`:
+Publish from the repository root after `firebase login`, with an account that can deploy to `kws-hypomnema`. This uses the same Firebase CLI as `make emulators`:
 
 ```sh
 make publish-rules
+make publish-indexes
 ```
 
 `make publish-rules` runs `firebase deploy --only firestore:rules --project kws-hypomnema`.
+
+`make publish-indexes` runs `firebase deploy --only firestore:indexes --project kws-hypomnema`. Run it after adding or changing a query that needs a composite index, before a release that uses that query in production.
+
+Tracking entries under `users/{uid}/goals/{goalId}/entries` are listed newest first by `localDateTime`, then `createdAt`. That query is defined in `firestore.indexes.json`.
 
 The rules allow this and nothing else:
 

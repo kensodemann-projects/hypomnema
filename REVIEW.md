@@ -152,6 +152,8 @@ Separately, the `wall` comparison in `_storedLocalDateTimeFromLocal` (`tracking_
 
 **[BLK-001]**
 
+**Status:** ✅ Complete. Resolved with option 1: the index is defined in `firestore.indexes.json`, referenced from `firebase.json`, deployed by `make publish-indexes`, and documented in `CONTRIBUTING.md`. The index still has to be published before a release that uses `watch`.
+
 **Issue:** `FirestoreTrackingEntryRepository.watch` (`lib/features/goals/data/tracking_entry_repository.dart`, lines 83-86) orders by two fields:
 
 ```dart

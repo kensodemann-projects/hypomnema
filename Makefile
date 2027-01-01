@@ -1,4 +1,4 @@
-.PHONY: get format format-check analyze test check devices dev emulators preview seed-data web release publish-rules load-prompts load-prompts-production load-prompts-verify load-prompts-verify-production
+.PHONY: get format format-check analyze test check devices dev emulators preview seed-data web release publish-rules publish-indexes load-prompts load-prompts-production load-prompts-verify load-prompts-verify-production
 
 get:
 	flutter pub get
@@ -29,6 +29,9 @@ emulators:
 
 publish-rules:
 	firebase deploy --only firestore:rules --project kws-hypomnema
+
+publish-indexes:
+	firebase deploy --only firestore:indexes --project kws-hypomnema
 
 preview:
 	flutter widget-preview start
