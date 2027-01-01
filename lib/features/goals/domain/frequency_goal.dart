@@ -111,9 +111,6 @@ String? _normalizeDescription(String? description) {
   if (trimmed.isEmpty) {
     return null;
   }
-  if (trimmed.contains('\n')) {
-    throw const InvalidFrequencyGoalException();
-  }
   return trimmed;
 }
 

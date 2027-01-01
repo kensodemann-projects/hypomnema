@@ -234,19 +234,18 @@ void main() {
     );
   });
 
-  test('Given a description with a newline, when a goal is created, then InvalidFrequencyGoalException is thrown', () {
-    expect(
-      () => FrequencyGoal.create(
-        id: 'goal-1',
-        name: 'Exercise',
-        description: 'line one\nline two',
-        count: 1,
-        period: JournalingPeriod.day,
-        startDate: '2026-12-07',
-        now: DateTime(2026, 12, 7),
-      ),
-      throwsA(isA<InvalidFrequencyGoalException>()),
+  test('Given a description with a newline, when a goal is created, then the description is preserved', () {
+    final goal = FrequencyGoal.create(
+      id: 'goal-1',
+      name: 'Exercise',
+      description: 'line one\nline two',
+      count: 1,
+      period: JournalingPeriod.day,
+      startDate: '2026-12-07',
+      now: DateTime(2026, 12, 7),
     );
+
+    expect(goal.description, 'line one\nline two');
   });
 
   test('Given an invalid frequency goal exception, when it is converted to a string, then the string names that failure', () {
