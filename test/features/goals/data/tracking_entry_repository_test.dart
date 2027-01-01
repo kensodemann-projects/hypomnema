@@ -73,6 +73,42 @@ void main() {
     expect(entries.last.localDateTime, '2026-12-06T10:00:00');
   });
 
+  test('Given two entries with the same localDateTime, when watch is listened to, then they emit newest createdAt first', () async {
+    final instants = [DateTime(2026, 12, 7, 10), DateTime(2026, 12, 8, 10)];
+    var clockCalls = 0;
+    final firestore = FakeFirebaseFirestore();
+    final repository = FirestoreTrackingEntryRepository(
+      firestore: firestore,
+      firebaseAuth: FakeFirebaseAuth(currentUser: FakeFirebaseUser('user-1')),
+      clock: () {
+        final instant = instants[clockCalls];
+        clockCalls += 1;
+        return instant;
+      },
+    );
+    final sharedLocal = DateTime(2026, 12, 6, 10);
+    final earlierCreated = await repository.save(
+      goalId: goalId,
+      localDateTime: sharedLocal,
+    );
+    final laterCreated = await repository.save(
+      goalId: goalId,
+      localDateTime: sharedLocal,
+    );
+    final watch = StreamIterator(repository.watch(goalId: goalId));
+
+    final hasSnapshot = await watch.moveNext();
+    final entries = watch.current;
+    await watch.cancel();
+
+    expect(hasSnapshot, isTrue);
+    expect(entries.map((entry) => entry.id), [
+      laterCreated.id,
+      earlierCreated.id,
+    ]);
+    expect(entries.first.createdAt.isAfter(entries.last.createdAt), isTrue);
+  });
+
   test('Given a saved entry, when update is called, then localDateTime and memo change and createdAt stays', () async {
     final firestore = FakeFirebaseFirestore();
     final repository = FirestoreTrackingEntryRepository(
@@ -182,6 +218,21 @@ void main() {
     expect(read.localDateTime, saved.localDateTime);
     expect(read.memo, saved.memo);
     expect(read.createdAt, saved.createdAt);
+  });
+
+  test('Given a signed-out user, when watch is listened to, then TrackingEntryRepositoryException is emitted', () async {
+    final repository = FirestoreTrackingEntryRepository(
+      firestore: FakeFirebaseFirestore(),
+      firebaseAuth: FakeFirebaseAuth(),
+      clock: () => clock,
+    );
+    final watch = StreamIterator(repository.watch(goalId: goalId));
+
+    await expectLater(
+      watch.moveNext(),
+      throwsA(isA<TrackingEntryRepositoryException>()),
+    );
+    await watch.cancel();
   });
 
   test('Given a signed-out user, when save is called, then TrackingEntryRepositoryException is thrown and nothing is written', () async {

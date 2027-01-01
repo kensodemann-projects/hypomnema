@@ -496,6 +496,21 @@ void main() {
     expect(goals.any((goal) => goal.id == JournalingGoal.id), isFalse);
   });
 
+  test('Given a signed-out user, when watchFrequencyGoals is listened to, then GoalRepositoryException is emitted', () async {
+    final repository = FirestoreGoalRepository(
+      firestore: FakeFirebaseFirestore(),
+      firebaseAuth: FakeFirebaseAuth(),
+      clock: () => firstInstant,
+    );
+    final watch = StreamIterator(repository.watchFrequencyGoals());
+
+    await expectLater(
+      watch.moveNext(),
+      throwsA(isA<GoalRepositoryException>()),
+    );
+    await watch.cancel();
+  });
+
   test('Given a stored frequency goal, when it is updated and then read, then name and count change and createdAt stays', () async {
     final firestore = FakeFirebaseFirestore();
     final repository = FirestoreGoalRepository(
@@ -596,6 +611,64 @@ void main() {
     );
     final goals = await firestore.collectionGroup('goals').get();
     expect(goals.docs, isEmpty);
+  });
+
+  test('Given id journaling, when readFrequencyGoal is called, then InvalidFrequencyGoalException is thrown and the document is left in place', () async {
+    final firestore = FakeFirebaseFirestore();
+    final reference = firestore
+        .collection('users')
+        .doc('user-1')
+        .collection('goals')
+        .doc(JournalingGoal.id);
+    await reference.set({
+      'count': 1,
+      'period': 'day',
+      'startDate': '2026-12-07',
+    });
+    final before = (await reference.get()).data()!;
+    final repository = FirestoreGoalRepository(
+      firestore: firestore,
+      firebaseAuth: FakeFirebaseAuth(currentUser: FakeFirebaseUser('user-1')),
+      clock: () => firstInstant,
+    );
+
+    await expectLater(
+      repository.readFrequencyGoal(JournalingGoal.id),
+      throwsA(isA<InvalidFrequencyGoalException>()),
+    );
+    expect((await reference.get()).data(), before);
+  });
+
+  test('Given id journaling, when updateFrequencyGoal is called, then InvalidFrequencyGoalException is thrown and the document is left in place', () async {
+    final firestore = FakeFirebaseFirestore();
+    final reference = firestore
+        .collection('users')
+        .doc('user-1')
+        .collection('goals')
+        .doc(JournalingGoal.id);
+    await reference.set({
+      'count': 1,
+      'period': 'day',
+      'startDate': '2026-12-07',
+    });
+    final before = (await reference.get()).data()!;
+    final repository = FirestoreGoalRepository(
+      firestore: firestore,
+      firebaseAuth: FakeFirebaseAuth(currentUser: FakeFirebaseUser('user-1')),
+      clock: () => firstInstant,
+    );
+
+    await expectLater(
+      repository.updateFrequencyGoal(
+        id: JournalingGoal.id,
+        name: 'Exercise',
+        count: 2,
+        period: JournalingPeriod.week,
+        startDate: '2026-12-08',
+      ),
+      throwsA(isA<InvalidFrequencyGoalException>()),
+    );
+    expect((await reference.get()).data(), before);
   });
 
   test('Given id journaling, when deleteFrequencyGoal is called, then InvalidFrequencyGoalException is thrown and the document is left in place', () async {
