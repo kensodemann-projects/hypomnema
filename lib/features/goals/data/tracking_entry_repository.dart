@@ -107,7 +107,14 @@ class FirestoreTrackingEntryRepository implements TrackingEntryRepository {
     } else {
       data['memo'] = revised.memo;
     }
-    await _entries(uid, goalId).doc(entry.id).update(data);
+    try {
+      await _entries(uid, goalId).doc(entry.id).update(data);
+    } on FirebaseException catch (error) {
+      if (error.code == 'not-found') {
+        throw const InvalidTrackingEntryException();
+      }
+      rethrow;
+    }
     return revised;
   }
 

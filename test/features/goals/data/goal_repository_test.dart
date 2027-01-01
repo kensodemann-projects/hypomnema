@@ -617,6 +617,31 @@ void main() {
     expect(goals.docs, isEmpty);
   });
 
+  test('Given id journaling, when deleteFrequencyGoal is called, then InvalidFrequencyGoalException is thrown and the document is left in place', () async {
+    final firestore = FakeFirebaseFirestore();
+    final reference = firestore
+        .collection('users')
+        .doc('user-1')
+        .collection('goals')
+        .doc(JournalingGoal.id);
+    await reference.set({
+      'count': 1,
+      'period': 'day',
+      'startDate': '2026-12-07',
+    });
+    final repository = FirestoreGoalRepository(
+      firestore: firestore,
+      firebaseAuth: _FakeFirebaseAuth(currentUser: _FakeUser('user-1')),
+      clock: () => firstInstant,
+    );
+
+    await expectLater(
+      repository.deleteFrequencyGoal(JournalingGoal.id),
+      throwsA(isA<InvalidFrequencyGoalException>()),
+    );
+    expect((await reference.get()).exists, isTrue);
+  });
+
   test('Given an invalid frequency document, when read is called, then InvalidFrequencyGoalException is thrown and the document is left in place', () async {
     final firestore = FakeFirebaseFirestore();
     const goalId = 'goal-bad';

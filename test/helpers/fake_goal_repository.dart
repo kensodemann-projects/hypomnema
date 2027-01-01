@@ -115,6 +115,9 @@ class FakeGoalRepository implements GoalRepository {
 
   @override
   Future<void> deleteFrequencyGoal(String id) async {
+    if (id == JournalingGoal.id) {
+      throw const InvalidFrequencyGoalException();
+    }
     _frequencyGoals.removeWhere((goal) => goal.id == id);
     _publishFrequencyGoals();
   }

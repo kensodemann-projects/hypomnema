@@ -161,6 +161,28 @@ void main() {
     },
   );
 
+  test('Given a missing entry, when update is called, then InvalidTrackingEntryException is thrown', () async {
+    final repository = FirestoreTrackingEntryRepository(
+      firestore: FakeFirebaseFirestore(),
+      firebaseAuth: _FakeFirebaseAuth(currentUser: _FakeUser('user-1')),
+      clock: () => clock,
+    );
+    final saved = await repository.save(
+      goalId: goalId,
+      localDateTime: yesterdayLocal,
+    );
+    await repository.delete(goalId: goalId, entryId: saved.id);
+
+    await expectLater(
+      repository.update(
+        goalId: goalId,
+        entry: saved,
+        localDateTime: DateTime(2026, 12, 6, 18, 30),
+      ),
+      throwsA(isA<InvalidTrackingEntryException>()),
+    );
+  });
+
   test('Given a saved entry, when read is called, then the stored entry is returned', () async {
     final repository = FirestoreTrackingEntryRepository(
       firestore: FakeFirebaseFirestore(),
