@@ -9,6 +9,7 @@ import 'package:hypomnema/core/theme/app_theme.dart';
 import 'package:hypomnema/features/auth/data/auth_service.dart';
 import 'package:hypomnema/features/auth/ui/login_screen.dart';
 import 'package:hypomnema/features/goals/data/goal_repository.dart';
+import 'package:hypomnema/features/goals/domain/frequency_goal.dart';
 import 'package:hypomnema/features/goals/domain/journaling_goal.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -108,6 +109,44 @@ class ThrowingGoalRepository implements GoalRepository {
     required int count,
     required JournalingPeriod period,
   }) {
+    throw const GoalRepositoryException();
+  }
+
+  @override
+  Future<FrequencyGoal> createFrequencyGoal({
+    required String name,
+    String? description,
+    required int count,
+    required JournalingPeriod period,
+    required String startDate,
+  }) {
+    throw const GoalRepositoryException();
+  }
+
+  @override
+  Future<FrequencyGoal> readFrequencyGoal(String id) {
+    throw const GoalRepositoryException();
+  }
+
+  @override
+  Stream<List<FrequencyGoal>> watchFrequencyGoals() {
+    return Stream<List<FrequencyGoal>>.error(const GoalRepositoryException());
+  }
+
+  @override
+  Future<FrequencyGoal> updateFrequencyGoal({
+    required String id,
+    required String name,
+    String? description,
+    required int count,
+    required JournalingPeriod period,
+    required String startDate,
+  }) {
+    throw const GoalRepositoryException();
+  }
+
+  @override
+  Future<void> deleteFrequencyGoal(String id) {
     throw const GoalRepositoryException();
   }
 }

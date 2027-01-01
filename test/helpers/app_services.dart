@@ -1,6 +1,7 @@
 import 'package:hypomnema/app/app_services.dart';
 import 'package:hypomnema/features/auth/data/auth_service.dart';
 import 'package:hypomnema/features/goals/data/goal_repository.dart';
+import 'package:hypomnema/features/goals/data/tracking_entry_repository.dart';
 import 'package:hypomnema/features/journal/data/journal_entry_repository.dart';
 import 'package:hypomnema/features/journal/data/prompt_repository.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'fake_goal_repository.dart';
 import 'fake_journal_entry_repository.dart';
 import 'fake_prompt_repository.dart';
+import 'fake_tracking_entry_repository.dart';
 import 'unused_auth_service.dart';
 
 class TestAppServices extends StatefulWidget {
@@ -16,6 +18,7 @@ class TestAppServices extends StatefulWidget {
     this.journalEntries,
     this.prompts,
     this.goals,
+    this.trackingEntries,
     required this.child,
     super.key,
   });
@@ -24,6 +27,7 @@ class TestAppServices extends StatefulWidget {
   final JournalEntryRepository? journalEntries;
   final PromptRepository? prompts;
   final GoalRepository? goals;
+  final TrackingEntryRepository? trackingEntries;
   final Widget child;
 
   @override
@@ -36,6 +40,8 @@ class _TestAppServicesState extends State<TestAppServices> {
   late final PromptRepository _prompts =
       widget.prompts ?? FakePromptRepository();
   late final GoalRepository _goals = widget.goals ?? FakeGoalRepository();
+  late final TrackingEntryRepository _trackingEntries =
+      widget.trackingEntries ?? FakeTrackingEntryRepository();
 
   @override
   Widget build(BuildContext context) {
@@ -44,6 +50,7 @@ class _TestAppServicesState extends State<TestAppServices> {
       journalEntries: widget.journalEntries ?? _journalEntries,
       prompts: widget.prompts ?? _prompts,
       goals: widget.goals ?? _goals,
+      trackingEntries: widget.trackingEntries ?? _trackingEntries,
       child: widget.child,
     );
   }

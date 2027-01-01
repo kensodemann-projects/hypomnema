@@ -107,6 +107,10 @@ void main() {
     expect(common.endDate, '2025-02-28');
   });
 
+  test('Given a spring-forward gap wall clock 2027-03-14T02:30:00, when the calendar date is taken, then that date is returned', () {
+    expect(calendarDateFromDateTime('2027-03-14T02:30:00'), '2027-03-14');
+  });
+
   test('Given a DateTime that is not a real stored wall-clock value, when the calendar date is taken, then InvalidCalendarDateException is thrown', () {
     // Given, when, then
     for (final date in [

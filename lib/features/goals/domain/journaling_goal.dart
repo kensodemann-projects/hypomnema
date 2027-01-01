@@ -1,3 +1,5 @@
+import 'package:hypomnema/core/utils/calendar_date.dart';
+
 class InvalidJournalingGoalException implements Exception {
   const InvalidJournalingGoalException();
 
@@ -6,6 +8,15 @@ class InvalidJournalingGoalException implements Exception {
 }
 
 enum JournalingPeriod { day, week, month }
+
+JournalingPeriod? tryParseJournalingPeriod(String value) {
+  for (final period in JournalingPeriod.values) {
+    if (period.name == value) {
+      return period;
+    }
+  }
+  return null;
+}
 
 /// One stored journaling-goal setting and the local day it took effect.
 class JournalingGoalChange {
@@ -27,8 +38,8 @@ class JournalingGoalChange {
     if (count is! int || period is! String || effectiveDate is! String) {
       throw const InvalidJournalingGoalException();
     }
-    final parsedPeriod = _tryParsePeriod(period);
-    if (count < 1 || parsedPeriod == null || !_isCalendarDate(effectiveDate)) {
+    final parsedPeriod = tryParseJournalingPeriod(period);
+    if (count < 1 || parsedPeriod == null || !isCalendarDate(effectiveDate)) {
       throw const InvalidJournalingGoalException();
     }
     return JournalingGoalChange(
@@ -58,7 +69,7 @@ class JournalingGoal {
     return JournalingGoal._(
       count: 1,
       period: JournalingPeriod.day,
-      startDate: _formatLocalDate(now.toLocal()),
+      startDate: formatCalendarDate(now.toLocal()),
       changes: const [],
     );
   }
@@ -69,8 +80,8 @@ class JournalingGoal {
     required String startDate,
     List<Object?>? changes,
   }) {
-    final parsedPeriod = _tryParsePeriod(period);
-    if (count < 1 || parsedPeriod == null || !_isCalendarDate(startDate)) {
+    final parsedPeriod = tryParseJournalingPeriod(period);
+    if (count < 1 || parsedPeriod == null || !isCalendarDate(startDate)) {
       throw const InvalidJournalingGoalException();
     }
     final parsedChanges = _parseChanges(
@@ -101,7 +112,7 @@ class JournalingGoal {
     if (count < 1) {
       throw const InvalidJournalingGoalException();
     }
-    final today = _formatLocalDate(now.toLocal());
+    final today = formatCalendarDate(now.toLocal());
     if (count == this.count && period == this.period) {
       return this;
     }
@@ -240,34 +251,4 @@ void _validateChanges({
       throw const InvalidJournalingGoalException();
     }
   }
-}
-
-JournalingPeriod? _tryParsePeriod(String value) {
-  for (final period in JournalingPeriod.values) {
-    if (period.name == value) {
-      return period;
-    }
-  }
-  return null;
-}
-
-final _storedLocalDate = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$');
-
-bool _isCalendarDate(String value) {
-  final match = _storedLocalDate.firstMatch(value);
-  if (match == null) {
-    return false;
-  }
-  final parsed = DateTime(
-    int.parse(match[1]!),
-    int.parse(match[2]!),
-    int.parse(match[3]!),
-  );
-  return _formatLocalDate(parsed) == value;
-}
-
-String _formatLocalDate(DateTime local) {
-  String two(int value) => value.toString().padLeft(2, '0');
-  final year = local.year.toString().padLeft(4, '0');
-  return '$year-${two(local.month)}-${two(local.day)}';
 }

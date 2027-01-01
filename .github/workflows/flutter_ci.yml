@@ -50,5 +50,9 @@ jobs:
       - name: Install rules test dependencies
         run: npm ci --prefix test/rules
 
+      # The runner defaults to UTC, which has no daylight saving gap. Use a zone
+      # that has one so the spring-forward tests can fail.
       - name: Run Tests
+        env:
+          TZ: America/Chicago
         run: make test
