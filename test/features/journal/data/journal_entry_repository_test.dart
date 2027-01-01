@@ -2,30 +2,11 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hypomnema/features/journal/data/journal_entry_repository.dart';
 import 'package:hypomnema/features/journal/domain/journal_entry.dart';
 
-class _FakeUser implements User {
-  _FakeUser(this.uid);
-
-  @override
-  final String uid;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _FakeFirebaseAuth implements FirebaseAuth {
-  _FakeFirebaseAuth({this.currentUser});
-
-  @override
-  final User? currentUser;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
+import '../../../helpers/fake_firebase.dart';
 
 void main() {
   final firstInstant = DateTime(2026, 11, 23, 16, 35, 4);
@@ -36,7 +17,7 @@ void main() {
     final firestore = FakeFirebaseFirestore();
     final repository = FirestoreJournalEntryRepository(
       firestore: firestore,
-      firebaseAuth: _FakeFirebaseAuth(currentUser: _FakeUser('user-1')),
+      firebaseAuth: FakeFirebaseAuth(currentUser: FakeFirebaseUser('user-1')),
       clock: () => firstInstant,
     );
 
@@ -71,7 +52,7 @@ void main() {
     final firestore = FakeFirebaseFirestore();
     final repository = FirestoreJournalEntryRepository(
       firestore: firestore,
-      firebaseAuth: _FakeFirebaseAuth(currentUser: _FakeUser('user-1')),
+      firebaseAuth: FakeFirebaseAuth(currentUser: FakeFirebaseUser('user-1')),
       clock: () => firstInstant,
     );
 
@@ -104,7 +85,7 @@ void main() {
     final firestore = FakeFirebaseFirestore();
     final repository = FirestoreJournalEntryRepository(
       firestore: firestore,
-      firebaseAuth: _FakeFirebaseAuth(currentUser: _FakeUser('user-1')),
+      firebaseAuth: FakeFirebaseAuth(currentUser: FakeFirebaseUser('user-1')),
       clock: () => firstInstant,
     );
 
@@ -122,7 +103,7 @@ void main() {
     final firestore = FakeFirebaseFirestore();
     final repository = FirestoreJournalEntryRepository(
       firestore: firestore,
-      firebaseAuth: _FakeFirebaseAuth(),
+      firebaseAuth: FakeFirebaseAuth(),
       clock: () => firstInstant,
     );
 
@@ -140,7 +121,7 @@ void main() {
     final firestore = FakeFirebaseFirestore();
     final repository = FirestoreJournalEntryRepository(
       firestore: firestore,
-      firebaseAuth: _FakeFirebaseAuth(),
+      firebaseAuth: FakeFirebaseAuth(),
       clock: () => firstInstant,
     );
     final entry = JournalEntry.create(
@@ -179,7 +160,7 @@ void main() {
     final firestore = FakeFirebaseFirestore();
     final repository = FirestoreJournalEntryRepository(
       firestore: firestore,
-      firebaseAuth: _FakeFirebaseAuth(currentUser: _FakeUser('user-1')),
+      firebaseAuth: FakeFirebaseAuth(currentUser: FakeFirebaseUser('user-1')),
       clock: () => firstInstant,
     );
 
@@ -197,7 +178,7 @@ void main() {
     final firestore = FakeFirebaseFirestore();
     final repository = FirestoreJournalEntryRepository(
       firestore: firestore,
-      firebaseAuth: _FakeFirebaseAuth(currentUser: _FakeUser('user-1')),
+      firebaseAuth: FakeFirebaseAuth(currentUser: FakeFirebaseUser('user-1')),
       clock: () => firstInstant,
     );
 
@@ -216,7 +197,7 @@ void main() {
     var clockCalls = 0;
     final repository = FirestoreJournalEntryRepository(
       firestore: firestore,
-      firebaseAuth: _FakeFirebaseAuth(currentUser: _FakeUser('user-1')),
+      firebaseAuth: FakeFirebaseAuth(currentUser: FakeFirebaseUser('user-1')),
       clock: () {
         clockCalls += 1;
         return clockCalls == 1 ? firstInstant : laterInstant;
@@ -262,7 +243,7 @@ void main() {
     final firestore = FakeFirebaseFirestore();
     final repository = FirestoreJournalEntryRepository(
       firestore: firestore,
-      firebaseAuth: _FakeFirebaseAuth(currentUser: _FakeUser('user-1')),
+      firebaseAuth: FakeFirebaseAuth(currentUser: FakeFirebaseUser('user-1')),
       clock: () => firstInstant,
     );
     final saved = await repository.save(
@@ -297,7 +278,7 @@ void main() {
     final firestore = FakeFirebaseFirestore();
     final repository = FirestoreJournalEntryRepository(
       firestore: firestore,
-      firebaseAuth: _FakeFirebaseAuth(currentUser: _FakeUser('user-1')),
+      firebaseAuth: FakeFirebaseAuth(currentUser: FakeFirebaseUser('user-1')),
       clock: () => firstInstant,
     );
 
@@ -316,7 +297,7 @@ void main() {
     final firestore = FakeFirebaseFirestore();
     final repository = FirestoreJournalEntryRepository(
       firestore: firestore,
-      firebaseAuth: _FakeFirebaseAuth(currentUser: _FakeUser('user-1')),
+      firebaseAuth: FakeFirebaseAuth(currentUser: FakeFirebaseUser('user-1')),
       clock: () {
         final instant = instants[clockCalls];
         clockCalls += 1;
@@ -370,7 +351,7 @@ void main() {
     final firestore = FakeFirebaseFirestore();
     final repository = FirestoreJournalEntryRepository(
       firestore: firestore,
-      firebaseAuth: _FakeFirebaseAuth(currentUser: _FakeUser('user-1')),
+      firebaseAuth: FakeFirebaseAuth(currentUser: FakeFirebaseUser('user-1')),
       clock: () => firstInstant,
     );
     await firestore
@@ -406,7 +387,7 @@ void main() {
     final firestore = FakeFirebaseFirestore();
     final repository = FirestoreJournalEntryRepository(
       firestore: firestore,
-      firebaseAuth: _FakeFirebaseAuth(currentUser: _FakeUser('user-1')),
+      firebaseAuth: FakeFirebaseAuth(currentUser: FakeFirebaseUser('user-1')),
       clock: () => firstInstant,
     );
     await firestore
@@ -435,7 +416,7 @@ void main() {
     final firestore = FakeFirebaseFirestore();
     final repository = FirestoreJournalEntryRepository(
       firestore: firestore,
-      firebaseAuth: _FakeFirebaseAuth(),
+      firebaseAuth: FakeFirebaseAuth(),
       clock: () => firstInstant,
     );
 

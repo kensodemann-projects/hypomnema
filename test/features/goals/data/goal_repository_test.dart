@@ -1,5 +1,4 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 
 import 'dart:async';
 
@@ -9,25 +8,7 @@ import 'package:hypomnema/features/goals/data/goal_repository.dart';
 import 'package:hypomnema/features/goals/domain/frequency_goal.dart';
 import 'package:hypomnema/features/goals/domain/journaling_goal.dart';
 
-class _FakeUser implements User {
-  _FakeUser(this.uid);
-
-  @override
-  final String uid;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _FakeFirebaseAuth implements FirebaseAuth {
-  _FakeFirebaseAuth({this.currentUser});
-
-  @override
-  final User? currentUser;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
+import '../../../helpers/fake_firebase.dart';
 
 void main() {
   final firstInstant = DateTime(2026, 12, 7, 23, 30);
@@ -38,7 +19,7 @@ void main() {
     final firestore = FakeFirebaseFirestore();
     final repository = FirestoreGoalRepository(
       firestore: firestore,
-      firebaseAuth: _FakeFirebaseAuth(currentUser: _FakeUser('user-1')),
+      firebaseAuth: FakeFirebaseAuth(currentUser: FakeFirebaseUser('user-1')),
       clock: () => firstInstant,
     );
 
@@ -80,7 +61,7 @@ void main() {
     final before = (await reference.get()).data()!;
     final repository = FirestoreGoalRepository(
       firestore: firestore,
-      firebaseAuth: _FakeFirebaseAuth(currentUser: _FakeUser('user-1')),
+      firebaseAuth: FakeFirebaseAuth(currentUser: FakeFirebaseUser('user-1')),
       clock: () => laterInstant,
     );
 
@@ -100,7 +81,7 @@ void main() {
     final firestore = FakeFirebaseFirestore();
     final repository = FirestoreGoalRepository(
       firestore: firestore,
-      firebaseAuth: _FakeFirebaseAuth(),
+      firebaseAuth: FakeFirebaseAuth(),
       clock: () => firstInstant,
     );
 
@@ -125,7 +106,7 @@ void main() {
     final before = (await reference.get()).data()!;
     final repository = FirestoreGoalRepository(
       firestore: firestore,
-      firebaseAuth: _FakeFirebaseAuth(currentUser: _FakeUser('user-1')),
+      firebaseAuth: FakeFirebaseAuth(currentUser: FakeFirebaseUser('user-1')),
       clock: () => firstInstant,
     );
 
@@ -156,7 +137,7 @@ void main() {
         .set({'count': 1, 'period': 'day', 'startDate': '2026-11-01'});
     final repository = FirestoreGoalRepository(
       firestore: firestore,
-      firebaseAuth: _FakeFirebaseAuth(currentUser: _FakeUser('user-1')),
+      firebaseAuth: FakeFirebaseAuth(currentUser: FakeFirebaseUser('user-1')),
       clock: () => laterInstant,
     );
 
@@ -185,7 +166,7 @@ void main() {
     });
     final repository = FirestoreGoalRepository(
       firestore: firestore,
-      firebaseAuth: _FakeFirebaseAuth(currentUser: _FakeUser('user-1')),
+      firebaseAuth: FakeFirebaseAuth(currentUser: FakeFirebaseUser('user-1')),
       clock: () => DateTime(2026, 11, 15, 9),
     );
 
@@ -229,7 +210,7 @@ void main() {
     });
     final repository = FirestoreGoalRepository(
       firestore: firestore,
-      firebaseAuth: _FakeFirebaseAuth(currentUser: _FakeUser('user-1')),
+      firebaseAuth: FakeFirebaseAuth(currentUser: FakeFirebaseUser('user-1')),
       clock: () => DateTime(2026, 11, 20, 18),
     );
 
@@ -267,7 +248,7 @@ void main() {
     });
     final repository = FirestoreGoalRepository(
       firestore: firestore,
-      firebaseAuth: _FakeFirebaseAuth(currentUser: _FakeUser('user-1')),
+      firebaseAuth: FakeFirebaseAuth(currentUser: FakeFirebaseUser('user-1')),
       clock: () => DateTime(2026, 11, 15, 21),
     );
 
@@ -304,7 +285,7 @@ void main() {
     });
     final repository = FirestoreGoalRepository(
       firestore: firestore,
-      firebaseAuth: _FakeFirebaseAuth(currentUser: _FakeUser('user-1')),
+      firebaseAuth: FakeFirebaseAuth(currentUser: FakeFirebaseUser('user-1')),
       clock: () => DateTime(2026, 11, 15, 9),
     );
     await repository.saveJournalingGoalChange(
@@ -340,7 +321,7 @@ void main() {
     final firestore = FakeFirebaseFirestore();
     final repository = FirestoreGoalRepository(
       firestore: firestore,
-      firebaseAuth: _FakeFirebaseAuth(),
+      firebaseAuth: FakeFirebaseAuth(),
       clock: () => firstInstant,
     );
 
@@ -376,7 +357,7 @@ void main() {
     final before = (await reference.get()).data()!;
     final repository = FirestoreGoalRepository(
       firestore: firestore,
-      firebaseAuth: _FakeFirebaseAuth(currentUser: _FakeUser('user-1')),
+      firebaseAuth: FakeFirebaseAuth(currentUser: FakeFirebaseUser('user-1')),
       clock: () => laterInstant,
     );
 
@@ -405,7 +386,7 @@ void main() {
     final before = (await reference.get()).data()!;
     final repository = FirestoreGoalRepository(
       firestore: firestore,
-      firebaseAuth: _FakeFirebaseAuth(currentUser: _FakeUser('user-1')),
+      firebaseAuth: FakeFirebaseAuth(currentUser: FakeFirebaseUser('user-1')),
       clock: () => DateTime(2026, 11, 15, 9),
     );
 
@@ -437,7 +418,7 @@ void main() {
         .get();
     final repository = FirestoreGoalRepository(
       firestore: firestore,
-      firebaseAuth: _FakeFirebaseAuth(currentUser: _FakeUser('user-1')),
+      firebaseAuth: FakeFirebaseAuth(currentUser: FakeFirebaseUser('user-1')),
       clock: () => firstInstant,
     );
 
@@ -478,7 +459,7 @@ void main() {
     final firestore = FakeFirebaseFirestore();
     final repository = FirestoreGoalRepository(
       firestore: firestore,
-      firebaseAuth: _FakeFirebaseAuth(currentUser: _FakeUser('user-1')),
+      firebaseAuth: FakeFirebaseAuth(currentUser: FakeFirebaseUser('user-1')),
       clock: () {
         final instant = instants[clockCalls];
         clockCalls += 1;
@@ -519,7 +500,7 @@ void main() {
     final firestore = FakeFirebaseFirestore();
     final repository = FirestoreGoalRepository(
       firestore: firestore,
-      firebaseAuth: _FakeFirebaseAuth(currentUser: _FakeUser('user-1')),
+      firebaseAuth: FakeFirebaseAuth(currentUser: FakeFirebaseUser('user-1')),
       clock: () => firstInstant,
     );
     final created = await repository.createFrequencyGoal(
@@ -561,7 +542,7 @@ void main() {
     final firestore = FakeFirebaseFirestore();
     final repository = FirestoreGoalRepository(
       firestore: firestore,
-      firebaseAuth: _FakeFirebaseAuth(currentUser: _FakeUser('user-1')),
+      firebaseAuth: FakeFirebaseAuth(currentUser: FakeFirebaseUser('user-1')),
       clock: () => firstInstant,
     );
     final goal = await repository.createFrequencyGoal(
@@ -600,7 +581,7 @@ void main() {
     final firestore = FakeFirebaseFirestore();
     final repository = FirestoreGoalRepository(
       firestore: firestore,
-      firebaseAuth: _FakeFirebaseAuth(),
+      firebaseAuth: FakeFirebaseAuth(),
       clock: () => firstInstant,
     );
 
@@ -631,7 +612,7 @@ void main() {
     });
     final repository = FirestoreGoalRepository(
       firestore: firestore,
-      firebaseAuth: _FakeFirebaseAuth(currentUser: _FakeUser('user-1')),
+      firebaseAuth: FakeFirebaseAuth(currentUser: FakeFirebaseUser('user-1')),
       clock: () => firstInstant,
     );
 
@@ -668,7 +649,7 @@ void main() {
             .data()!;
     final repository = FirestoreGoalRepository(
       firestore: firestore,
-      firebaseAuth: _FakeFirebaseAuth(currentUser: _FakeUser('user-1')),
+      firebaseAuth: FakeFirebaseAuth(currentUser: FakeFirebaseUser('user-1')),
       clock: () => firstInstant,
     );
 

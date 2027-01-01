@@ -1,3 +1,4 @@
+import 'package:hypomnema/features/goals/domain/calendar_date.dart';
 import 'package:hypomnema/features/goals/domain/journaling_goal.dart';
 
 class InvalidFrequencyGoalException implements Exception {
@@ -45,7 +46,7 @@ class FrequencyGoal {
         id == JournalingGoal.id ||
         trimmedName.isEmpty ||
         count < 1 ||
-        !_isCalendarDate(startDate)) {
+        !isCalendarDate(startDate)) {
       throw const InvalidFrequencyGoalException();
     }
     return FrequencyGoal._(
@@ -73,14 +74,14 @@ class FrequencyGoal {
       throw const InvalidFrequencyGoalException();
     }
     final trimmedName = name.trim();
-    final parsedPeriod = _tryParsePeriod(period);
+    final parsedPeriod = tryParseJournalingPeriod(period);
     final normalizedDescription = _normalizeDescription(description);
     if (id.isEmpty ||
         id == JournalingGoal.id ||
         trimmedName.isEmpty ||
         count < 1 ||
         parsedPeriod == null ||
-        !_isCalendarDate(startDate)) {
+        !isCalendarDate(startDate)) {
       throw const InvalidFrequencyGoalException();
     }
     return FrequencyGoal._(
@@ -95,7 +96,7 @@ class FrequencyGoal {
   }
 
   FrequencyGoalStatus statusAt(DateTime now) {
-    final today = _formatLocalDate(now.toLocal());
+    final today = formatCalendarDate(now.toLocal());
     if (today.compareTo(startDate) < 0) {
       return FrequencyGoalStatus.upcoming;
     }
@@ -112,34 +113,4 @@ String? _normalizeDescription(String? description) {
     return null;
   }
   return trimmed;
-}
-
-JournalingPeriod? _tryParsePeriod(String value) {
-  for (final period in JournalingPeriod.values) {
-    if (period.name == value) {
-      return period;
-    }
-  }
-  return null;
-}
-
-final _storedLocalDate = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$');
-
-bool _isCalendarDate(String value) {
-  final match = _storedLocalDate.firstMatch(value);
-  if (match == null) {
-    return false;
-  }
-  final parsed = DateTime(
-    int.parse(match[1]!),
-    int.parse(match[2]!),
-    int.parse(match[3]!),
-  );
-  return _formatLocalDate(parsed) == value;
-}
-
-String _formatLocalDate(DateTime local) {
-  String two(int value) => value.toString().padLeft(2, '0');
-  final year = local.year.toString().padLeft(4, '0');
-  return '$year-${two(local.month)}-${two(local.day)}';
 }

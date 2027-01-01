@@ -1,3 +1,4 @@
+import 'package:hypomnema/features/goals/domain/calendar_date.dart';
 import 'package:hypomnema/features/goals/domain/calendar_period.dart';
 import 'package:hypomnema/features/goals/domain/frequency_goal.dart';
 import 'package:hypomnema/features/goals/domain/tracking_entry.dart';
@@ -27,7 +28,7 @@ FrequencyGoalProgress frequencyGoalProgress({
   required List<TrackingEntry> entries,
 }) {
   final local = now.toLocal();
-  final today = _formatLocalDate(local);
+  final today = formatCalendarDate(local);
   final entryDates = [
     for (final entry in entries) calendarDateFromDateTime(entry.localDateTime),
   ];
@@ -53,10 +54,4 @@ FrequencyGoalProgress frequencyGoalProgress({
     currentPeriodEntryCount: currentPeriodEntryCount,
     loggedToday: entryDates.any((date) => date == today),
   );
-}
-
-String _formatLocalDate(DateTime local) {
-  String two(int value) => value.toString().padLeft(2, '0');
-  final year = local.year.toString().padLeft(4, '0');
-  return '$year-${two(local.month)}-${two(local.day)}';
 }

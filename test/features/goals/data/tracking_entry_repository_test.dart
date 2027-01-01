@@ -2,30 +2,11 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hypomnema/features/goals/data/tracking_entry_repository.dart';
 import 'package:hypomnema/features/goals/domain/tracking_entry.dart';
 
-class _FakeUser implements User {
-  _FakeUser(this.uid);
-
-  @override
-  final String uid;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-class _FakeFirebaseAuth implements FirebaseAuth {
-  _FakeFirebaseAuth({this.currentUser});
-
-  @override
-  final User? currentUser;
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
+import '../../../helpers/fake_firebase.dart';
 
 void main() {
   const goalId = 'goal-1';
@@ -36,7 +17,7 @@ void main() {
     final firestore = FakeFirebaseFirestore();
     final repository = FirestoreTrackingEntryRepository(
       firestore: firestore,
-      firebaseAuth: _FakeFirebaseAuth(currentUser: _FakeUser('user-1')),
+      firebaseAuth: FakeFirebaseAuth(currentUser: FakeFirebaseUser('user-1')),
       clock: () => clock,
     );
 
@@ -69,7 +50,7 @@ void main() {
     final firestore = FakeFirebaseFirestore();
     final repository = FirestoreTrackingEntryRepository(
       firestore: firestore,
-      firebaseAuth: _FakeFirebaseAuth(currentUser: _FakeUser('user-1')),
+      firebaseAuth: FakeFirebaseAuth(currentUser: FakeFirebaseUser('user-1')),
       clock: () => clock,
     );
     final older = await repository.save(
@@ -96,7 +77,7 @@ void main() {
     final firestore = FakeFirebaseFirestore();
     final repository = FirestoreTrackingEntryRepository(
       firestore: firestore,
-      firebaseAuth: _FakeFirebaseAuth(currentUser: _FakeUser('user-1')),
+      firebaseAuth: FakeFirebaseAuth(currentUser: FakeFirebaseUser('user-1')),
       clock: () => clock,
     );
     final entry = await repository.save(
@@ -136,7 +117,7 @@ void main() {
       final firestore = FakeFirebaseFirestore();
       final repository = FirestoreTrackingEntryRepository(
         firestore: firestore,
-        firebaseAuth: _FakeFirebaseAuth(currentUser: _FakeUser('user-1')),
+        firebaseAuth: FakeFirebaseAuth(currentUser: FakeFirebaseUser('user-1')),
         clock: () => clock,
       );
       final entry = await repository.save(
@@ -164,7 +145,7 @@ void main() {
   test('Given a missing entry, when update is called, then InvalidTrackingEntryException is thrown', () async {
     final repository = FirestoreTrackingEntryRepository(
       firestore: FakeFirebaseFirestore(),
-      firebaseAuth: _FakeFirebaseAuth(currentUser: _FakeUser('user-1')),
+      firebaseAuth: FakeFirebaseAuth(currentUser: FakeFirebaseUser('user-1')),
       clock: () => clock,
     );
     final saved = await repository.save(
@@ -186,7 +167,7 @@ void main() {
   test('Given a saved entry, when read is called, then the stored entry is returned', () async {
     final repository = FirestoreTrackingEntryRepository(
       firestore: FakeFirebaseFirestore(),
-      firebaseAuth: _FakeFirebaseAuth(currentUser: _FakeUser('user-1')),
+      firebaseAuth: FakeFirebaseAuth(currentUser: FakeFirebaseUser('user-1')),
       clock: () => clock,
     );
     final saved = await repository.save(
@@ -207,7 +188,7 @@ void main() {
     final firestore = FakeFirebaseFirestore();
     final repository = FirestoreTrackingEntryRepository(
       firestore: firestore,
-      firebaseAuth: _FakeFirebaseAuth(),
+      firebaseAuth: FakeFirebaseAuth(),
       clock: () => clock,
     );
 
@@ -245,7 +226,7 @@ void main() {
             .data()!;
     final repository = FirestoreTrackingEntryRepository(
       firestore: firestore,
-      firebaseAuth: _FakeFirebaseAuth(currentUser: _FakeUser('user-1')),
+      firebaseAuth: FakeFirebaseAuth(currentUser: FakeFirebaseUser('user-1')),
       clock: () => clock,
     );
 
